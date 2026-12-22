@@ -1,0 +1,49 @@
+/* Told or shown: plain black on white, large type. The drawings are on the canvas; text screens sit on top of it. */
+html, body { margin: 0; height: 100%; background: #ffffff; color: #111111; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 20px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body { overflow: hidden; overscroll-behavior: none; }
+body.tos-trial, body.tos-trial * { cursor: none; }
+#tos-stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; background: #ffffff; touch-action: none; }
+#tos-ui { position: fixed; inset: 0; overflow: auto; background: #ffffff; display: flex; padding: 24px 16px; box-sizing: border-box; z-index: 5; }
+#tos-ui[hidden], #tos-bar[hidden], #tos-gobar[hidden] { display: none; }
+.tos-card { margin: auto; width: 100%; max-width: 760px; }
+.tos-card.tos-wide { max-width: 980px; }
+.tos-card h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.6em; font-weight: 650; }
+.tos-card p { margin: 0 0 0.9em; }
+.tos-big { font-size: 1.3rem; font-weight: 600; border-left: 5px solid #111111; padding: 0.5em 0 0.5em 0.9em; margin: 1.1em 0 1.2em !important; }
+.tos-q { font-size: 1.25rem; font-weight: 600; }
+.tos-small, .tos-tag { font-size: 0.8rem; color: #555555; }
+.tos-tag { letter-spacing: 0.02em; margin-bottom: 0.4em !important; }
+.tos-go { margin-top: 1.4em !important; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tos-hint { color: #666666; font-size: 0.85rem; }
+.tos-btn { font: inherit; font-weight: 600; padding: 0.55em 1.3em; border: 2px solid #111111; background: #111111; color: #ffffff; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; }
+.tos-btn:disabled { opacity: 0.3; cursor: default; }
+.tos-btn.tos-quiet { background: #ffffff; color: #111111; font-weight: 500; }
+.tos-btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .tos-tab:focus-visible, .tos-seg button:focus-visible { outline: 3px solid #2f6fed; outline-offset: 2px; }
+.tos-pic { display: block; width: 100%; margin: 0.6em 0 1em; }
+.tos-gallery { display: block; width: 100%; border: 1px solid #dddddd; border-radius: 8px; margin: 0.8em 0 0.5em; }
+.tos-pulse { width: 26px; height: 26px; border-radius: 50%; background: #111111; margin: 1.2em auto 0.4em; animation: tos-pulse 0.5s linear infinite; }
+@keyframes tos-pulse { 0% { transform: scale(1); opacity: 1; } 25% { transform: scale(0.45); opacity: 0.35; } 100% { transform: scale(0.45); opacity: 0.35; } }
+textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 0.5em; border: 2px solid #111111; border-radius: 8px; resize: vertical; }
+code { font-size: 0.8em; word-break: break-word; }
+.tos-details { margin-top: 1.4em; border-top: 1px solid #dddddd; padding-top: 0.8em; }
+.tos-details summary { cursor: pointer; font-size: 0.9rem; color: #444444; }
+.tos-pre { font-size: 12px; line-height: 1.35; background: #f5f5f5; border-radius: 8px; padding: 10px; overflow: auto; max-height: 300px; white-space: pre; }
+/* set-up page */
+.tos-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4em 0 0.8em; }
+.tos-tab { font: inherit; font-weight: 600; padding: 0.4em 1em; border: 2px solid #111111; border-radius: 999px; background: #ffffff; color: #111111; cursor: pointer; }
+.tos-tab.tos-on { background: #111111; color: #ffffff; }
+.tos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 12px 20px; margin: 1em 0 0.4em; }
+.tos-field { display: flex; flex-direction: column; font-size: 0.8rem; color: #444444; gap: 3px; min-width: 0; }
+.tos-field select, .tos-field input, .tos-row input { font: inherit; font-size: 0.9rem; color: #111111; padding: 0.35em 0.5em; border: 1.5px solid #777777; border-radius: 6px; background: #ffffff; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.tos-field small { color: #777777; }
+.tos-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.9rem; }
+.tos-row .tos-btn { padding: 0.3em 0.8em; font-size: 0.9rem; }
+.tos-seg { display: inline-flex; border: 1.5px solid #111111; border-radius: 8px; overflow: hidden; }
+.tos-seg button { font: inherit; font-size: 0.85rem; padding: 0.35em 0.7em; border: 0; border-right: 1.5px solid #111111; background: #ffffff; color: #111111; cursor: pointer; }
+.tos-seg button:last-child { border-right: 0; }
+.tos-seg button.tos-on { background: #111111; color: #ffffff; }
+/* answer buttons for touch screens and the preview */
+#tos-bar, #tos-gobar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 10px 12px 10px; box-sizing: border-box; z-index: 4; }
+#tos-bar button, #tos-gobar button { flex: 1; font: inherit; font-weight: 600; font-size: 1rem; min-height: 56px; border: 2px solid #111111; border-radius: 10px; background: #ffffff; color: #111111; touch-action: manipulation; }
+#tos-gobar { justify-content: center; } #tos-gobar button { max-width: 320px; background: #111111; color: #ffffff; }
+@media (max-width: 560px) { html, body { font-size: 17px; } .tos-grid { grid-template-columns: minmax(0, 1fr); } }
