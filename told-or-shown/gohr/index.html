@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GOHR as it runs: a copy to click through</title>
+<link rel="stylesheet" href="css/gohr.css">
+</head>
+<body>
+
+<main id="intro" class="page">
+  <p class="back"><a href="../">&larr; Back to the proposal</a></p>
+  <h1>GOHR as it runs</h1>
+  <p class="lead">A copy of the sorting game to click through. It saves nothing and sends nothing.</p>
+
+  <h2>What this is</h2>
+  <p>The Game of Hidden Rules as the December study runs it, rebuilt as a plain web page. One session:
+  four hidden rules, three boards for each rule, twelve molecules on a board. The boards and the pictures
+  are the study's own files. The page around them is a copy, made to look and behave like the game's own page.</p>
+  <p>The study itself runs on the university's server with its own game program. Nothing on this page touches it.</p>
+
+  <h2>What you do</h2>
+  <p>Drag each molecule into the left bucket or the right bucket. Each move is accepted or rejected.
+  A rejected molecule stays on the board. An accepted molecule is ticked and shown again in the tube under
+  its bucket. The page never says what the rule is.</p>
+
+  <h2>Not copied</h2>
+  <p>The consent page and the instruction booklet that come before the game in the study, and the short
+  questionnaire that comes after it.</p>
+
+  <p class="go"><button id="start" class="primary" type="button">Start</button>
+  <span class="small">or start at rule <a href="?rule=2">2</a>, <a href="?rule=3">3</a> or <a href="?rule=4">4</a></span></p>
+  <p class="small">Best in a wide window with a mouse. Version of 22 December 2026.</p>
+</main>
+
+<div id="play" hidden>
+  <div id="game">
+    <div id="side">
+      <div id="panel">
+        <div id="streak">Good in a row:&nbsp;<b><i id="streakN">0</i></b></div>
+        <div id="faces"></div>
+        <div id="msg"></div>
+      </div>
+      <div id="counts">
+        <div>Number of moves made: <span id="nmoves">0</span></div>
+        <div>Board <span class="big" id="nboard">1 of 3</span></div>
+      </div>
+    </div>
+    <div id="frame">
+      <button id="help" type="button" title="How to play" aria-label="How to play">?</button>
+      <div id="title">Rule 1</div>
+      <div id="grid">
+        <div class="col l" data-side="0"><div class="bucket"><span></span></div><div class="tube"></div></div>
+        <div id="board"></div>
+        <div class="col r" data-side="1"><div class="bucket"><span></span></div><div class="tube"></div></div>
+      </div>
+      <div id="under"></div>
+      <div id="howto" hidden>
+        <p>Drag each molecule into the left bucket or the right bucket. Each move is accepted or rejected.
+        A rejected molecule stays on the board. An accepted molecule is ticked and shown again in the tube
+        under its bucket.</p>
+        <p>Each rule has three boards of twelve molecules. The page never says what the rule is.</p>
+        <p><button id="howtoClose" class="outline" type="button">Close</button></p>
+      </div>
+    </div>
+  </div>
+  <p id="note">A copy of the game for looking at. Nothing is saved or sent. <a href="./">Start page</a></p>
+</div>
+
+<main id="end" class="page" hidden>
+  <h1>End of the session</h1>
+  <p class="lead" id="endLine"></p>
+  <p>In the study, a short questionnaire and a thank-you page follow. They are not copied here.</p>
+  <p>Nothing was saved or sent.</p>
+  <p class="go"><a class="primary" href="./">Play again</a> <a class="outline" href="../">Back to the proposal</a></p>
+</main>
+
+<script src="js/boards.js"></script>
+<script src="js/gohr.js"></script>
+</body>
+</html>
