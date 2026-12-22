@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Told or shown</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A proposal, not adopted, for a study in cognitive psychology called Told or shown. It asks whether knowing a category rule changes what people see in simple line drawings, and whether that happens right away or only with practice. A visitor can read the plan, compare every alternative version of the study side by side, and try short forms of the flash test and the learning task. Nothing is saved or sent.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg fill='none' stroke='%231436e8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z'/%3E%3Cpath d='M3-5.2 5.5-9.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ---------- colors and type ---------- */
+:root {
+  --bg: #ffffff;
+  --ink: #0c0c0d;
+  --mut: #575a60;
+  --line: #d8d8d4;
+  --soft: #f3f3f0;
+  --acc: #1436e8;
+  --acc-ink: #ffffff;
+  --good: #0b6b37;
+  --bad: #a3231c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0d0f;
+    --ink: #efefec;
+    --mut: #a6a8af;
+    --line: #313237;
+    --soft: #18181b;
+    --acc: #92a3ff;
+    --acc-ink: #0d0d0f;
+    --good: #6fd39a;
+    --bad: #ff8f86;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0d0f;
+  --ink: #efefec;
+  --mut: #a6a8af;
+  --line: #313237;
+  --soft: #18181b;
+  --acc: #92a3ff;
+  --acc-ink: #0d0d0f;
+  --good: #6fd39a;
+  --bad: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+.mono, .src, kbd, .bv, .st, .num { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+a { color: var(--acc); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+h1, h2, h3, h4 { line-height: 1.1; margin: 0; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: clamp(34px, 6vw, 60px); margin-bottom: 20px; }
+h3 { font-size: clamp(22px, 3vw, 28px); margin: 44px 0 12px; }
+h4 { font-size: 19px; line-height: 1.25; letter-spacing: -0.005em; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 32px; } }
+.prose { max-width: 68ch; }
+.src { font-size: 13px; color: var(--mut); font-style: normal; white-space: nowrap; }
+.small { font-size: 14px; color: var(--mut); }
+section { padding: 56px 0 40px; border-top: 1px solid var(--ink); }
+@media (min-width: 720px) { section { padding: 88px 0 64px; } }
+
+/* ---------- top ---------- */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 8px; }
+.brand { font-weight: 600; text-decoration: none; color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.tag { font-size: 13px; border: 1px solid var(--ink); border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+.links { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.links .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.links .wrap::-webkit-scrollbar { display: none; }
+.links a { flex: none; min-height: 46px; display: inline-flex; align-items: center; padding: 0 12px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.links a:first-child { padding-left: 0; }
+.links a:hover { color: var(--acc); }
+
+/* ---------- hero ---------- */
+.hero { padding-top: 12px; padding-bottom: 48px; }
+.hero h1 { font-size: clamp(52px, 11vw, 120px); letter-spacing: -0.045em; line-height: 0.92; margin: 8px 0 16px; }
+.hero .lede { font-size: clamp(19px, 2.4vw, 25px); line-height: 1.3; max-width: 26ch; margin-bottom: 14px; }
+.hero-grid { display: grid; gap: 4px; grid-template-areas: "head" "fig" "ctrl"; }
+.hero-head { grid-area: head; } .hero-fig { grid-area: fig; } .hero-ctrl { grid-area: ctrl; }
+.hero-ctrl .row button { padding: 8px 14px; }
+.hero-fig { margin: 0; }
+.hero-fig svg { width: 100%; height: auto; display: block; aspect-ratio: 1 / 1; max-width: 640px; margin: 0 auto; }
+.hero-say { min-height: 3.2em; font-size: 16px; }
+.hero-say b { color: var(--acc); font-weight: 600; }
+.hero-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: 5fr 6fr; grid-template-areas: "head fig" "ctrl fig"; align-items: start; gap: 0 40px; }
+  .hero-fig { align-self: center; }
+  .hero { padding-bottom: 72px; }
+}
+
+/* ---------- drawings ---------- */
+svg.dr line { stroke: var(--ink); stroke-width: 1.3px; vector-effect: non-scaling-stroke; stroke-linecap: round; fill: none; }
+svg.dr line.l-join { stroke-width: 2.2px; }
+svg.dr line.l-hex { stroke: var(--acc); stroke-width: 2.6px; }
+svg.dr line.l-tick { stroke: var(--acc); stroke-width: 3.4px; }
+svg.dr text { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: var(--ink); stroke: var(--bg); stroke-width: 0.28px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
+svg.dr text.t-acc { fill: var(--acc); }
+svg.dr text.t-on { font-weight: 700; }
+svg.dr.plain { background: #fff; }
+svg.dr.plain line, svg.dr.plain line.l-hex, svg.dr.plain line.l-tick, svg.dr.plain line.l-join { stroke: #000; stroke-width: 1.2px; }
+svg.dr.plain circle { fill: #000; }
+
+/* ---------- buttons and controls ---------- */
+.btn, button {
+  font: inherit; font-size: 16px; font-weight: 500; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--ink); border-radius: 999px; min-height: 46px; padding: 8px 18px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; text-align: center;
+}
+.btn:hover, button:hover:not(:disabled) { background: var(--soft); }
+.btn.solid, button.solid { background: var(--ink); color: var(--bg); }
+.btn.solid:hover, button.solid:hover:not(:disabled) { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+kbd { font-size: 13px; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; opacity: 0.7; }
+fieldset { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+legend { padding: 0; font-size: 14px; color: var(--mut); margin-bottom: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.seg span { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; }
+.seg input:checked + span { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.seg input:focus-visible + span { outline: 3px solid var(--acc); outline-offset: 2px; }
+input[type="range"] { width: 100%; height: 44px; accent-color: var(--acc); margin: 0; }
+select { font: inherit; font-size: 16px; min-height: 46px; width: 100%; padding: 6px 10px; border: 1px solid var(--ink); border-radius: 10px; background: var(--bg); color: var(--ink); }
+
+/* ---------- figures ---------- */
+figure { margin: 24px 0; }
+figcaption { font-size: 14px; color: var(--mut); margin-top: 10px; max-width: 68ch; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 620px; }
+.trio svg { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+.trio .cap { text-align: center; font-size: 14px; padding: 2px 2px 10px; }
+.trio .cap b { color: var(--acc); }
+.rulerow { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 10px 0; row-gap: 6px; }
+.rulerow .rn { grid-column: 1 / -1; font-size: 14px; color: var(--mut); }
+.rulerow .cell { font-size: 14px; text-align: center; padding: 8px 2px; min-height: 40px; }
+.rulerow .cell.m { background: var(--acc); color: var(--acc-ink); font-weight: 600; }
+.rulerow .cell.n { background: var(--soft); }
+.rulerow .cell.edge { border-left: 3px dashed var(--ink); }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 900px; }
+@media (min-width: 720px) { .strip { grid-template-columns: repeat(6, 1fr); } }
+.strip svg, .strip .ask { width: 100%; aspect-ratio: 1 / 1; display: block; border: 1px solid var(--line); background: #fff; }
+.strip .ask { display: flex; align-items: center; justify-content: center; color: #000; font-size: 13px; text-align: center; padding: 4px; }
+.strip .cap { font-size: 13px; color: var(--mut); margin-top: 4px; line-height: 1.3; }
+.two { display: grid; gap: 4px 40px; }
+@media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- tables ---------- */
+.scroll { overflow-x: auto; margin: 16px 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); }
+th { font-weight: 600; font-size: 14px; border-top: 1px solid var(--ink); }
+td.num, th.num { white-space: nowrap; }
+td.y { color: var(--good); font-weight: 600; }
+td.n { color: var(--bad); font-weight: 600; }
+@media (max-width: 640px) {
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { border-top: 1px solid var(--ink); padding: 10px 0; }
+  table.stack td { border: 0; padding: 3px 0; }
+  table.stack td[data-l]::before { content: attr(data-l); display: block; font-size: 13px; color: var(--mut); }
+  table.stack td:first-child { font-weight: 600; font-size: 17px; }
+}
+
+/* ---------- session bar ---------- */
+.sbar { display: flex; height: 26px; gap: 2px; margin: 18px 0 8px; }
+.sbar i { display: block; background: var(--line); min-width: 3px; }
+.sbar i.f { background: var(--acc); }
+.sbar i.l { background: var(--ink); }
+.steps { counter-reset: s; list-style: none; padding: 0; max-width: 68ch; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; padding: 7px 0; border-top: 1px solid var(--line); margin: 0; }
+.steps li::before { content: counter(s); font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--mut); padding-top: 2px; }
+.steps li.f b { color: var(--acc); }
+details { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 28px 0; max-width: 72ch; }
+summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+details p { font-size: 15px; }
+
+/* ---------- try ---------- */
+.try-grid { display: grid; gap: 28px; margin-top: 24px; }
+@media (min-width: 960px) { .try-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; } }
+#match { font-size: 15px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.starts { display: grid; gap: 8px; }
+.starts button { justify-content: flex-start; border-radius: 12px; text-align: left; }
+.safe { font-size: 14px; margin: 10px 0 0; }
+#lab { max-width: 600px; width: 100%; margin: 0 auto; }
+#cue { min-height: 46px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 16px; font-weight: 600; padding: 4px 0; }
+#cue.loud { background: var(--ink); color: var(--bg); padding: 6px 10px; }
+.sq { position: relative; width: min(100%, max(280px, min(560px, 66vh))); margin: 0 auto; }
+#cv { display: block; width: 100%; aspect-ratio: 1 / 1; background: #fff; border: 1px solid var(--line); }
+#over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #000; color: #fff; padding: 10px 16px; font-weight: 600; text-align: center; max-width: 90%; border-radius: 6px; }
+#over.topp { top: 12px; transform: translate(-50%, 0); }
+#panel { border: 1px solid var(--line); padding: 20px 18px; min-height: 260px; }
+#panel h4 { margin-bottom: 10px; }
+#panel .big { font-size: 20px; line-height: 1.35; font-weight: 500; }
+#panel .trio { margin: 6px 0 12px; }
+#panel .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 6px 0 14px; }
+#panel .pair svg { width: 100%; aspect-ratio: 1 / 1; display: block; border: 1px solid var(--line); }
+#answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+#answers button { min-height: 68px; font-size: 18px; border-radius: 14px; }
+.labfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; margin-top: 8px; font-size: 14px; color: var(--mut); }
+[hidden] { display: none !important; }
+@media (max-width: 959px) { #try.running .setup { display: none; } }
+
+/* ---------- versions ---------- */
+.bars { display: grid; gap: 22px 40px; margin: 20px 0 8px; }
+@media (min-width: 900px) { .bars { grid-template-columns: 1fr 1fr; } }
+.bars h4 { font-size: 16px; margin-bottom: 8px; }
+.bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 0; border-top: 1px solid var(--line); align-items: center; }
+.bar .bl { grid-column: 1 / -1; font-size: 15px; }
+.bar .bt { display: grid; gap: 2px; }
+.bar .bt i { display: block; height: 5px; background: var(--acc); }
+.bar .bv { font-size: 14px; white-space: nowrap; }
+.cmp { background: var(--soft); padding: 18px 14px; margin: 28px 0; }
+@media (min-width: 720px) { .cmp { padding: 26px; } }
+.cmp-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp-pick label { font-size: 13px; color: var(--mut); display: block; min-width: 0; }
+#cmp-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; margin-top: 6px; font-size: 15px; line-height: 1.45; }
+#cmp-out .rl { grid-column: 1 / -1; font-size: 13px; color: var(--mut); border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 12px; }
+#cmp-out .cc { padding: 4px 0; min-width: 0; }
+#cmp-out .cc.none { color: var(--mut); }
+#cmp-out .cc.hd { font-weight: 600; }
+.chips { position: sticky; top: 47px; z-index: 10; background: var(--bg); padding: 8px 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 44px; font-size: 15px; padding: 6px 14px; border-color: var(--line); }
+.vgroup > h3 { margin-top: 40px; }
+.ver { border-top: 1px solid var(--ink); padding: 18px 0 22px; scroll-margin-top: 110px; }
+.ver > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.st { font-size: 13px; color: var(--mut); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.st.on { color: var(--acc-ink); background: var(--acc); border-color: var(--acc); }
+.ver dl { margin: 0 0 14px; display: grid; gap: 10px 28px; }
+.ver dl > div { min-width: 0; }
+.ver dt { font-size: 13px; color: var(--mut); }
+.ver dd { margin: 0; font-size: 16px; }
+@media (min-width: 720px) { .ver dl { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1040px) { .ver dl { grid-template-columns: repeat(4, 1fr); } }
+.ver .thumb { width: 190px; max-width: 100%; aspect-ratio: 1 / 1; display: block; margin: 0 0 12px; }
+.ver .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ver .acts button { border-color: var(--line); font-size: 15px; }
+.even { display: grid; gap: 14px 28px; margin: 6px 0 18px; }
+@media (min-width: 720px) { .even { grid-template-columns: 1fr 1fr; } }
+.even > div { border-top: 1px solid var(--line); padding-top: 10px; }
+.even h5 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.sqz { display: grid; gap: 14px 32px; background: var(--soft); padding: 16px 14px; }
+@media (min-width: 720px) { .sqz { grid-template-columns: 1fr 1fr; padding: 24px; align-items: center; } }
+.sqz svg { width: 100%; max-width: 420px; aspect-ratio: 1 / 1; display: block; margin: 0 auto; }
+.sqz label { font-size: 14px; display: block; }
+.dist { list-style: none; padding: 0; margin: 10px 0; }
+.dist li { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; margin: 0; font-size: 15px; }
+.dist li.near { font-weight: 700; color: var(--acc); }
+
+/* ---------- lists in open, papers, footer ---------- */
+.plain-list { list-style: none; padding: 0; max-width: 72ch; }
+.plain-list li { border-top: 1px solid var(--line); padding: 12px 0; margin: 0; }
+.refs li { font-size: 15px; }
+footer { border-top: 1px solid var(--ink); padding: 28px 0 56px; font-size: 14px; }
+footer p { max-width: 72ch; }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#top" id="top">Told or shown</a>
+  <span class="tag">Proposal, not adopted</span>
+</header>
+<nav class="links" aria-label="Sections">
+  <div class="wrap">
+    <a href="#idea">The idea</a>
+    <a href="#try">Try it</a>
+    <a href="#study">The study</a>
+    <a href="#versions">Every version</a>
+    <a href="#pilots">Pilots</a>
+    <a href="#open">What it cannot tell</a>
+    <a href="#papers">Papers</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap hero">
+  <div class="hero-grid">
+    <div class="hero-head">
+      <h1>Told or shown</h1>
+      <p class="lede">Does knowing a category rule change what people see?</p>
+      <p class="small">A proposed study. Proposal, not adopted. No number on this page is data from people.</p>
+    </div>
+    <div class="hero-ctrl">
+      <p class="hero-say" id="hero-say" aria-live="polite">Each drawing has a hexagon, a join and a tick.</p>
+      <div class="row" role="group" aria-label="Where the tick sits">
+        <button type="button" data-hp="1" aria-pressed="true">1 Next</button>
+        <button type="button" data-hp="2" aria-pressed="false">2 Further</button>
+        <button type="button" data-hp="3" aria-pressed="false">3 Opposite</button>
+        <button type="button" id="hero-turn">Turn it</button>
+        <button type="button" id="hero-next">Another drawing</button>
+      </div>
+      <p class="small" style="margin:10px 0 0">The hexagon and the tick are in color here only to explain. Move the tick, turn the drawing.</p>
+      <div class="hero-more">
+        <a class="btn solid" href="#try">Try the tasks</a>
+        <a class="btn" href="#versions">Compare every version</a>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <svg class="dr" id="hero-svg" role="img" aria-label="A line drawing with a colored hexagon, a join line and a short tick"></svg>
+    </figure>
+  </div>
+</div>
+
+<section id="idea">
+<div class="wrap">
+  <h2>The idea</h2>
+  <div class="prose">
+    <p>Does knowing a category rule change what people see? And does it happen right away, or only with practice?</p>
+    <h3>The drawings</h3>
+    <p>Each drawing has a hexagon, one line that joins it to the rest of the drawing (the join), and one short line on another corner (the tick). The tick sits in one of three places: 1, next to the join. 2, one corner further. 3, opposite the join. The study has 800 such layouts. This page holds 240 layouts.</p>
+    <h3>Two rules</h3>
+    <p>Half the learners learn "members have the tick next to the join". Half learn "members have the tick opposite the join". So the same change in a drawing crosses the boundary for one half and not for the other.</p>
+  </div>
+  <figure>
+    <div class="trio" id="rules-fig">
+      <div><svg class="dr" data-trio="1" role="img" aria-label="Tick at place 1"></svg><div class="cap"><b>1</b> next to the join</div></div>
+      <div><svg class="dr" data-trio="2" role="img" aria-label="Tick at place 2"></svg><div class="cap"><b>2</b> one corner further</div></div>
+      <div><svg class="dr" data-trio="3" role="img" aria-label="Tick at place 3"></svg><div class="cap"><b>3</b> opposite the join</div></div>
+      <div class="rulerow">
+        <div class="rn">Rule "next": the boundary lies between places 1 and 2</div>
+        <div class="cell m">member</div><div class="cell n edge">not</div><div class="cell n">not</div>
+      </div>
+      <div class="rulerow">
+        <div class="rn">Rule "opposite": the boundary lies between places 2 and 3</div>
+        <div class="cell n">not</div><div class="cell n">not</div><div class="cell m edge">member</div>
+      </div>
+    </div>
+    <figcaption>One drawing, cut close around the hexagon, with the tick in each of its three places. The dashed line is the boundary each rule draws.</figcaption>
+  </figure>
+  <div class="prose">
+    <ul>
+      <li>Between places 1 and 2: crosses the boundary for "next" learners, stays on the same side for "opposite" learners.</li>
+      <li>Between places 2 and 3: stays on the same side for "next" learners, crosses the boundary for "opposite" learners.</li>
+    </ul>
+    <h3>Why two rules</h3>
+    <p>Each pair plays both roles, so anything that makes one pair easier cancels. So does anything people gain just from practice with the tick. That matters. Andrews et al. (2019) found no sign that category learners improved more than a control group that only practiced attending to the same feature, and no boundary effect. Myers and Swan (2012) used the same two-boundary layout with speech sounds.</p>
+    <h3>The flash test</h3>
+    <p>People see two drawings, one after the other, each for a fraction of a second, and say "same" or "different". The second drawing is always turned, so "a line near the dot moved" is no help. The only thing that gives the answer is where the tick sits, seen from the join. The turn alone and the tick's move on the screen alone each give 50% right <i class="src">(counting)</i>.</p>
+  </div>
+  <figure>
+    <div class="strip" id="strip">
+      <div><svg class="dr plain" data-strip="dot" role="img" aria-label="A dot"></svg><div class="cap">Dot, 500 ms</div></div>
+      <div><svg class="dr plain" data-strip="a" role="img" aria-label="First drawing"></svg><div class="cap">First drawing, one flash</div></div>
+      <div><svg class="dr plain" data-strip="m1" role="img" aria-label="Random lines"></svg><div class="cap">Mask of random lines, 200 ms</div></div>
+      <div><svg class="dr plain" data-strip="b" role="img" aria-label="Second drawing, turned"></svg><div class="cap">Second drawing, turned</div></div>
+      <div><svg class="dr plain" data-strip="m2" role="img" aria-label="Random lines"></svg><div class="cap">Mask, 200 ms</div></div>
+      <div><div class="ask">Same or different?</div><div class="cap">Answer</div></div>
+    </div>
+    <figcaption>One trial. The middle of the hexagon lands where the dot was. In the tasks everything is black on white, with one line width.</figcaption>
+  </figure>
+  <div class="prose">
+    <ul>
+      <li>Flash length is each person's own, set by a staircase: shorter after two right answers in a row, longer after one wrong one. That settles near 71% right <i class="src">(arithmetic)</i>.</li>
+      <li>Half the trials are done while saying "ba" aloud about twice a second, half while tapping a foot at the same pace. Speaking should get in the way of naming. Tapping should distract about as much but leaves words free. In Winawer et al. (2007), a verbal second task removed a color-category advantage and a spatial one did not. The lab pilot checks whether a repeated syllable is strong enough.</li>
+      <li>One flash test is 160 trials: 80 same, 40 changes between places 1 and 2, 40 between places 2 and 3.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section id="try">
+<div class="wrap">
+  <h2>Try it</h2>
+  <p class="prose">Set up a version, then start. These are short forms of the tasks, for a feel of them. They are not the study.</p>
+  <div class="try-grid">
+    <div class="setup">
+      <form id="controls" onsubmit="return false">
+        <fieldset>
+          <legend>Group</legend>
+          <div class="seg">
+            <label><input type="radio" name="group" value="told" checked><span>Told</span></label>
+            <label><input type="radio" name="group" value="shown"><span>Shown</span></label>
+            <label><input type="radio" name="group" value="control"><span>Control</span></label>
+            <label><input type="radio" name="group" value="alone"><span>Finds it alone</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Rule</legend>
+          <div class="seg">
+            <label><input type="radio" name="rule" value="next" checked><span>Next to the join</span></label>
+            <label><input type="radio" name="rule" value="opposite"><span>Opposite the join</span></label>
+          </div>
+          <p class="small" id="rule-note" style="margin:6px 0 0"></p>
+        </fieldset>
+        <fieldset id="fs-control" hidden>
+          <legend>Control's question</legend>
+          <div class="seg">
+            <label><input type="radio" name="control" value="place" checked><span>The place keeps changing</span></label>
+            <label><input type="radio" name="control" value="pentagon"><span>Does it contain a pentagon?</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Turning</legend>
+          <div class="seg">
+            <label><input type="radio" name="turning" value="always" checked><span>Always turned</span></label>
+            <label><input type="radio" name="turning" value="corner"><span>One corner at most</span></label>
+            <label><input type="radio" name="turning" value="none"><span>Not turned</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Flash length</legend>
+          <div class="seg">
+            <label><input type="radio" name="flash" value="fit" checked><span>Fit it to me</span></label>
+            <label><input type="radio" name="flash" value="fixed"><span>Fixed 300 ms</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Speaking and tapping</legend>
+          <div class="seg">
+            <label><input type="radio" name="speak" value="on" checked><span>On</span></label>
+            <label><input type="radio" name="speak" value="off"><span>Off</span></label>
+          </div>
+        </fieldset>
+      </form>
+      <p id="match" aria-live="polite">These settings match: the main version.</p>
+      <div class="starts">
+        <button type="button" class="solid" data-start="all">The whole session, shortened</button>
+        <button type="button" data-start="flash">Just the flash test</button>
+        <button type="button" data-start="learn">Just the learning</button>
+      </div>
+      <p class="safe">Brief flashes of black line drawings on white. Nothing is saved or sent. Press Esc or Stop to leave at any time.</p>
+      <p class="small">The full study has a flash test in between, right after the instructions and before learning, that this short form skips.</p>
+    </div>
+    <div id="lab">
+      <div id="cue"></div>
+      <div class="sq">
+        <canvas id="cv" hidden aria-label="The stage"></canvas>
+        <div id="over" hidden></div>
+        <div id="panel"><h4>The stage</h4><p>The flashes and the drawings appear here. Pick one of the three starts.</p></div>
+      </div>
+      <div id="answers" hidden>
+        <button type="button" id="ansA" disabled>Same <kbd>F</kbd></button>
+        <button type="button" id="ansB" disabled>Different <kbd>J</kbd></button>
+      </div>
+      <div class="labfoot"><span id="status"></span><button type="button" id="stop" hidden>Stop</button></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="study">
+<div class="wrap">
+  <h2>The study</h2>
+  <h3>The groups</h3>
+  <p class="prose">192 people, assigned at random after the first flash test.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Group</th><th>People</th><th>What they get</th><th>Question while learning</th></tr></thead>
+    <tbody>
+      <tr><td>Told</td><td data-l="People">32 "next", 32 "opposite"</td><td data-l="What they get">Their rule in one sentence, read once</td><td data-l="Question while learning">Member or not?</td></tr>
+      <tr><td>Shown</td><td data-l="People">32 "next", 32 "opposite"</td><td data-l="What they get">"What matters is where the short tick sits on the hexagon."</td><td data-l="Question while learning">Member or not?</td></tr>
+      <tr><td>Control</td><td data-l="People">64</td><td data-l="What they get">How the keys work</td><td data-l="Question while learning">Is the tick in this block's place? The place changes every 32 drawings</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="prose">
+    <p>The rule sentence: "Members have a hexagon with a short tick on the corner right next to [or: straight across from] where the hexagon joins the rest of the drawing."</p>
+    <p>Control sees the same drawings, judges the same corner and answers yes a third of the time, like the learners. Each of the three places counts for 64 drawings, so no lasting class should form.</p>
+    <p>While learning, the three places are equally common, so one drawing in three is a member, and learners are told so.</p>
+    <h3>The session</h3>
+    <p>One visit, 872 trials, about 63 minutes (an estimate).</p>
+  </div>
+  <div class="sbar" aria-hidden="true">
+    <i style="flex-grow:16"></i><i style="flex-grow:80"></i><i class="f" style="flex-grow:160"></i><i class="f" style="flex-grow:164"></i><i class="l" style="flex-grow:192"></i><i class="f" style="flex-grow:164"></i><i style="flex-grow:48"></i><i style="flex-grow:48"></i>
+  </div>
+  <p class="small">The session by number of trials. Color: the three flash tests. Solid: learning.</p>
+  <ol class="steps">
+    <li><span>Picture of the three places, 16 practice trials</span></li>
+    <li><span>Staircase for the flash length, 80 trials</span></li>
+    <li class="f"><span><b>Flash test 1</b>, 160 trials</span></li>
+    <li><span>Assignment to a group, then its instructions</span></li>
+    <li class="f"><span><b>Flash test 2</b>, 160 trials, after 4 reminder trials</span></li>
+    <li><span>Learning with feedback, 192 drawings</span></li>
+    <li class="f"><span><b>Flash test 3</b>, 160 trials, after 4 reminder trials</span></li>
+    <li><span>Sorting at a glance: one flash each, "member or not?", 48 drawings. Control is given a rule just before</span></li>
+    <li><span>Sorting with the drawing left up, 48 drawings</span></li>
+    <li><span>"What makes a drawing a member?" and "What did you keep in mind from the first drawing?"</span></li>
+  </ol>
+
+  <h3>Three tests, fixed in advance</h3>
+  <div class="prose">
+    <p>All use flash test 3, adjusted for flash test 1, in this order. Each counts only if the one before it passes.</p>
+    <ol>
+      <li><b>Boundary test</b> (the main one). How well a learner spots changes between places 1 and 2, minus the same for places 2 and 3. Compare "next" learners with "opposite" learners, Told and Shown together.</li>
+      <li><b>Sharper test.</b> Learners on their own boundary pair must beat Control on the same pair.</li>
+      <li><b>Nothing-lost test.</b> Learners on their same-side pair must not fall more than 0.15 d′ below Control (90% interval). d′ is how well someone tells changed from unchanged, with any lean toward one answer taken out.</li>
+    </ol>
+    <p>All three are run twice: with everyone, and without people a "sorter screen" flags. Both runs must pass. The screen flags anyone who calls one kind of change "different" at most 10 points more often than same trials, and the other kind at least 30 points more. It catches about 96% of people who only sort, and wrongly flags 2 to 3% of everyone else <i class="src">(simulation)</i>.</p>
+    <p>Why the third test and the screen: someone who only sorts each flash as member or not, and says "different" when the two sorts differ, gets 75% right with no change in seeing <i class="src">(counting)</i>.</p>
+  </div>
+
+  <h3>Reading the result</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Boundary</th><th>Sharper</th><th>Nothing lost</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td>Learners spot changes across the boundary better than Control and lost nothing elsewhere. The result to hope for. Light sorting by everyone can still look like this.</td></tr>
+      <tr><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td><td>If the same-side pair is down, people were sorting each flash as member or not. Not sharper seeing.</td></tr>
+      <tr><td class="y">Yes</td><td class="n">No</td><td></td><td>Same-side places got alike, or share a name. Not sharper seeing.</td></tr>
+      <tr><td class="n">No</td><td></td><td></td><td>No boundary effect this study could see. If both pairs are up, learners got better at the tick in general.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="prose">Then the speaking check, if the lab pilot keeps it: the boundary test on the speaking trials alone. If the gain is still there, spoken names are not the explanation.</p>
+
+  <h3>Chance of finding the effect</h3>
+  <div class="prose">
+    <p>All from simulation, with a gain of 0.25 d′ on the boundary pair and 0.07 on the other, following the information law in Feldman (2021).</p>
+    <p id="pairs"><b>Why two figures.</b> Each chance comes as two figures, such as .94 / .96. They come from two sets of placeholder assumptions about how much people vary. Neither is data from people.</p>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>People</th><th>Boundary test</th><th>All three tests</th><th>Speaking check</th></tr></thead>
+    <tbody>
+      <tr><td>192</td><td class="num">.99 / .99</td><td class="num">.94 / .96</td><td class="num">.95 / .95</td></tr>
+      <tr><td>192, if Shown gains 70% as much as Told</td><td class="num">.95 / .94</td><td class="num">.84 / .86</td><td class="num">.85 / .85</td></tr>
+      <tr><td>144</td><td class="num">.96 / .96</td><td class="num">.82 / .89</td><td class="num">.87 / .86</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Every figure in this table: simulation.</p>
+  <div class="prose">
+    <p>Other questions it answers:</p>
+    <ul>
+      <li>Right away? The boundary test for Told alone in flash test 2: .87 / .84 <i class="src">(simulation)</i>.</li>
+      <li>Shown on its own? Flash test 3: .86 / .85 <i class="src">(simulation)</i>.</li>
+      <li>Does each rule work? Reported separately.</li>
+      <li>Is the rule fast? Sorting at a glance.</li>
+    </ul>
+  </div>
+  <details>
+    <summary>Details a lab needs</summary>
+    <p>Screen: 24-inch, 1920 by 1080, 120 Hz or faster, 60 pixels per line, seen from 60 cm. Every layout stays on the screen in every turn <i class="src">(counting)</i>.</p>
+    <p>Same trials use turns of 60, 120, 180, 240 and 300 degrees in the proportions 1:2:2:2:1. Different trials leave out the turn that would put the tick back where it was on the screen and use the other four equally.</p>
+    <p>A learning drawing stays up until the answer, 6 seconds at most, then "right" or "wrong" with the drawing for 1 second.</p>
+    <p>"Settled" means at least six turnarounds in the staircase with the last four averaging 50 to 400 ms. People who do not settle stop before assignment and are paid. Nobody is dropped after assignment for how they learned.</p>
+    <p>Silent trials in the speaking half stay in, with a second analysis without them. People who have taken organic chemistry are not enrolled.</p>
+    <p>If a quarter of people do not settle, 192 means enrolling about 256 <i class="src">(arithmetic)</i>.</p>
+  </details>
+</div>
+</section>
+
+<section id="versions">
+<div class="wrap">
+  <h2>Every version</h2>
+  <p class="prose">The main version, what is still open, the fallbacks, the second study, and everything set aside with the reason. First the numbers side by side, then any two versions side by side, then each version in the same four parts.</p>
+
+  <h3>The numbers side by side</h3>
+  <p class="small">Every figure here is from simulation. Two bars per row: the two sets of placeholder assumptions, explained under <a href="#pairs">why two figures</a>. No bar is data from people.</p>
+  <div class="bars">
+    <div>
+      <h4>Chance of finding the boundary effect <i class="src">(simulation)</i></h4>
+      <div class="bar"><span class="bl">Main version: two rules, 192 people</span><span class="bt"><i style="width:99%"></i><i style="width:99%"></i></span><span class="bv">.99 / .99</span></div>
+      <div class="bar"><span class="bl">Told and Control only, 192 people</span><span class="bt"><i style="width:99%"></i><i style="width:99%"></i></span><span class="bv">.99 / .99</span></div>
+      <div class="bar"><span class="bl">Two rules, 144 people</span><span class="bt"><i style="width:96%"></i><i style="width:96%"></i></span><span class="bv">.96 / .96</span></div>
+      <div class="bar"><span class="bl">Two rules, 192, if Shown gains 70% as much as Told</span><span class="bt"><i style="width:95%"></i><i style="width:94%"></i></span><span class="bv">.95 / .94</span></div>
+      <div class="bar"><span class="bl">One rule, boundary pair only, against Control. Practice alone could produce it</span><span class="bt"><i style="width:93%"></i><i style="width:98%"></i></span><span class="bv">.93 / .98</span></div>
+      <div class="bar"><span class="bl">One rule for everyone, 192 people</span><span class="bt"><i style="width:71%"></i><i style="width:68%"></i></span><span class="bv">.71 / .68</span></div>
+      <div class="bar"><span class="bl">Two rules, 192, if only one rule works</span><span class="bt"><i style="width:58%"></i><i style="width:55%"></i></span><span class="bv">.58 / .55</span></div>
+    </div>
+    <div>
+      <h4>Chance that all three tests pass <i class="src">(simulation)</i></h4>
+      <div class="bar"><span class="bl">Main version, 192 people</span><span class="bt"><i style="width:94%"></i><i style="width:96%"></i></span><span class="bv">.94 / .96</span></div>
+      <div class="bar"><span class="bl">192, if Shown gains 70% as much as Told</span><span class="bt"><i style="width:84%"></i><i style="width:86%"></i></span><span class="bv">.84 / .86</span></div>
+      <div class="bar"><span class="bl">144 people</span><span class="bt"><i style="width:82%"></i><i style="width:89%"></i></span><span class="bv">.82 / .89</span></div>
+      <h4 style="margin-top:22px">Speaking check <i class="src">(simulation)</i></h4>
+      <div class="bar"><span class="bl">Main version, 192 people</span><span class="bt"><i style="width:95%"></i><i style="width:95%"></i></span><span class="bv">.95 / .95</span></div>
+      <div class="bar"><span class="bl">192, if Shown gains 70% as much as Told</span><span class="bt"><i style="width:85%"></i><i style="width:85%"></i></span><span class="bv">.85 / .85</span></div>
+      <div class="bar"><span class="bl">144 people</span><span class="bt"><i style="width:87%"></i><i style="width:86%"></i></span><span class="bv">.87 / .86</span></div>
+      <h4 style="margin-top:22px">Told against Shown, a gap of 0.25 d′ <i class="src">(simulation)</i></h4>
+      <div class="bar"><span class="bl">The first version, 64 people per group</span><span class="bt"><i style="width:85%"></i><i style="width:84%"></i></span><span class="bv">.85 / .84</span></div>
+    </div>
+  </div>
+
+  <div class="cmp" id="compare">
+    <h3 style="margin-top:0">Two versions side by side</h3>
+    <div class="cmp-pick">
+      <label>Left<select id="cmp-a" aria-label="Left version"></select></label>
+      <label>Right<select id="cmp-b" aria-label="Right version"></select></label>
+    </div>
+    <div id="cmp-out"></div>
+  </div>
+
+  <div class="chips" role="group" aria-label="Show a group of versions">
+    <button type="button" data-chip="all" aria-pressed="true">All</button>
+    <button type="button" data-chip="main" aria-pressed="false">Main</button>
+    <button type="button" data-chip="open" aria-pressed="false">Still open</button>
+    <button type="button" data-chip="pilot" aria-pressed="false">If a pilot says no</button>
+    <button type="button" data-chip="second" aria-pressed="false">Second study</button>
+    <button type="button" data-chip="aside" aria-pressed="false">Set aside</button>
+  </div>
+
+  <div class="vgroup" data-g="main">
+    <h3>Main version</h3>
+    <article class="ver" id="v-main">
+      <header><h4>Two rules, flash test first, 192 people</h4><span class="st on">Proposed</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it is</dt><dd>Two rules, a flash test before any learning, three groups, 192 people, one visit. As laid out under <a href="#study">The study</a>.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>Each pair of places plays both roles. Anything that makes one pair easier cancels. So does practice with the tick.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>Told against Shown is only a side question. The study can only see a gap about as big as the whole effect.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>Boundary test .99 / .99. All three tests .94 / .96. Speaking check .95 / .95 <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{}'>Try this version</a></div>
+    </article>
+  </div>
+
+  <div class="vgroup" data-g="open">
+    <h3>Still open</h3>
+    <article class="ver" id="v-144">
+      <header><h4>192 or 144 people</h4><span class="st">Open</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>144 people in place of 192.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>144 saves 48 hours in the lab.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>A lower chance of finding the effect. The lab pilot's real spread between people should decide.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>With 144: boundary test .96 / .96, all three tests .82 / .89, speaking check .87 / .86. With 192: .99 / .99, .94 / .96, .95 / .95 <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+    </article>
+
+    <article class="ver" id="v-close">
+      <header><h4>What counts as seeing the rule</h4><span class="st">Open</span></header>
+      <p class="prose">Does "the tick is close to the join" count, or must people learn adjacency itself, "the very next corner"? In the current drawings the two never come apart: from the tick's end to the join's corner is 1.73 lines at place 1, 2.65 at place 2 and 3.00 at place 3 <i class="src">(counting)</i>.</p>
+      <div class="even">
+        <div>
+          <h5>If closeness counts</h5>
+          <p>The study stands as written. The two rules amount to "close" and "far".</p>
+        </div>
+        <div>
+          <h5>If adjacency itself must be learned</h5>
+          <p>The study needs new drawings in which distance and corner count come apart, and its own pilot. It would be harder to learn. One idea is to squeeze whole drawings along a random direction. Nobody has built or checked that.</p>
+        </div>
+      </div>
+      <dl hidden>
+        <div data-f="changes"><dd>The question: does "the tick is close to the join" count, or must people learn adjacency itself? If closeness counts, nothing changes. If adjacency itself must be learned, the study needs new drawings and its own pilot.</dd></div>
+        <div data-f="gives"><dd>If closeness counts, the study stands as written. If adjacency must be learned, new drawings would let distance and corner count come apart.</dd></div>
+        <div data-f="costs"><dd>If closeness counts, the two rules amount to "close" and "far". If adjacency must be learned, it would be harder to learn, and nobody has built or checked such drawings.</dd></div>
+        <div data-f="numbers"><dd>Tick's end to the join's corner: 1.73 lines at place 1, 2.65 at place 2, 3.00 at place 3 <i class="src">(counting)</i>.</dd></div>
+      </dl>
+      <figure style="margin-bottom:0">
+        <div class="sqz">
+          <svg class="dr" id="sq-svg" role="img" aria-label="A drawing that can be squeezed along one direction"></svg>
+          <div>
+            <p style="font-weight:600">An illustration of the idea. No such drawings have been tested.</p>
+            <label>Squeeze: <span class="mono" id="sq-kv">1.00</span><input type="range" id="sq-k" min="0.5" max="1" step="0.01" value="1" aria-label="Squeeze, from 1.0 down to 0.5"></label>
+            <label>Direction: <span class="mono" id="sq-dv">0</span> degrees<input type="range" id="sq-d" min="0" max="180" step="1" value="0" aria-label="Direction, 0 to 180 degrees"></label>
+            <div class="row" role="group" aria-label="Tick drawn at">
+              <button type="button" data-sqp="1" aria-pressed="true">Tick at 1</button>
+              <button type="button" data-sqp="2" aria-pressed="false">Tick at 2</button>
+              <button type="button" data-sqp="3" aria-pressed="false">Tick at 3</button>
+            </div>
+            <ul class="dist" id="sq-dist" aria-live="polite">
+              <li><span>Place 1</span><span class="mono">1.73</span></li>
+              <li><span>Place 2</span><span class="mono">2.65</span></li>
+              <li><span>Place 3</span><span class="mono">3.00</span></li>
+            </ul>
+            <p class="small">Distance from the tick's end to the join's corner, in line lengths, worked out live for this one drawing <i class="src">(arithmetic)</i>. The whole drawing is squeezed, tick included.</p>
+          </div>
+        </div>
+      </figure>
+    </article>
+
+    <article class="ver" id="v-law">
+      <header><h4>Whether the information law covers this case</h4><span class="st">Open</span></header>
+      <dl>
+        <div data-f="changes"><dt>The question</dt><dd>In Feldman (2021), people sharpened more on features that say more about the class, on top of a general gain from practice. Does that hold for three separate tick places?</dd></div>
+        <div data-f="gives"><dt>If it holds</dt><dd>The same-side pair should gain about 0.27 times as much as the boundary pair <i class="src">(arithmetic)</i>.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>The study is too small to test that as a line.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>A same-side gain of 0.07 is caught in about one study in five <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <div class="vgroup" data-g="pilot">
+    <h3>If a pilot says no</h3>
+    <article class="ver" id="v-nospeak">
+      <header><h4>Without speaking and tapping</h4><span class="st">Fallback</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>No speaking and no tapping. Used if a syllable does not stop naming, or costs too much.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>The three tests and their numbers stay the same. Several people could be tested in one room.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>The check on spoken names is lost.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>Same as the main version: boundary test .99 / .99, all three tests .94 / .96 <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{"speak":"off"}'>Try this version</a></div>
+    </article>
+    <article class="ver" id="v-corner">
+      <header><h4>Turns of one corner at most</h4><span class="st">Fallback</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>Used if the full turns are too hard. On same trials, half are not turned and half turn one corner either way. On different trials, half are not turned and half get the turn that puts the tick back where it was on the screen.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>An easier test in which the turn alone and the tick's move alone still give no answer.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>The turn alone and the tick's move alone still give 50% <i class="src">(counting)</i>.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{"turning":"corner"}'>Try this version</a></div>
+    </article>
+    <article class="ver" id="v-told">
+      <header><h4>Told and Control only</h4><span class="st">Fallback</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>Used if people cannot learn the rules from feedback. 128 Told, 64 Control. No Shown group.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>The boundary test keeps its numbers, because there are still 128 learners.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>It no longer says whether finding the rule yourself does the same.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>Boundary test .99 / .99, as in the main version <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-own">
+      <header><h4>A flash length for each kind of change</h4><span class="st">Fallback</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>Used if the tests are too easy or too hard for one kind of change. Each kind of change gets its own flash length and its own same trials.</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <div class="vgroup" data-g="second">
+    <h3>The second study</h3>
+    <article class="ver" id="v-second">
+      <header><h4>Pure discovery</h4><span class="st">Later study</span></header>
+      <dl>
+        <div data-f="changes"><dt>What changes</dt><dd>No picture, no hint and no flash test before learning, because each of them shows where to look. One flash test at the end.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>The full "told or shown" question.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>It gives up the flash test right after the rule sentence. It needs many more people.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>About 110 to 140 people per group to see a gap as big as the whole gain. About 430 to 560 per group to see half of it <i class="src">(simulation, then arithmetic)</i>.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{"group":"alone"}'>Try this version</a></div>
+    </article>
+  </div>
+
+  <div class="vgroup" data-g="aside">
+    <h3>Set aside, and why</h3>
+    <article class="ver" id="v-first">
+      <header><h4>The first version: two days, one rule</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>240 people for two days, 480 visits. Everyone learns "next". The second drawing appears in the same place, for a fixed 300 ms. The main test is Told against Shown. Visual search comes last.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>A line near the dot moving gives the answer every time without the join (100%, <i class="src">counting</i>). The second day was there only for the search. A gap that big needs one learning group to gain almost nothing.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>Chance of finding a gap of 0.25 d′: .85 / .84 with 64 people per group <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{"turning":"none","flash":"fixed","speak":"off"}'>Try this version</a></div>
+    </article>
+    <article class="ver" id="v-onerule">
+      <header><h4>One rule for everyone, one visit</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>The same 192 people in one visit, all learning the same rule.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>Practice with the tick does not cancel.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>Chance of finding the boundary effect: .71 / .68, against .99 / .99 with two rules <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-pair">
+      <header><h4>Scoring only the boundary pair, against Control</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>One rule. Learners are compared with Control on the boundary pair only.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>Practice alone could produce it.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>.93 / .98 with one rule <i class="src">(simulation)</i>.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-skip">
+      <header><h4>Skipping the first flash test for Shown only</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>Shown learners start without the first flash test.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>It would keep Shown from learning where to look.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>It gives that group less practice on the test being compared.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-search">
+      <header><h4>Visual search at the end</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>A search task as the last part of the session.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>The picture that tells people what to look for also shows the rule, and one visit leaves no room to practice searching. Sorting at a glance replaced it.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-letters">
+      <header><h4>Letter names for the three places</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>Each of the three places gets a letter name.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>Meant to give everyone equally good names.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>It pushes everyone to name.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-pentagon">
+      <header><h4>Control looks for a pentagon</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>Control answers "does it contain a pentagon?" for every drawing.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>Easy to run, and true for about half the layouts <i class="src">(counting)</i>.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>Control would never practice judging the tick.</dd></div>
+      </dl>
+      <div class="acts"><a class="btn solid" href="#try" data-set='{"group":"control","control":"pentagon"}'>Try this version</a></div>
+    </article>
+    <article class="ver" id="v-higher">
+      <header><h4>Control says which is higher, the tick or the join</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>Control judges which sits higher, the tick or the join.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>Control finds both lines.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>Control never judges corners.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-half">
+      <header><h4>Members half the time</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>Half of the learning drawings are members, in place of a third.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>The two kinds of learners would then see the places in different proportions.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-opendraw">
+      <header><h4>Open drawings</h4><span class="st">Set aside</span></header>
+      <svg class="dr thumb" data-ex="open" role="img" aria-label="An open drawing"></svg>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>The rest of the drawing trails off to one side.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>People could learn the gap from the tick to the nearest line in place of the rule.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>The gap sorts members from non-members 99.9% of the time <i class="src">(counting)</i>.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-bent">
+      <header><h4>Bent joins</h4><span class="st">Set aside</span></header>
+      <svg class="dr thumb" data-ex="bent" role="img" aria-label="A drawing with a bent join"></svg>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>The join line is bent so the gap changes by the same amount for both kinds of change.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>The bend itself is new in the test.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-folded">
+      <header><h4>Folded drawings</h4><span class="st on">Used now</span></header>
+      <svg class="dr thumb" data-ex="folded" role="img" aria-label="A folded drawing"></svg>
+      <dl>
+        <div data-f="changes"><dt>What it is</dt><dd>The rest of the drawing curls round the hexagon.</dd></div>
+        <div data-f="gives"><dt>What it gives</dt><dd>The gap no longer sorts members well. In the flash test the cue that is left cancels, because each pair plays both roles.</dd></div>
+        <div data-f="costs"><dt>What it costs</dt><dd>The best single picture cue left is which part of the chain the tick faces.</dd></div>
+        <div data-f="numbers"><dt>Numbers</dt><dd>The gap sorts 58%. One cut on the best cue sorts 89% under "next" and 74% under "opposite" <i class="src">(counting)</i>.</dd></div>
+      </dl>
+    </article>
+    <article class="ver" id="v-squeezed">
+      <header><h4>Squeezed hexagons</h4><span class="st">Set aside</span></header>
+      <dl>
+        <div data-f="changes"><dt>What it was</dt><dd>An earlier try at separating distance from corner count.</dd></div>
+        <div data-f="costs"><dt>Why it was set aside</dt><dd>The short sides of the hexagon point to the member's corner.</dd></div>
+      </dl>
+    </article>
+  </div>
+</div>
+</section>
+
+<section id="pilots">
+<div class="wrap">
+  <h2>Pilots</h2>
+  <p class="prose">They check whether the study can run. They are too small to show the effect. The cut-offs are judgment calls.</p>
+  <h3>Lab pilot</h3>
+  <p class="prose">16 people, one at a time, about 50 minutes. The flash test before and after learning a rule, half the trials speaking and half tapping, then 80 flashes with a different question: "Same class or not?" The tick moves on every one of those, half across the boundary and half on the same side, so comparing corners gives 50% and only sorting or names do better.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Question</th><th>Go if</th><th>If not</th></tr></thead>
+    <tbody>
+      <tr><td>Is the difficulty right?</td><td data-l="Go if">At least 12 of 16 settle between 50 and 400 ms</td><td data-l="If not">Too hard: turn by one corner at most. Too easy: smaller drawings</td></tr>
+      <tr><td>Does practice push people to the top?</td><td data-l="Go if">After learning, at least 12 of 16 are under 90% right</td><td data-l="If not">Aim the staircase lower</td></tr>
+      <tr><td>Are both kinds of change usable?</td><td data-l="Go if">Each is called different at least 20 points more often than same trials, and under 90% of the time</td><td data-l="If not">Give each kind its own flash length</td></tr>
+      <tr><td>Is there a shortcut?</td><td data-l="Go if">Nobody describes a way that skips the join</td><td data-l="If not">Close it, then pilot again</td></tr>
+      <tr><td>Does speaking cost about the same as tapping?</td><td data-l="Go if">Within 5 points before learning</td><td data-l="If not">Run without either. The three tests stay the same</td></tr>
+      <tr><td>Does speaking get in the way of names?</td><td data-l="Go if">On "same class or not?", speaking costs at least 8 points more than tapping</td><td data-l="If not">Run without either</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Online pilot</h3>
+  <div class="prose">
+    <p>60 people, about 20 minutes. 192 drawings with feedback, 48 new ones without, then "In one sentence, what makes a drawing a member?"</p>
+    <ul>
+      <li>20 learn "next" and 20 learn "opposite" after being shown where to look.</li>
+      <li>20 learn "next" with no picture and no hint, to see whether the second study is possible.</li>
+    </ul>
+    <p>A pass is 9 or more right in each of four sets of 12. Someone who has the rule but slips on 10% of drawings passes 90% of the time <i class="src">(arithmetic)</i>.</p>
+    <p><b>Go for Shown</b> if at least 13 of 20 pass under each rule. If 80% of people can learn both rules, that says go 94% of the time <i class="src">(arithmetic)</i>.</p>
+  </div>
+</div>
+</section>
+
+<section id="open">
+<div class="wrap">
+  <h2>What it cannot tell</h2>
+  <ul class="plain-list">
+    <li><b>Told against shown.</b> The gap is known to about ±0.14 around an expected gain of 0.18 <i class="src">(simulation, 90% interval)</i>. The study can only see a gap about as big as the whole effect.</li>
+    <li><b>Light sorting by everyone.</b> If every learner sorted on a tenth of trials and looked properly on the rest, all three tests would pass in about 8% of studies. With a practice edge of 0.10 d′ over Control it would be about half <i class="src">(simulation)</i>. Control judges the same corners so that no such edge should arise.</li>
+    <li><b>If only one rule works,</b> the boundary test falls to .58 / .55 <i class="src">(simulation)</i>. In Myers and Swan (2012), only one of the two trained groups improved.</li>
+    <li><b>A null is a real possibility.</b> It would still say something: the boundary gain is known to about ±0.08, so a result near zero rules out 0.18 <i class="src">(simulation)</i>.</li>
+  </ul>
+  <h3>Questions for discussion</h3>
+  <ol class="prose">
+    <li>Is the two-rule design right?</li>
+    <li>Does closeness count, or adjacency itself?</li>
+    <li>Should the information law cover three separate tick places?</li>
+    <li>Is it fine that Shown is told where to look? The first flash test shows it anyway.</li>
+    <li>192 or 144 people?</li>
+  </ol>
+</div>
+</section>
+
+<section id="papers">
+<div class="wrap">
+  <h2>Papers</h2>
+  <p class="prose">The only findings from people on this page are in these four papers.</p>
+  <ul class="plain-list refs">
+    <li>Andrews, J. K., de Leeuw, J., Andrews, R., Landolt, C., &amp; Griesmer, C. (2019). Distinguishing learned categorical perception from selective attention to a dimension: Preliminary evidence from a new method. <i>Proceedings of the Annual Meeting of the Cognitive Science Society</i>, 1342-1347.</li>
+    <li>Feldman, J. (2021). Mutual information and categorical perception. <i>Psychological Science, 32</i>(8), 1298-1310. <a href="https://doi.org/10.1177/0956797621996663">https://doi.org/10.1177/0956797621996663</a></li>
+    <li>Myers, E. B., &amp; Swan, K. (2012). Effects of category learning on neural sensitivity to non-native phonetic categories. <i>Journal of Cognitive Neuroscience, 24</i>(8), 1695-1708. <a href="https://doi.org/10.1162/jocn_a_00243">https://doi.org/10.1162/jocn_a_00243</a></li>
+    <li>Winawer, J., Witthoft, N., Frank, M. C., Wu, L., Wade, A. R., &amp; Boroditsky, L. (2007). Russian blues reveal effects of language on color discrimination. <i>PNAS, 104</i>(19), 7780-7785. <a href="https://doi.org/10.1073/pnas.0701644104">https://doi.org/10.1073/pnas.0701644104</a></li>
+  </ul>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Proposal, not adopted.</b> No number on this page is data from people. Numbers from code are marked counting, arithmetic or simulation. The tasks on this page are short forms for trying out. Nothing is saved or sent.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var STAGE = 14.2;          // side of the square stage, in line lengths
+  var LAYOUTS = [];          // from layouts.json
+  var EXAMPLES = null;       // from examples.json
+  var siteTest = window.siteTest = { speed: 1 };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function $(s, root) { return (root || document).querySelector(s); }
+  function $$(s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); }
+
+  /* ================= random helpers ================= */
+  function seeded(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
+  function shuffle(arr, rng) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1)), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  // "count" items in the proportions of "pattern"; a random part of the pattern fills any remainder
+  function fill(count, pattern, rng) {
+    var out = [];
+    while (out.length + pattern.length <= count) out = out.concat(pattern);
+    var rest = shuffle(pattern.slice(), rng);
+    return out.concat(rest.slice(0, count - out.length));
+  }
+  function mod360(x) { return ((x % 360) + 360) % 360; }
+
+  /* ================= trial lists (pure, on window.siteTest) ================= */
+  function turnDiff(turning, layout, p1, p2, rng) {
+    if (turning === 'none') return 0;
+    var same = p1 === p2;
+    var back = same ? 0 : mod360(-60 * layout.dir * (p2 - p1)); // the turn that puts the tick back
+    if (turning === 'corner') {
+      if (same) return pick([0, 0, 60, 300], rng);
+      return rng() < 0.5 ? 0 : back;
+    }
+    if (same) return pick([60, 120, 120, 180, 180, 240, 240, 300], rng);
+    return pick([60, 120, 180, 240, 300].filter(function (r) { return r !== back; }), rng);
+  }
+
+  function makeFlashTrials(o) {
+    var n = o.n, turning = o.turning || 'always', rng = o.rng || Math.random;
+    var nSame = Math.round(n / 2), nDiff = n - nSame;
+    var n12 = Math.floor(nDiff / 2), n23 = nDiff - n12;
+    if (n12 !== n23 && rng() < 0.5) { var t = n12; n12 = n23; n23 = t; }
+    var list = [];
+    fill(nSame, [1, 2, 2, 3], rng).forEach(function (p) { list.push(['same', p, p]); });
+    fill(n12, [[1, 2], [2, 1]], rng).forEach(function (q) { list.push(['12', q[0], q[1]]); });
+    fill(n23, [[2, 3], [3, 2]], rng).forEach(function (q) { list.push(['23', q[0], q[1]]); });
+    shuffle(list, rng);
+    return list.map(function (it) {
+      var layout = pick(LAYOUTS, rng);
+      var t1 = 60 * Math.floor(rng() * 6);
+      var r = turnDiff(turning, layout, it[1], it[2], rng);
+      return { layout: layout, first: { place: it[1], turn: t1 }, second: { place: it[2], turn: mod360(t1 + r) }, pair: it[0] };
+    });
+  }
+
+  function makeLearningTrials(o) {
+    var n = o.n, rng = o.rng || Math.random, out = [], i;
+    var byPlace = o.group === 'control' && o.control !== 'pentagon';
+    var pentagon = o.group === 'control' && o.control === 'pentagon';
+    var places;
+    if (byPlace) {
+      // blocks of 8: places cycle through a random order, then each block is shuffled
+      var cyc = shuffle([1, 2, 3], rng);
+      places = [];
+      for (var b = 0; b < n; b += 8) {
+        var blk = [];
+        for (i = b; i < Math.min(n, b + 8); i++) blk.push(cyc[i % 3]);
+        places = places.concat(shuffle(blk, rng));
+      }
+    } else {
+      places = shuffle(fill(n, [1, 2, 3], rng), rng);
+    }
+    var order = shuffle([1, 2, 3], rng);
+    for (i = 0; i < n; i++) {
+      var layout = pick(LAYOUTS, rng), target, answer;
+      if (pentagon) { target = null; answer = !!layout.pentagon; }
+      else {
+        target = byPlace ? order[Math.floor(i / 8) % 3] : (o.rule === 'opposite' ? 3 : 1);
+        answer = places[i] === target;
+      }
+      out.push({ layout: layout, place: places[i], turn: 60 * Math.floor(rng() * 6), target: target, answer: answer });
+    }
+    return out;
+  }
+  siteTest.makeFlashTrials = makeFlashTrials;
+  siteTest.makeLearningTrials = makeLearningTrials;
+
+  /* ================= geometry ================= */
+  function tickEnd(L, place) { return Array.isArray(L.t) ? L.t[place - 1] : L.t[String(place)]; }
+  // squeeze (optional) then turn, both about (0, 0), y up
+  function makeT(turn, sq) {
+    var a = (turn || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), ux = 1, uy = 0, k = 1;
+    if (sq) { k = sq.k; ux = Math.cos(sq.deg * Math.PI / 180); uy = Math.sin(sq.deg * Math.PI / 180); }
+    return function (p) {
+      var x = p[0], y = p[1];
+      if (k !== 1) { var d = (k - 1) * (x * ux + y * uy); x += d * ux; y += d * uy; }
+      return [x * ca - y * sa, x * sa + y * ca];
+    };
+  }
+  function segments(L, place, T) {
+    var hex = {}, out = [];
+    L.c.forEach(function (i) { hex[i] = true; });
+    L.b.forEach(function (bd) {
+      var h0 = hex[bd[0]], h1 = hex[bd[1]], kind = 'rest';
+      if (h0 && h1) kind = 'hex';
+      else if ((bd[0] === L.c[0] && !h1) || (bd[1] === L.c[0] && !h0)) kind = 'join';
+      out.push({ a: T(L.xy[bd[0]]), b: T(L.xy[bd[1]]), kind: kind });
+    });
+    if (place && tickEnd(L, place)) out.push({ a: T(L.xy[L.c[place]]), b: T(tickEnd(L, place)), kind: 'tick' });
+    return out;
+  }
+  function maskSegments(n, rng) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var x = (rng() - 0.5) * (STAGE - 0.6), y = (rng() - 0.5) * (STAGE - 0.6), a = rng() * Math.PI;
+      out.push({ a: [x - Math.cos(a) / 2, y - Math.sin(a) / 2], b: [x + Math.cos(a) / 2, y + Math.sin(a) / 2], kind: 'rest' });
+    }
+    return out;
+  }
+
+  /* ================= drawing in SVG (explaining) ================= */
+  function el(name, attrs) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function clearNode(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function putSegments(svg, S) {
+    ['rest', 'join', 'hex', 'tick'].forEach(function (kind) {
+      S.forEach(function (s) {
+        if (s.kind !== kind) return;
+        svg.appendChild(el('line', { x1: s.a[0].toFixed(3), y1: (-s.a[1]).toFixed(3), x2: s.b[0].toFixed(3), y2: (-s.b[1]).toFixed(3), 'class': 'l-' + kind }));
+      });
+    });
+  }
+  function drawSVG(svg, L, o) {
+    o = o || {};
+    var half = o.half || STAGE / 2, cx = 0, cy = 0;
+    var T = makeT(o.turn, o.squeeze), S = segments(L, o.place, T);
+    if (o.fit) {
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      S.forEach(function (s) { [s.a, s.b].forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+      cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; half = Math.max(x1 - x0, y1 - y0) / 2 + 0.5;
+    }
+    svg.setAttribute('viewBox', [cx - half, -cy - half, 2 * half, 2 * half].join(' '));
+    clearNode(svg);
+    putSegments(svg, S);
+    if (o.labels) {
+      var px = (svg.clientWidth || 400) / (2 * half), fs = 14 / px;
+      var addText = function (p, str, cls, size) {
+        var t = el('text', { x: p[0].toFixed(3), y: (-p[1]).toFixed(3), 'font-size': (size || fs).toFixed(3), 'class': cls || '' });
+        t.style.strokeWidth = (4 / px).toFixed(3) + 'px';
+        t.textContent = str; svg.appendChild(t);
+      };
+      S.forEach(function (s) {
+        var dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (s.kind === 'join') {
+          var off = 1.25 * fs;
+          addText([(s.a[0] + s.b[0]) / 2 - dy / len * off, (s.a[1] + s.b[1]) / 2 + dx / len * off], 'join');
+        } else if (s.kind === 'tick') {
+          addText([s.b[0] + dx / len * 1.5 * fs, s.b[1] + dy / len * 1.5 * fs], 'tick', 't-acc t-on');
+        }
+      });
+      [1, 2, 3].forEach(function (k) {
+        var p = T(L.xy[L.c[k]]);
+        addText([p[0] * 0.58, p[1] * 0.58], String(k), 't-acc' + (k === o.place ? ' t-on' : ''), 13 / px);
+      });
+    }
+  }
+  function drawMaskSVG(svg, rng) {
+    svg.setAttribute('viewBox', [-STAGE / 2, -STAGE / 2, STAGE, STAGE].join(' '));
+    clearNode(svg);
+    putSegments(svg, maskSegments(130, rng));
+  }
+
+  /* ================= static figures ================= */
+  var hero = { i: 0, place: 1, turn: 0, anim: null };
+  var PLACE_WORDS = ['next to the join', 'one corner further', 'opposite the join'];
+  function heroDraw() {
+    if (!LAYOUTS.length) return;
+    var L = LAYOUTS[hero.i], reach = 0;
+    L.xy.concat(L.t).forEach(function (p) { reach = Math.max(reach, Math.sqrt(p[0] * p[0] + p[1] * p[1])); });
+    drawSVG($('#hero-svg'), L, { place: hero.place, turn: hero.turn, labels: true, half: Math.min(STAGE / 2, reach + 0.9) });
+    var say = ['<b>Tick at place 1, next to the join.</b> A member under the rule "next to the join". Not a member under "opposite the join".',
+      '<b>Tick at place 2, one corner further.</b> Not a member under either rule.',
+      '<b>Tick at place 3, opposite the join.</b> A member under the rule "opposite the join". Not a member under "next to the join".'][hero.place - 1];
+    $('#hero-say').innerHTML = say;
+    $$('[data-hp]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.hp === hero.place)); });
+  }
+  function heroTurn() {
+    if (hero.anim) return;
+    var from = hero.turn, start = null;
+    if (reduceMotion) { hero.turn = mod360(from + 60); heroDraw(); return; }
+    hero.anim = function (t) {
+      if (start === null) start = t;
+      var f = Math.min(1, (t - start) / 380), e = f * f * (3 - 2 * f);
+      hero.turn = from + 60 * e; heroDraw();
+      if (f < 1) requestAnimationFrame(hero.anim); else { hero.turn = mod360(from + 60); hero.anim = null; heroDraw(); }
+    };
+    requestAnimationFrame(hero.anim);
+  }
+  $$('[data-hp]').forEach(function (b) { b.addEventListener('click', function () { hero.place = +b.dataset.hp; heroDraw(); }); });
+  $('#hero-turn').addEventListener('click', heroTurn);
+  $('#hero-next').addEventListener('click', function () { if (LAYOUTS.length) { hero.i = (hero.i + 1 + Math.floor(Math.random() * (LAYOUTS.length - 1))) % LAYOUTS.length; heroDraw(); } });
+
+  var sq = { place: 1 };
+  function squeezeDraw() {
+    if (!LAYOUTS.length) return;
+    var L = LAYOUTS[hero.i0], k = +$('#sq-k').value, deg = +$('#sq-d').value;
+    $('#sq-kv').textContent = k.toFixed(2); $('#sq-dv').textContent = String(deg);
+    drawSVG($('#sq-svg'), L, { place: sq.place, squeeze: { k: k, deg: deg } });
+    var T = makeT(0, { k: k, deg: deg }), j = T(L.xy[L.c[0]]), d = [1, 2, 3].map(function (p) {
+      var e = T(tickEnd(L, p)); return Math.sqrt(Math.pow(e[0] - j[0], 2) + Math.pow(e[1] - j[1], 2));
+    });
+    var near = d.indexOf(Math.min.apply(null, d)), ul = $('#sq-dist');
+    clearNode(ul);
+    d.forEach(function (v, i) {
+      var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = 'Place ' + (i + 1) + (i === near ? ', closest' : ''); b.textContent = v.toFixed(2); b.className = 'mono';
+      if (i === near) li.className = 'near';
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    $$('[data-sqp]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.sqp === sq.place)); });
+  }
+  $('#sq-k').addEventListener('input', squeezeDraw);
+  $('#sq-d').addEventListener('input', squeezeDraw);
+  $$('[data-sqp]').forEach(function (b) { b.addEventListener('click', function () { sq.place = +b.dataset.sqp; squeezeDraw(); }); });
+
+  function staticFigures() {
+    var L = LAYOUTS[hero.i0];
+    $$('[data-trio]').forEach(function (s) { drawSVG(s, L, { place: +s.dataset.trio, half: 3.3 }); });
+    var rng = seeded(7), s1 = makeFlashTrials({ n: 8, turning: 'always', rng: seeded(11) }).filter(function (t) { return t.pair === '12'; })[0];
+    $$('[data-strip]').forEach(function (s) {
+      var k = s.dataset.strip;
+      if (k === 'dot') { s.setAttribute('viewBox', [-STAGE / 2, -STAGE / 2, STAGE, STAGE].join(' ')); clearNode(s); s.appendChild(el('circle', { cx: 0, cy: 0, r: 0.22 })); }
+      else if (k === 'a') drawSVG(s, s1.layout, { place: s1.first.place, turn: s1.first.turn });
+      else if (k === 'b') drawSVG(s, s1.layout, { place: s1.second.place, turn: s1.second.turn });
+      else drawMaskSVG(s, rng);
+    });
+    $$('[data-ex]').forEach(function (s) {
+      var k = s.dataset.ex;
+      if (k === 'folded') drawSVG(s, L, { place: 1, fit: true });
+      else if (EXAMPLES && EXAMPLES[k]) drawSVG(s, EXAMPLES[k], { place: 1, fit: true });
+    });
+    heroDraw(); squeezeDraw();
+  }
+  window.addEventListener('resize', function () { if (!hero.anim) heroDraw(); });
+
+  /* ================= controls and versions ================= */
+  var MAIN = { group: 'told', rule: 'next', control: 'place', turning: 'always', flash: 'fit', speak: 'on' };
+  var form = $('#controls');
+  function getCfg() {
+    var c = {};
+    Object.keys(MAIN).forEach(function (k) { c[k] = form.elements[k].value; });
+    return c;
+  }
+  function setCfg(c) {
+    Object.keys(MAIN).forEach(function (k) { form.elements[k].value = c[k]; });
+    controlsChanged();
+  }
+  function matchVersion(c) {
+    var std = c.turning === 'always' && c.flash === 'fit';
+    if (c.group === 'control' && c.control === 'pentagon') return std && c.speak === 'on' ? ['v-pentagon', 'set aside, Control looks for a pentagon'] : null;
+    if (c.group === 'alone') return std ? ['v-second', 'the second study, pure discovery'] : null;
+    if (std) return c.speak === 'on' ? ['v-main', 'the main version'] : ['v-nospeak', 'the fallback without speaking and tapping'];
+    if (c.turning === 'corner' && c.flash === 'fit' && c.speak === 'on') return ['v-corner', 'the fallback with turns of one corner at most'];
+    if (c.turning === 'none' && c.flash === 'fixed' && c.speak === 'off' && c.rule === 'next' && c.group !== 'control') return ['v-first', 'set aside, the first version'];
+    return null;
+  }
+  function controlsChanged() {
+    var c = getCfg(), m = matchVersion(c);
+    $('#fs-control').hidden = c.group !== 'control';
+    $('#rule-note').textContent = c.group === 'control' ? 'Control gets this rule only just before sorting at a glance.'
+      : (c.group === 'alone' || c.group === 'shown') ? 'This is the rule to find. To try it blind, have someone else pick it.' : '';
+    $('#match').innerHTML = m ? 'These settings match: <a href="#' + m[0] + '">' + m[1] + '</a>.' : 'These settings match no listed version.';
+  }
+  form.addEventListener('change', controlsChanged);
+  $$('a[data-set]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var over = JSON.parse(a.getAttribute('data-set')), c = {};
+      Object.keys(MAIN).forEach(function (k) { c[k] = over[k] || MAIN[k]; });
+      setCfg(c);
+    });
+  });
+
+  // two versions side by side
+  var FIELDS = [['changes', 'What changes, or what it was'], ['gives', 'What it gives'], ['costs', 'What it costs, or why it was set aside'], ['numbers', 'Numbers']];
+  var vers = $$('.ver'), selA = $('#cmp-a'), selB = $('#cmp-b');
+  vers.forEach(function (v) {
+    [selA, selB].forEach(function (s) { var o = document.createElement('option'); o.value = v.id; o.textContent = $('h4', v).textContent; s.appendChild(o); });
+    if (v.id !== 'v-main') {
+      var acts = $('.acts', v);
+      if (!acts) { acts = document.createElement('div'); acts.className = 'acts'; v.appendChild(acts); }
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Compare with the main version';
+      b.addEventListener('click', function () { selA.value = 'v-main'; selB.value = v.id; compareDraw(); $('#compare').scrollIntoView({ block: 'start' }); });
+      acts.appendChild(b);
+    }
+  });
+  function compareDraw() {
+    var out = $('#cmp-out'), pair = [document.getElementById(selA.value), document.getElementById(selB.value)];
+    clearNode(out);
+    function cell(cls) { var d = document.createElement('div'); d.className = 'cc ' + (cls || ''); out.appendChild(d); return d; }
+    function rowLabel(t) { var d = document.createElement('div'); d.className = 'rl'; d.textContent = t; out.appendChild(d); }
+    rowLabel('Status');
+    pair.forEach(function (v) { cell('hd').textContent = $('.st', v).textContent; });
+    FIELDS.forEach(function (f) {
+      rowLabel(f[1]);
+      pair.forEach(function (v) {
+        var dd = $('[data-f="' + f[0] + '"] dd', v);
+        if (dd) { var c = cell(); Array.prototype.forEach.call(dd.cloneNode(true).childNodes, function (n) { c.appendChild(n.cloneNode(true)); }); }
+        else cell('none').textContent = 'Nothing listed';
+      });
+    });
+  }
+  selA.value = 'v-main'; selB.value = 'v-first';
+  selA.addEventListener('change', compareDraw); selB.addEventListener('change', compareDraw);
+  compareDraw();
+
+  $$('[data-chip]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.dataset.chip;
+      $$('[data-chip]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $$('.vgroup').forEach(function (v) { v.hidden = g !== 'all' && v.dataset.g !== g; });
+    });
+  });
+
+  /* ================= the stage ================= */
+  var cv = $('#cv'), panel = $('#panel'), over = $('#over'), cue = $('#cue'), statusEl = $('#status');
+  var ansA = $('#ansA'), ansB = $('#ansB'), answersEl = $('#answers'), stopBtn = $('#stop'), trySec = $('#try');
+  var STOP = { stop: true }, RESTART = { restart: true };
+  var run = null, frameMs = 1000 / 60, answerHandler = null;
+
+  function showCanvas() { panel.hidden = true; cv.hidden = false; answersEl.hidden = false; }
+  function showPanel(html) { cv.hidden = true; over.hidden = true; answersEl.hidden = true; panel.hidden = false; panel.innerHTML = html; }
+  function setCue(text, loud) { cue.textContent = text || ''; cue.className = text && loud ? 'loud' : ''; }
+  function setStatus(t) { statusEl.textContent = t || ''; }
+  function setAnswers(labels) {
+    if (labels) {
+      ansA.innerHTML = labels[0] + ' <kbd>F</kbd>'; ansB.innerHTML = labels[1] + ' <kbd>J</kbd>';
+    }
+    ansA.disabled = ansB.disabled = !labels;
+  }
+  function canvasReady() {
+    var d = window.devicePixelRatio || 1, px = Math.max(100, Math.round(cv.clientWidth * d));
+    if (cv.width !== px) { cv.width = px; cv.height = px; }
+    var c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, px, px);
+    c.strokeStyle = '#000'; c.fillStyle = '#000'; c.lineCap = 'round';
+    c.lineWidth = Math.max(1.4 * d, px / STAGE * 0.07);
+    return { c: c, px: px, sc: px / STAGE };
+  }
+  function strokeSegments(S) {
+    var k = canvasReady(), c = k.c, h = k.px / 2;
+    c.beginPath();
+    S.forEach(function (s) { c.moveTo(h + s.a[0] * k.sc, h - s.a[1] * k.sc); c.lineTo(h + s.b[0] * k.sc, h - s.b[1] * k.sc); });
+    c.stroke();
+  }
+  function drawBlank() { canvasReady(); }
+  function drawDot() { var k = canvasReady(); k.c.beginPath(); k.c.arc(k.px / 2, k.px / 2, Math.max(3, k.sc * 0.14), 0, 7); k.c.fill(); }
+  function drawLayout(L, place, turn) { strokeSegments(segments(L, place, makeT(turn))); }
+  function drawMask() { strokeSegments(maskSegments(150, Math.random)); }
+
+  /* ---- waits: each can be stopped, and trial waits restart when the tab is hidden ---- */
+  function interrupt(reason) { if (run && run.reject) { var f = run.reject; run.reject = null; f(reason); } }
+  function nFrames(ms) { return Math.max(1, Math.round(ms / siteTest.speed / frameMs)); }
+  function frames(r, n) {
+    return new Promise(function (res, rej) {
+      var i = 0, dead = false;
+      r.reject = function (e) { dead = true; rej(e); };
+      function step() {
+        if (dead) return;
+        if (++i >= n) { r.reject = null; res(); } else requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function sleep(r, ms) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { r.reject = null; res(); }, ms / siteTest.speed);
+      r.reject = function (e) { clearTimeout(t); rej(e); };
+    });
+  }
+  function waitAnswer(r, labels, timeoutMs) {
+    return new Promise(function (res, rej) {
+      var timer = null;
+      function done() { if (timer) clearTimeout(timer); answerHandler = null; r.reject = null; setAnswers(null); }
+      setAnswers(labels);
+      answerHandler = function (i) { done(); res(i); };
+      r.reject = function (e) { done(); rej(e); };
+      if (timeoutMs) timer = setTimeout(function () { done(); res(null); }, timeoutMs / siteTest.speed);
+    });
+  }
+  function waitContinue(r, html, label) {
+    showPanel(html + '<p><button type="button" class="solid" id="go">' + (label || 'Continue') + '</button></p>');
+    return new Promise(function (res, rej) {
+      var b = $('#go');
+      r.reject = function (e) { rej(e); };
+      b.addEventListener('click', function () { r.reject = null; res(); });
+      try { b.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+    });
+  }
+  function note(r, text, ms, top) {
+    over.textContent = text; over.className = top ? 'topp' : ''; over.hidden = false;
+    return sleep(r, ms).then(function () { over.hidden = true; }, function (e) { over.hidden = true; throw e; });
+  }
+  // run one trial; if the tab was hidden during it, start that trial again
+  async function guarded(r, fn) {
+    for (;;) {
+      r.inTrial = true;
+      try { var v = await fn(); r.inTrial = false; return v; }
+      catch (e) {
+        r.inTrial = false;
+        if (e !== RESTART) throw e;
+        setAnswers(null); showCanvas(); drawBlank();
+        await note(r, 'Paused. This trial starts again.', 900);
+      }
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!run) return;
+    if (document.hidden) run.wasHidden = true;
+    else if (run.wasHidden) { run.wasHidden = false; if (run.inTrial) interrupt(RESTART); }
+  });
+  ansA.addEventListener('click', function () { if (answerHandler) answerHandler(0); });
+  ansB.addEventListener('click', function () { if (answerHandler) answerHandler(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!run) return;
+    if (e.key === 'Escape') { stopRun(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || !answerHandler) return;
+    var k = e.key.toLowerCase();
+    if (k === 'f') answerHandler(0); else if (k === 'j') answerHandler(1);
+  });
+  function stopRun() { if (run) { run.stopped = true; if (run.reject) interrupt(STOP); } }
+  stopBtn.addEventListener('click', stopRun);
+  function measureFrame() {
+    return new Promise(function (res) {
+      var ts = [];
+      function st(t) {
+        ts.push(t);
+        if (ts.length < 14) { requestAnimationFrame(st); return; }
+        var d = []; for (var i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+        d.sort(function (a, b) { return a - b; });
+        var m = d[Math.floor(d.length / 2)];
+        frameMs = m > 3 && m < 45 ? m : 1000 / 60;
+        res();
+      }
+      requestAnimationFrame(st);
+    });
+  }
+
+  /* ---- words ---- */
+  function ruleSentence(rule) {
+    return 'Members have a hexagon with a short tick on the corner ' + (rule === 'opposite' ? 'straight across from' : 'right next to') + ' where the hexagon joins the rest of the drawing.';
+  }
+  var PLACE_Q = ['right next to', 'one corner further from', 'straight across from'];
+  function placeQuestion(t) { return 'Say yes if the tick is ' + PLACE_Q[t - 1] + ' where the hexagon joins the rest.'; }
+  var GROUP_NAME = { told: 'Told', shown: 'Shown', control: 'Control', alone: 'Finds it alone' };
+  function svgInto(holder, L, o, cls) {
+    var s = el('svg', { 'class': 'dr' + (cls ? ' ' + cls : ''), role: 'img' });
+    holder.appendChild(s); drawSVG(s, L, o); return s;
+  }
+
+  /* ---- one flash trial ---- */
+  async function flashTrial(r, tr, ms) {
+    var nf = nFrames(ms);
+    showCanvas(); setAnswers(null);
+    drawDot(); await frames(r, nFrames(500));
+    drawLayout(tr.layout, tr.first.place, tr.first.turn); await frames(r, nf);
+    drawMask(); await frames(r, nFrames(200));
+    drawLayout(tr.layout, tr.second.place, tr.second.turn); await frames(r, nf);
+    drawMask(); await frames(r, nFrames(200));
+    drawBlank();
+    return await waitAnswer(r, ['Same', 'Different']);
+  }
+  function Staircase() { this.ms = 300; this.streak = 0; this.dir = 0; this.turns = []; }
+  Staircase.prototype.update = function (right) {
+    var d = 0;
+    if (right) { if (++this.streak === 2) { this.streak = 0; d = -1; } } else { this.streak = 0; d = 1; }
+    if (!d) return;
+    if (this.dir && d !== this.dir) this.turns.push(this.ms);
+    this.dir = d;
+    this.ms = Math.min(600, Math.max(50, d < 0 ? this.ms * 0.8 : this.ms * 1.25));
+  };
+  Staircase.prototype.result = function () {
+    var t = this.turns.slice(-4);
+    return this.turns.length >= 4 ? (t[0] + t[1] + t[2] + t[3]) / 4 : this.ms;
+  };
+  siteTest.Staircase = Staircase;
+
+  async function flashBlock(r, o) {
+    var trials = makeFlashTrials({ n: o.n, turning: r.cfg.turning, rng: Math.random }), out = [], ms = o.ms;
+    var sayFirst = Math.random() < 0.5;
+    for (var i = 0; i < trials.length; i++) {
+      var tr = trials[i];
+      if (o.speak && i % 8 === 0) {
+        var say = ((i / 8) % 2 === 0) === sayFirst;
+        var line = say ? "Say 'ba' aloud, about twice a second" : 'Tap your foot, about twice a second';
+        setCue(line, true); showCanvas(); drawBlank(); setAnswers(null);
+        await note(r, line + ', for the next ' + Math.min(8, trials.length - i) + ' trials.', 2200);
+      }
+      if (o.stair) ms = o.stair.ms;
+      setStatus(o.label + ', trial ' + (i + 1) + ' of ' + trials.length + '. Flash ' + Math.round(nFrames(ms) * frameMs) + ' ms (' + nFrames(ms) + ' frames)');
+      var a = await guarded(r, function () { return flashTrial(r, tr, ms); });
+      var said = a === 1 ? 'different' : 'same', right = (tr.pair === 'same') === (said === 'same');
+      out.push({ pair: tr.pair, said: said, right: right });
+      if (o.stair) o.stair.update(right);
+      if (o.practice) await practiceFeedback(r, tr, right);
+    }
+    if (o.speak) setCue('');
+    return out;
+  }
+  async function practiceFeedback(r, tr, right) {
+    var a = tr.first.place, b = tr.second.place, why;
+    if (a === b) why = 'The tick was at place ' + a + ', ' + PLACE_WORDS[a - 1] + ', in both drawings. Only the drawing as a whole changed its turn. The answer was "same".';
+    else why = 'The tick went from place ' + a + ', ' + PLACE_WORDS[a - 1] + ', to place ' + b + ', ' + PLACE_WORDS[b - 1] + '. The answer was "different".';
+    var p = waitContinue(r, '<h4>' + (right ? 'Right.' : 'Wrong.') + '</h4><div class="pair" id="pp"></div><p>' + why + '</p>', 'Next');
+    var holder = $('#pp');
+    svgInto(holder, tr.layout, { place: a, turn: tr.first.turn });
+    svgInto(holder, tr.layout, { place: b, turn: tr.second.turn });
+    await p;
+  }
+  async function flashIntro(r) {
+    var turnLine = r.cfg.turning === 'always' ? 'The second drawing is always turned.' : r.cfg.turning === 'corner' ? 'The second drawing may be turned by one corner.' : 'The second drawing is not turned.';
+    var p = waitContinue(r, '<h4>The three places</h4><div class="trio" id="pt"></div>' +
+      '<p>The tick sits at 1, next to the join. Or at 2, one corner further. Or at 3, opposite the join.</p>' +
+      '<p>Two drawings will flash, one after the other. ' + turnLine + ' Answer "same" if the tick sits in the same place, seen from the join. Answer "different" if it sits in another place.</p>' +
+      '<p>First, 4 practice trials that say whether the answer was right, and why.</p>', 'Start the practice');
+    var holder = $('#pt'), L = LAYOUTS[hero.i0];
+    [1, 2, 3].forEach(function (k) { var d = document.createElement('div'); holder.appendChild(d); svgInto(d, L, { place: k, half: 3.3 }); var c = document.createElement('div'); c.className = 'cap'; c.textContent = String(k); d.appendChild(c); });
+    await p;
+    await flashBlock(r, { n: 4, label: 'Practice', practice: true, ms: 300 });
+  }
+  async function calibrate(r, out) {
+    if (r.cfg.flash !== 'fit') { out.ms = 300; return; }
+    await waitContinue(r, '<h4>Fitting the flash length</h4><p>Next, 24 trials that fit the flash length to you. It gets shorter after two right answers in a row and longer after one wrong one. No feedback from here on.</p>', 'Start');
+    var st = new Staircase();
+    await flashBlock(r, { n: 24, label: 'Staircase', stair: st });
+    out.ms = st.result();
+  }
+  async function flashTest(r, out, n, label) {
+    await waitContinue(r, '<h4>Flash test</h4><p>' + n + ' trials. Same or different? No feedback.' +
+      (r.cfg.speak === 'on' ? ' The line above the stage says when to say "ba" aloud and when to tap a foot, in runs of 8 trials.' : '') + '</p>', 'Start');
+    var t = await flashBlock(r, { n: n, label: 'Flash test', ms: out.ms, speak: r.cfg.speak === 'on' });
+    out.flash.push({ label: label, trials: t });
+  }
+
+  /* ---- learning ---- */
+  async function learning(r, out) {
+    var c = r.cfg, isControl = c.group === 'control', html;
+    if (c.group === 'told') html = '<p class="big">' + ruleSentence(c.rule) + '</p><p>About one drawing in three is a member.</p>';
+    else if (c.group === 'shown') html = '<p class="big">What matters is where the short tick sits on the hexagon.</p><p>About one drawing in three is a member.</p>';
+    else if (c.group === 'alone') html = '<p class="big">Some drawings are members and some are not. You will be told whether each answer is right.</p><p>About one drawing in three is a member.</p>';
+    else if (c.control === 'pentagon') html = '<p class="big">For each drawing: does it contain a pentagon, a ring with five sides?</p><p>Press Yes (key J) or No (key F). You will be told whether each answer is right.</p>';
+    else html = '<p class="big">Each run of 8 drawings opens with a question about the tick.</p><p>Press Yes (key J) or No (key F). You will be told whether each answer is right.</p>';
+    if (!isControl) html += '<p>Press Member (key J) or Not a member (key F). Each drawing stays up for 6 seconds at most.</p>';
+    await waitContinue(r, '<h4>Learning, 24 drawings</h4>' + html, 'Start');
+    var trials = makeLearningTrials({ n: 24, group: c.group, rule: c.rule, control: c.control, rng: Math.random });
+    var labels = isControl ? ['No', 'Yes'] : ['Not a member', 'Member'], res = [];
+    setCue(isControl ? (c.control === 'pentagon' ? 'Does it contain a pentagon?' : '') : 'Member or not?');
+    for (var i = 0; i < trials.length; i++) {
+      var tr = trials[i];
+      if (isControl && c.control !== 'pentagon' && i % 8 === 0) {
+        setCue('');
+        await waitContinue(r, '<h4>For the next 8 drawings</h4><p class="big">' + placeQuestion(tr.target) + '</p>', 'Continue');
+        setCue(placeQuestion(tr.target));
+      }
+      setStatus('Learning, drawing ' + (i + 1) + ' of ' + trials.length);
+      var a = await guarded(r, function () { showCanvas(); drawLayout(tr.layout, tr.place, tr.turn); return waitAnswer(r, labels, 6000); });
+      var right = a !== null && (a === 1) === tr.answer;
+      res.push(right);
+      await note(r, a === null ? 'Wrong. Too slow.' : right ? 'Right' : 'Wrong', 1000, true);
+    }
+    setCue('');
+    out.learn = res;
+  }
+
+  /* ---- sorting at a glance ---- */
+  async function sorting(r, out) {
+    var c = r.cfg, html = '<h4>Sorting at a glance</h4>';
+    if (c.group === 'control') html += '<p>Here is a rule.</p><p class="big">' + ruleSentence(c.rule) + '</p>';
+    html += '<p>9 drawings, one flash each. Member or not? No feedback.</p>';
+    await waitContinue(r, html, 'Start');
+    var target = c.rule === 'opposite' ? 3 : 1, places = shuffle(fill(9, [1, 2, 3], Math.random), Math.random), res = [];
+    setCue('Member or not?');
+    for (var i = 0; i < places.length; i++) {
+      var L = pick(LAYOUTS, Math.random), turn = 60 * Math.floor(Math.random() * 6), place = places[i];
+      setStatus('Sorting at a glance, drawing ' + (i + 1) + ' of 9. Flash ' + Math.round(nFrames(out.ms) * frameMs) + ' ms');
+      var a = await guarded(r, async function () {
+        showCanvas(); setAnswers(null);
+        drawDot(); await frames(r, nFrames(500));
+        drawLayout(L, place, turn); await frames(r, nFrames(out.ms));
+        drawMask(); await frames(r, nFrames(200));
+        drawBlank();
+        return await waitAnswer(r, ['Not a member', 'Member']);
+      });
+      res.push((a === 1) === (place === target));
+    }
+    setCue('');
+    out.sort = res;
+  }
+
+  /* ---- results ---- */
+  function count(arr) { return arr.filter(Boolean).length; }
+  function results(r, out, mode) {
+    var c = r.cfg, h = '<h4>Results</h4>';
+    var turnW = { always: 'always turned', corner: 'turns of one corner at most', none: 'not turned' }[c.turning];
+    h += '<p>This run: ' + GROUP_NAME[c.group] + ', rule "' + (c.rule === 'opposite' ? 'opposite the join' : 'next to the join') + '", ' + turnW + ', ' +
+      (c.flash === 'fit' ? 'flash length fit to you' : 'flash length fixed') + ', speaking and tapping ' + c.speak + '.</p>';
+    if (out.flash.length) {
+      h += '<p>Flash length used: ' + Math.round(nFrames(out.ms) * frameMs) + ' ms.</p>';
+      var bpair = c.rule === 'opposite' ? '23' : '12';
+      var rows = [['12', 'Changes between places 1 and 2'], ['23', 'Changes between places 2 and 3'], ['same', 'Same trials']];
+      h += '<div class="scroll"><table><thead><tr><th>Said "different" on</th>';
+      out.flash.forEach(function (f) { h += '<th>' + f.label + '</th>'; });
+      h += '</tr></thead><tbody>';
+      rows.forEach(function (row) {
+        h += '<tr><td>' + row[1] + (row[0] === bpair ? ' <b>*</b>' : '') + '</td>';
+        out.flash.forEach(function (f) {
+          var t = f.trials.filter(function (x) { return x.pair === row[0]; }), d = t.filter(function (x) { return x.said === 'different'; }).length;
+          h += '<td class="num">' + d + ' of ' + t.length + (t.length ? ' (' + Math.round(100 * d / t.length) + '%)' : '') + '</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div><p class="small"><b>*</b> This pair crosses the boundary for the rule picked in the controls.</p>';
+    }
+    if (out.learn) {
+      var l = out.learn;
+      h += '<p>Learning, right answers: first third ' + count(l.slice(0, 8)) + ' of 8, middle third ' + count(l.slice(8, 16)) + ' of 8, last third ' + count(l.slice(16)) + ' of 8.</p>';
+    }
+    if (out.sort) h += '<p>Sorting at a glance: ' + count(out.sort) + ' of ' + out.sort.length + ' right.</p>';
+    if ((c.group === 'alone' || c.group === 'shown') && (out.learn || out.sort)) h += '<p>The rule was: "' + ruleSentence(c.rule) + '"</p>';
+    if (mode === 'all' && c.group !== 'alone') h += '<p class="small">The full study has a flash test in between, right after the instructions, that this short form skips.</p>';
+    h += '<p><b>One person and this few trials are mostly noise. The study compares groups of 32 to 128 people.</b></p>';
+    h += '<p class="small">Nothing was saved or sent.</p><p><button type="button" id="again">Back to the start buttons</button></p>';
+    showPanel(h);
+    panel.setAttribute('data-state', 'results');
+    $('#again').addEventListener('click', idle);
+  }
+  function idle(msg) {
+    panel.removeAttribute('data-state');
+    showPanel('<h4>The stage</h4><p>' + (typeof msg === 'string' ? msg + ' ' : '') + 'The flashes and the drawings appear here. Pick one of the three starts.</p>');
+    setCue(''); setStatus('');
+  }
+
+  async function session(mode) {
+    if (run || !LAYOUTS.length) return;
+    var r = run = { cfg: getCfg(), stopped: false, reject: null, inTrial: false, wasHidden: false };
+    var out = { flash: [], learn: null, sort: null, ms: 300 };
+    trySec.classList.add('running'); stopBtn.hidden = false; panel.removeAttribute('data-state');
+    $$('[data-start]').forEach(function (b) { b.disabled = true; });
+    showPanel('<p>One moment.</p>');
+    if (window.innerWidth < 960) $('#lab').scrollIntoView({ block: 'start' });
+    var ended = 'done';
+    try {
+      await measureFrame();
+      if (r.stopped) throw STOP;
+      if (mode === 'flash') {
+        await flashIntro(r); await calibrate(r, out); await flashTest(r, out, 24, 'This test');
+      } else if (mode === 'learn') {
+        await learning(r, out);
+      } else if (r.cfg.group === 'alone') {
+        await learning(r, out); await flashIntro(r); await calibrate(r, out);
+        await flashTest(r, out, 24, 'After learning'); await sorting(r, out);
+      } else {
+        await flashIntro(r); await calibrate(r, out); await flashTest(r, out, 16, 'Before learning');
+        await learning(r, out); await flashTest(r, out, 16, 'After learning'); await sorting(r, out);
+      }
+    } catch (e) {
+      if (e !== STOP) { run = null; cleanup(); idle('Something went wrong.'); throw e; }
+      ended = 'stopped';
+    }
+    run = null; cleanup();
+    if (ended === 'done') results(r, out, mode); else idle('Stopped.');
+    function cleanup() {
+      trySec.classList.remove('running'); stopBtn.hidden = true; answerHandler = null; setAnswers(null); over.hidden = true;
+      setCue(''); setStatus('');
+      $$('[data-start]').forEach(function (b) { b.disabled = false; });
+    }
+  }
+  $$('[data-start]').forEach(function (b) { b.addEventListener('click', function () { session(b.dataset.start); }); });
+
+  /* ================= load the drawings ================= */
+  controlsChanged();
+  siteTest.ready = Promise.all([
+    fetch('layouts.json').then(function (r) { return r.json(); }),
+    fetch('examples.json').then(function (r) { return r.json(); })
+  ]).then(function (d) {
+    LAYOUTS = d[0]; EXAMPLES = d[1];
+    siteTest.layouts = LAYOUTS;
+    // one fixed layout for the figures: the first whose rounded points give the distances quoted in the text
+    hero.i0 = 0;
+    function quoted(L) {
+      var j = L.xy[L.c[0]];
+      return L.t.map(function (e) { return Math.hypot(e[0] - j[0], e[1] - j[1]).toFixed(2); }).join(' ') === '1.73 2.65 3.00';
+    }
+    var good = LAYOUTS.map(function (L, i) { return i; }).filter(function (i) { return LAYOUTS[i].set === 'start' && !LAYOUTS[i].pentagon && quoted(LAYOUTS[i]); });
+    var closed = good.filter(function (i) { return LAYOUTS[i].id === 728; }); // this one curls all the way round the hexagon
+    hero.i0 = closed.length ? closed[0] : good.length ? good[0] : 0;
+    hero.i = hero.i0;
+    staticFigures();
+    return true;
+  }).catch(function () {
+    $('#hero-say').textContent = 'The drawings could not be loaded.';
+    $$('[data-start]').forEach(function (b) { b.disabled = true; });
+    return false;
+  });
+})();
+</script>
+</body>
+</html>
