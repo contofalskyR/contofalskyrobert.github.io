@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Told or shown: start here</title>
+<style>
+:root { --bg: #ffffff; --ink: #0c0c0d; --mut: #575a60; --line: #d8d8d4; --soft: #f3f3f0; --acc: #1436e8; --acc-ink: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0d0d0f; --ink: #efefec; --mut: #a6a8af; --line: #313237; --soft: #18181b; --acc: #92a3ff; --acc-ink: #0d0d0f; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 17px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+a { color: var(--acc); }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+.wide { max-width: 1900px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 720px) { .wrap { padding: 0 32px; } .wide { padding: 0 24px; } }
+header { padding-top: 22px; }
+h1 { font-size: clamp(40px, 7vw, 76px); letter-spacing: -0.04em; line-height: 0.95; margin: 6px 0 14px; }
+h2 { font-size: 26px; letter-spacing: -0.02em; margin: 56px 0 6px; }
+p { margin: 8px 0; }
+.lede { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.3; max-width: 34ch; }
+.mut { color: var(--mut); }
+.small { font-size: 15px; }
+.say { max-width: 70ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.btn { display: inline-block; padding: 7px 16px; border: 1.5px solid var(--acc); border-radius: 999px; background: var(--acc);
+  color: var(--acc-ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn.quiet { background: transparent; color: var(--acc); font-weight: 500; }
+.btn:focus-visible, select:focus-visible, input:focus-visible + span { outline: 3px solid var(--acc); outline-offset: 2px; }
+.scroll { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font-size: 19px; }
+tbody th { width: 9.5em; font-weight: 600; color: var(--mut); }
+td.none { color: var(--mut); }
+.pic { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-width: 330px; }
+.pic img { display: block; width: 100%; height: auto; }
+.three div { display: flex; align-items: center; gap: 8px; color: #333; font-size: 14px; }
+.three i { flex: 1 1 auto; aspect-ratio: 490 / 171; background: url(img/real.png) no-repeat; background-size: 300% 100%; }
+.three div:nth-child(2) i { background-position: 50% 0; }
+.three div:nth-child(3) i { background-position: 100% 0; }
+.three span { flex: none; width: 4.6em; }
+fieldset { border: 0; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+legend { float: left; padding: 0; margin-right: 10px; font-weight: 600; }
+.seg label { cursor: pointer; }
+.seg input { position: absolute; opacity: 0; }
+.seg span { display: inline-block; padding: 5px 14px; border: 1.5px solid var(--line); border-radius: 999px; }
+.seg input:checked + span { border-color: var(--acc); background: var(--acc); color: var(--acc-ink); font-weight: 600; }
+.rules { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.panes { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+@media (min-width: 1000px) { .panes { grid-template-columns: 1fr 1fr; } }
+.pane { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--soft); min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+select { font: inherit; font-size: 15px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); max-width: 100%; }
+.bar .btn { padding: 3px 12px; font-size: 15px; }
+.bar a.tab { font-size: 15px; margin-left: auto; }
+.now { margin: 8px 0; font-weight: 600; }
+iframe { display: block; width: 100%; height: min(80vh, 820px); border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.empty { display: flex; align-items: center; justify-content: center; height: 220px; border: 1px dashed var(--line); border-radius: 6px; color: var(--mut); text-align: center; padding: 0 20px; }
+footer { margin-top: 64px; padding: 20px 0 48px; border-top: 1px solid var(--line); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <p class="small"><a href="../">The written proposal</a></p>
+  <h1>Start here</h1>
+  <p class="lede">Three builds sit on this site. This page says what each one is, and opens any part of any of them in one click.</p>
+  <p class="mut say">Everything here is for looking at. Nothing is saved or sent. The two studies are proposed, not adopted. The third build is a copy of a study that is already running.</p>
+  <p class="jump"><a class="btn quiet" href="#what">1. What is what</a> <a class="btn quiet" href="#open">2. Open one part</a> <a class="btn quiet" href="#side">3. Two side by side</a></p>
+</header>
+
+<section class="wrap" id="what">
+  <h2>1. What is what</h2>
+  <p class="say">One question runs through all three: does knowing a category rule change what you see, and does it matter whether you were told the rule or found it from examples?</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>Made-up drawings</th><th>Real molecules</th><th>GOHR as it runs</th></tr></thead>
+    <tbody>
+      <tr><th>Looks like</th>
+        <td><div class="pic"><img src="img/made_up.png" alt="The made-up drawing three times, with the tick in each of its three places"></div></td>
+        <td><div class="pic three" role="img" aria-label="One real molecule drawn three ways: as an alcohol, as an aldehyde and as an acid">
+          <div><i></i><span>alcohol</span></div><div><i></i><span>aldehyde</span></div><div><i></i><span>acid</span></div></div></td>
+        <td><div class="pic"><img src="img/gohr.png" alt="A board of twelve molecule drawings with a bucket and a tube on each side"></div></td></tr>
+      <tr><th>What you look at</th>
+        <td>Invented drawings, grown by a program. Each has a hexagon with a join line and a tick, and the tick sits in one of three places.</td>
+        <td>40 real acids. Each is drawn three ways that differ only at one end: alcohol, aldehyde, acid.</td>
+        <td>The study's own molecule pictures, twelve on a board.</td></tr>
+      <tr><th>The rule</th>
+        <td>Where the tick sits: &ldquo;next to the join&rdquo; or &ldquo;opposite the join&rdquo;.</td>
+        <td>&ldquo;Carboxylic acids&rdquo; or &ldquo;alcohols&rdquo;.</td>
+        <td>A hidden chemical class. Four of them in a session.</td></tr>
+      <tr><th>How you learn it</th>
+        <td>Told reads the rule. Shown sorts one drawing at a time and is told right or wrong.</td>
+        <td>Told reads the rule. Shown sorts boards of twelve, and each move is accepted or rejected.</td>
+        <td>Boards of twelve only. Nobody is told the rule.</td></tr>
+      <tr><th>The boards</th>
+        <td class="none">No boards.</td>
+        <td>Twelve molecules, four of them members. Six is a set-up choice. Members go in the right tube.</td>
+        <td>Twelve molecules, six of them members. Members go in the left bucket.</td></tr>
+      <tr><th>Flash test</th>
+        <td>Yes, three times.</td><td>Yes, three times.</td><td class="none">No.</td></tr>
+      <tr><th>What it is</th>
+        <td>A proposed design.</td><td>A proposed design.</td><td>A copy of the study as it runs.</td></tr>
+      <tr><th>Its own front page</th>
+        <td><a class="btn quiet" href="../study/">Set-up page</a></td>
+        <td><a class="btn quiet" href="../molecules/">Set-up page</a></td>
+        <td><a class="btn quiet" href="../gohr/">Start page</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="mut small say">The flash test is the part with the masks. Two drawings flash one after the other and you say same or different. It is there to measure what you see in a glance, not what you can work out with time.</p>
+</section>
+
+<section class="wrap" id="open">
+  <h2>2. Open one part</h2>
+  <p class="say">Say who you are, then press a button. It opens that part straight away, with no set-up page.</p>
+  <fieldset class="seg"><legend>You are in the group</legend>
+    <label><input type="radio" name="group" value="told" checked><span>Told</span></label>
+    <label><input type="radio" name="group" value="shown"><span>Shown</span></label>
+    <label><input type="radio" name="group" value="control"><span>Control</span></label>
+  </fieldset>
+  <fieldset class="seg"><legend>The rule is</legend>
+    <label><input type="radio" name="rule" value="0" checked><span>&ldquo;next to the join&rdquo; / &ldquo;carboxylic acids&rdquo;</span></label>
+    <label><input type="radio" name="rule" value="1"><span>&ldquo;opposite the join&rdquo; / &ldquo;alcohols&rdquo;</span></label>
+  </fieldset>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>Made-up drawings</th><th>Real molecules</th><th>GOHR as it runs</th></tr></thead>
+    <tbody>
+      <tr><th>What you are told</th>
+        <td><a class="btn go" data-build="made" data-step="groupIntro">Open</a></td>
+        <td><a class="btn go" data-build="real" data-step="groupIntro">Open</a></td>
+        <td class="none">Nothing. Nobody is told anything about the rule.</td></tr>
+      <tr><th>Learning</th>
+        <td><a class="btn go" data-build="made" data-step="learning">Open</a><br><span class="mut small">one drawing at a time</span></td>
+        <td><a class="btn go" data-build="real" data-step="learning">Open</a><br><span class="mut small">boards of twelve</span></td>
+        <td><span class="rules"><a class="btn go" data-build="gohr" data-step="1">Rule 1</a><a class="btn go" data-build="gohr" data-step="2">Rule 2</a><a class="btn go" data-build="gohr" data-step="3">Rule 3</a><a class="btn go" data-build="gohr" data-step="4">Rule 4</a></span><span class="mut small">boards of twelve</span></td></tr>
+      <tr><th>The flash test</th>
+        <td><a class="btn go" data-build="made" data-step="practice">Open</a></td>
+        <td><a class="btn go" data-build="real" data-step="practice">Open</a></td>
+        <td class="none">Not in GOHR.</td></tr>
+      <tr><th>Sorting at a glance</th>
+        <td><a class="btn go" data-build="made" data-step="glance">Open</a></td>
+        <td><a class="btn go" data-build="real" data-step="glance">Open</a></td>
+        <td class="none">Not in GOHR.</td></tr>
+      <tr><th>Sorting with the drawing left up</th>
+        <td><a class="btn go" data-build="made" data-step="sets">Open</a></td>
+        <td><a class="btn go" data-build="real" data-step="sets">Open</a></td>
+        <td class="none">Not in GOHR.</td></tr>
+      <tr><th>Everything, start to end</th>
+        <td><a class="btn go" data-build="made" data-step="all">Open</a></td>
+        <td><a class="btn go" data-build="real" data-step="all">Open</a></td>
+        <td><a class="btn go" data-build="gohr" data-step="all">Open</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="mut small say">Each button opens a new tab. In the two studies it runs a few trials of that part and then carries on with the parts after it, so close the tab when you have seen enough. F and J are the answer keys there, and Space moves on. The group and the rule do not apply to GOHR.</p>
+  <p class="mut small say">For the full length and every option, use a study's own set-up page. To see every molecule in every version, open the real-molecule set-up page and press &ldquo;Look at the molecules&rdquo;.</p>
+</section>
+
+<section class="wide" id="side">
+  <div class="wrap" style="padding-left:0;padding-right:0;margin-left:0">
+  <h2>3. Two side by side</h2>
+  <p class="say">Pick a pair, or choose each side with its menus. Both sides use the rule chosen in part 2. Click inside a side before you use the keyboard.</p>
+  </div>
+  <div class="presets">
+    <button type="button" class="btn quiet" data-pair="told-shown">Told and Shown: what each is told</button>
+    <button type="button" class="btn quiet" data-pair="boards-gohr">Shown's boards and GOHR's boards</button>
+    <button type="button" class="btn quiet" data-pair="flash">The flash test: made-up and real</button>
+    <button type="button" class="btn quiet" data-pair="learning">Learning: made-up and real</button>
+  </div>
+  <div class="panes">
+    <div class="pane" data-i="0">
+      <div class="bar"><select class="b" aria-label="Left side: which build"></select><select class="g" aria-label="Left side: which group"></select><select class="s" aria-label="Left side: which part"></select>
+        <button type="button" class="btn quiet again" hidden>Start it again</button><a class="tab" target="_blank" rel="noopener" hidden>In its own tab</a></div>
+      <p class="now" hidden></p>
+      <div class="empty">Nothing on this side yet. Pick a pair above, or use these menus.</div>
+      <iframe title="Left side" hidden></iframe>
+    </div>
+    <div class="pane" data-i="1">
+      <div class="bar"><select class="b" aria-label="Right side: which build"></select><select class="g" aria-label="Right side: which group"></select><select class="s" aria-label="Right side: which part"></select>
+        <button type="button" class="btn quiet again" hidden>Start it again</button><a class="tab" target="_blank" rel="noopener" hidden>In its own tab</a></div>
+      <p class="now" hidden></p>
+      <div class="empty">Nothing on this side yet. Pick a pair above, or use these menus.</div>
+      <iframe title="Right side" hidden></iframe>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap small mut">
+  <p><a href="../">The written proposal</a> &middot; <a href="../study/">Made-up drawings: set-up page</a> &middot; <a href="../molecules/">Real molecules: set-up page</a> &middot; <a href="../gohr/">GOHR as it runs: start page</a></p>
+  <p>Nothing on this page or behind its buttons is saved or sent. Version of 23 December 2026.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var BUILD = {
+    made: { name: "Made-up drawings", base: "../study/", rules: ["next", "opposite"], says: ["next to the join", "opposite the join"] },
+    real: { name: "Real molecules", base: "../molecules/", rules: ["acid", "alcohol"], says: ["carboxylic acids", "alcohols"] },
+    gohr: { name: "GOHR as it runs", base: "../gohr/" }
+  };
+  var GROUP = { told: "Told", shown: "Shown", control: "Control" };
+  var STEP = { groupIntro: "What you are told", learning: "Learning", practice: "The flash test", glance: "Sorting at a glance",
+    sets: "Sorting with the drawing left up", all: "Everything, start to end" };
+  var GOHR_STEP = { "1": "Rule 1", "2": "Rule 2", "3": "Rule 3", "4": "Rule 4", all: "From its start page" };
+  var PAIR = {
+    "told-shown": [{ build: "real", group: "told", step: "groupIntro" }, { build: "real", group: "shown", step: "groupIntro" }],
+    "boards-gohr": [{ build: "real", group: "shown", step: "learning" }, { build: "gohr", group: "shown", step: "1" }],
+    "flash": [{ build: "made", group: "told", step: "practice" }, { build: "real", group: "told", step: "practice" }],
+    "learning": [{ build: "made", group: "shown", step: "learning" }, { build: "real", group: "shown", step: "learning" }]
+  };
+
+  function picked(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ""; }
+  function rule() { return +picked("rule") || 0; }
+
+  // The address that opens one part of one build straight away.
+  function href(o) {
+    if (o.build === "gohr") return BUILD.gohr.base + (o.step === "all" ? "" : "?rule=" + o.step);
+    return BUILD[o.build].base + "?part=main&go=1&cell=" + o.group + "-" + BUILD[o.build].rules[o.rule] + "&length=quick" +
+      (o.step === "all" ? "" : "&start=" + o.step);
+  }
+  function words(o) {
+    if (o.build === "gohr") return BUILD.gohr.name + ": " + GOHR_STEP[o.step].toLowerCase();
+    return BUILD[o.build].name + ": " + GROUP[o.group] + ", rule \u201c" + BUILD[o.build].says[o.rule] + "\u201d, " + STEP[o.step].toLowerCase();
+  }
+
+  /* part 2: the buttons */
+  function buttons() {
+    var g = picked("group"), r = rule();
+    Array.prototype.forEach.call(document.querySelectorAll("a.go"), function (a) {
+      a.href = href({ build: a.getAttribute("data-build"), group: g, rule: r, step: a.getAttribute("data-step") });
+      a.target = "_blank"; a.rel = "noopener";
+    });
+  }
+
+  /* part 3: the two sides */
+  var panes = Array.prototype.map.call(document.querySelectorAll(".pane"), function (p) {
+    return { b: p.querySelector(".b"), g: p.querySelector(".g"), s: p.querySelector(".s"), again: p.querySelector(".again"),
+      tab: p.querySelector(".tab"), now: p.querySelector(".now"), empty: p.querySelector(".empty"), frame: p.querySelector("iframe"), on: false };
+  });
+  function fill(sel, map, value) {
+    sel.innerHTML = "";
+    Object.keys(map).forEach(function (k) {
+      var o = document.createElement("option"); o.value = k; o.textContent = map[k].name || map[k]; sel.appendChild(o);
+    });
+    if (value != null && map[value] != null) sel.value = value;
+  }
+  function steps(p, value) {
+    var isGohr = p.b.value === "gohr";
+    fill(p.s, isGohr ? GOHR_STEP : STEP, value);
+    p.g.disabled = isGohr;
+  }
+  function read(p) { return { build: p.b.value, group: p.g.value, rule: rule(), step: p.s.value }; }
+  function show(p) {
+    var o = read(p), u = href(o);
+    p.frame.src = u; p.frame.hidden = false; p.empty.hidden = true;
+    p.now.textContent = words(o); p.now.hidden = false;
+    p.tab.href = u; p.tab.hidden = false; p.again.hidden = false; p.on = true;
+  }
+  function set(p, o) { p.b.value = o.build; steps(p, o.step); p.g.value = o.group; show(p); }
+
+  panes.forEach(function (p, i) {
+    fill(p.b, BUILD, i === 0 ? "real" : "gohr"); fill(p.g, GROUP, "shown"); steps(p, i === 0 ? "learning" : "1");
+    p.b.addEventListener("change", function () { steps(p); show(p); });
+    p.g.addEventListener("change", function () { show(p); });
+    p.s.addEventListener("change", function () { show(p); });
+    p.again.addEventListener("click", function () { show(p); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pair]"), function (b) {
+    b.addEventListener("click", function () {
+      var pair = PAIR[b.getAttribute("data-pair")];
+      set(panes[0], pair[0]); set(panes[1], pair[1]);
+      document.getElementById("side").scrollIntoView();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="group"], input[name="rule"]'), function (e) {
+    e.addEventListener("change", function () {
+      buttons();
+      if (e.name === "rule") panes.forEach(function (p) { if (p.on && p.b.value !== "gohr") show(p); });
+    });
+  });
+  buttons();
+})();
+</script>
+</body>
+</html>
