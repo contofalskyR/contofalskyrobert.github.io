@@ -48,3 +48,29 @@ ${head}
 </html>
 `);
 for (const n of ["index.html", "app.css", "app.js"]) console.log(n, (fs.statSync(`${OUT}/${n}`).size / 1024).toFixed(0) + " KB");
+
+// The same rows laid out like a journal article: a section of its own, at /epistemic-receipts-journal/.
+const J = artifact ? "out/journal" : "../../epistemic-receipts-journal";
+fs.mkdirSync(J, { recursive: true });
+await build({ entryPoints: ["journal/main.tsx"], bundle: true, minify: true, outfile: `${J}/app.js`, format: "iife", target: "es2020", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, tsconfig: "tsconfig.json", charset: "utf8", logLevel: "warning", legalComments: "inline" });
+fs.copyFileSync("journal/journal.css", `${J}/app.css`);
+const jv = (f) => `${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(`${J}/${f}`)).digest("hex").slice(0, 8)}`;
+fs.writeFileSync(`${J}/index.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Epistemic Receipts for drugs, journal layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap">
+<link rel="stylesheet" href="${jv("app.css")}">
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:Helvetica,Arial,sans-serif">Loading the drugs…</p></div>
+<script src="${jv("app.js")}"></script>
+</body>
+</html>
+`);
+for (const n of ["index.html", "app.css", "app.js"]) console.log("journal", n, (fs.statSync(`${J}/${n}`).size / 1024).toFixed(0) + " KB");
