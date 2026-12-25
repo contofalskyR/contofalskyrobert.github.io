@@ -1,6 +1,6 @@
 // Builds the section: index.html, app.css and app.js, written one folder up, where the website serves them.
-//   npm run build               the hidden section of robertcontofalsky.com
-//   node build.mjs --artifact   the same page for Claude, written to out/
+//   npm run build               the hidden sections of robertcontofalsky.com
+//   node build.mjs --artifact   the same pages for Claude, written to out/
 import { build } from "esbuild";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
@@ -74,3 +74,30 @@ fs.writeFileSync(`${J}/index.html`, `<!DOCTYPE html>
 </html>
 `);
 for (const n of ["index.html", "app.css", "app.js"]) console.log("journal", n, (fs.statSync(`${J}/${n}`).size / 1024).toFixed(0) + " KB");
+
+// Both in one: the site with every page, at /epistemic-receipts-drugs/.
+const M = artifact ? "out/merged" : "../../epistemic-receipts-drugs";
+fs.mkdirSync(M, { recursive: true });
+await build({ entryPoints: ["merged/main.tsx"], bundle: true, minify: true, outfile: `${M}/app.js`, format: "iife", target: "es2020", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, tsconfig: "tsconfig.json", charset: "utf8", logLevel: "warning", legalComments: "inline" });
+fs.copyFileSync("merged/merged.css", `${M}/app.css`);
+const mv = (f) => `${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(`${M}/${f}`)).digest("hex").slice(0, 8)}`;
+fs.writeFileSync(`${M}/index.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Epistemic Receipts for drugs</title>
+<script>(function(d){var l;try{l=localStorage.getItem("er-look")}catch(e){}d.dataset.look=l==="paper"||l==="dark"?l:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"paper"})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap">
+<link rel="stylesheet" href="${mv("app.css")}">
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:Helvetica,Arial,sans-serif">Loading the drugs…</p></div>
+<script src="${mv("app.js")}"></script>
+</body>
+</html>
+`);
+for (const n of ["index.html", "app.css", "app.js"]) console.log("merged", n, (fs.statSync(`${M}/${n}`).size / 1024).toFixed(0) + " KB");

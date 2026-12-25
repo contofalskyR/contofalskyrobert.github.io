@@ -1,0 +1,71 @@
+// Epistemic Receipts for drugs, one site: the pages of the main section with the figures and references of the journal
+// layout. Two looks, paper and dark, share everything but their colors.
+import { useLayoutEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ALL_STEPS, byId } from "../drugs/data";
+import { DrugPage, Home, Methods, NotFound, ReceiptPage, References, Report, Search } from "./pages";
+import { Band, RefTip } from "./parts";
+import { lower } from "./path";
+import { useRoute, type Route, type View } from "./route";
+
+const NAV: [string, string, View[]][] = [["#drugs", "Drugs", ["drug", "receipt"]], ["#dates", "Dates", []], ["#search", "Search", ["search"]], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]]];
+const drugOf = (r: Route) => (r.view === "drug" ? byId(r.id) : r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.d ?? null : null);
+function nameOf(r: Route) {
+  const d = drugOf(r), s = r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.s : null;
+  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
+}
+
+function Look() {
+  const root = document.documentElement, [look, setLook] = useState(root.dataset.look ?? "paper");
+  const choose = (v: string) => { root.dataset.look = v; setLook(v); try { localStorage.setItem("er-look", v); } catch { /* the choice lasts for this visit */ } };
+  return <div className="look" role="group" aria-label="Look">{[["paper", "Paper"], ["dark", "Dark"]].map(([v, t]) => <button key={v} type="button" aria-pressed={look === v} onClick={() => choose(v)}>{t}</button>)}</div>;
+}
+
+function Page({ r }: { r: Route }) {
+  switch (r.view) {
+    case "home": return <Home />;
+    case "drug": return <DrugPage key={r.id} id={r.id} />;
+    case "receipt": return <ReceiptPage id={r.id} />;
+    case "search": return <Search />;
+    case "report": return <Report />;
+    case "methods": return <Methods />;
+    case "references": return <References at={r.at} />;
+    default: return <NotFound />;
+  }
+}
+
+function App() {
+  const r = useRoute(), main = useRef<HTMLElement>(null), menu = useRef<HTMLElement>(null), last = useRef<Route | null>(null);
+  useLayoutEffect(() => {
+    const name = nameOf(r), was = last.current, moved = !was || was.view !== r.view || was.id !== r.id;
+    document.title = name ? `${name} | Epistemic Receipts for drugs` : "Epistemic Receipts for drugs";
+    const go = () => { const el = r.at ? document.getElementById(r.at) : null; if (r.back !== null) window.scrollTo({ top: r.back, behavior: "instant" }); else if (el) el.scrollIntoView({ block: "start", behavior: moved ? "instant" : "auto" }); else if (was) window.scrollTo({ top: 0, behavior: "instant" }); };
+    go();
+    // On the first load the text moves once more when its font arrives.
+    if (!was && (r.at || r.back !== null)) { const y = window.scrollY; document.fonts.ready.then(() => { if (Math.abs(window.scrollY - y) < 4) go(); }); }
+    if (was && moved) main.current?.focus({ preventScroll: true });
+    // On a phone the menu is wider than the screen, so bring the name of this page into view.
+    const here = menu.current?.querySelector<HTMLElement>("[aria-current]");
+    if (here) menu.current!.scrollTo({ left: here.offsetLeft - menu.current!.offsetLeft - 20, behavior: "instant" });
+    last.current = r;
+  }, [r]);
+  return (
+    <>
+      <button type="button" className="skip" onClick={() => main.current?.focus()}>Skip to the page</button>
+      <header className="bar">
+        <Band d={drugOf(r)} />
+        <div>
+          <a className="brand" href="#home" onClick={() => { if (r.view === "home") window.scrollTo({ top: 0 }); }}>Epistemic Receipts <span>for drugs</span></a>
+          <nav ref={menu} aria-label="Pages">{NAV.map(([href, text, views]) => <a key={href} href={href} aria-current={views.includes(r.view) ? "page" : undefined}>{text}</a>)}</nav>
+          <Look />
+        </div>
+      </header>
+      <aside className="draft" aria-label="Status">Draft of 25 December 2026. A second AI model has checked the dates, and no person has signed them off yet.</aside>
+      <main ref={main} tabIndex={-1} className={r.view}><Page r={r} /></main>
+      <footer><p>Epistemic Receipts, 2026. A draft that no journal has reviewed or published. By <a href="https://www.robertcontofalsky.com/">Robert Contofalsky</a>. Part of <a href="https://epistemic-receipts.vercel.app">Epistemic Receipts</a>.</p></footer>
+      <RefTip />
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);

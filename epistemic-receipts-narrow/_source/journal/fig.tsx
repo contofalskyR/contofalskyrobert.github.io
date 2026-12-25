@@ -22,7 +22,7 @@ const at = (date: string) => { const y = +date.slice(0, 4), t = utc(date).getTim
 export const years = (n: number) => { const r = Math.round(n * 10) / 10; return `${r} ${r === 1 ? "year" : "years"}`; };
 /** The rows write dates the American way; this page puts the day first, as journals do. Quoted words are left alone. */
 export const dayFirst = (s: string) => s.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})/g, "$2 $1 $3");
-export const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 let pen: CanvasRenderingContext2D | null = null;
 function wrap(text: string, width: number, size: number, bold = false): string[] {
@@ -210,7 +210,7 @@ export function Paths(wide: boolean, bind: Bind, active: string | null) {
   const on = active?.split("-")[1] ?? null, dim = (d: Drug) => on !== null && on !== d.id;
   const label = `Paths of ${N} drugs. ${DRUGS.map((d) => `${d.brand}: approved ${when(stepOf(d, "b").date)}, pulled ${when(stepOf(d, "e").date)}, approval ended ${when(stepOf(d, "f").date)}`).join(". ")}.`;
   if (wide) {
-    const x0 = 66, x1 = 514, xa = (v: number) => x0 + ((v - FIRST) / (LAST - FIRST)) * (x1 - x0), la = 22, ya = 36, ea = ya + N * la;
+    const x0 = 66, x1 = 511, xa = (v: number) => x0 + ((v - FIRST) / (LAST - FIRST)) * (x1 - x0), la = 22, ya = 36, ea = ya + N * la;
     const b1 = 316, xb = (v: number) => x0 + ((v - BEFORE) / (AFTER - BEFORE)) * (b1 - x0), lb = 21, yb = ea + 50, eb = yb + N * lb, H = eb + 26;
     const names = (d: Drug, y: number) => <g opacity={dim(d) ? 0.28 : 1} style={{ transition: "opacity .15s" }}><text x={9} y={y + 0.2} fontSize={7}>{d.brand}</text><text x={9} y={y + 7} fontSize={6} fill={SOFT}>{d.name}</text></g>;
     return (
