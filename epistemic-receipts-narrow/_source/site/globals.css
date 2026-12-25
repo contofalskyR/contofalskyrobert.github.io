@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@keyframes loading-bar {
+  0%   { width: 0%;   margin-left: 0%; }
+  50%  { width: 70%;  margin-left: 15%; }
+  100% { width: 0%;   margin-left: 100%; }
+}
+
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Settling-curve hero: draw the line in on load */
+@keyframes draw-line {
+  from { stroke-dashoffset: var(--draw-len, 1000); }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes dot-pop {
+  0%   { opacity: 0; transform: scale(0); }
+  70%  { transform: scale(1.35); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Hide scrollbar on the horizontal discovery rail while keeping scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* Fig. 1 survival animation — reduced-motion fallback: hide the traveling
+   ball, show every SMIL-revealed element immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .rm-hide {
+    display: none;
+  }
+  .rm-show {
+    opacity: 1 !important;
+  }
+}
+
+/* Fig. 1 exemplar cards — hover-reveal after the animation settles.
+   The card body's opacity is driven by SMIL during the intro sequence;
+   these CSS property rules win over the frozen attribute on hover. */
+.figcard .figcard-body {
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.figcard:hover .figcard-body {
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .figcard .figcard-body {
+    opacity: 0 !important;
+  }
+  .figcard:hover .figcard-body {
+    opacity: 1 !important;
+    pointer-events: auto;
+  }
+}
+
+/* Carousel mini-curve dot — one forward pass per slide, rests at the verdict. */
+@keyframes pong-once {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+/* Hidden unless the browser supports CSS motion paths on SVG (else the dot
+   would sit inert at the SVG origin). */
+.pong-once {
+  display: none;
+}
+@supports (offset-path: path("M0,0 L1,1")) {
+  .pong-once {
+    display: block;
+    animation: pong-once 2.8s ease-in-out 0.3s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pong-once,
+  .pong-once * {
+    display: none !important;
+  }
+}
