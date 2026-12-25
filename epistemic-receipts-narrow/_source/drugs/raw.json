@@ -1,0 +1,388 @@
+[
+ {
+  "id": "vioxx",
+  "brand": "Vioxx",
+  "name": "rofecoxib",
+  "maker": "Merck",
+  "use": "Arthritis pain",
+  "harm": "Heart attack and stroke",
+  "s": [
+   [
+    "a",
+    "1999-03",
+    "Volunteers took it in a dental pain study",
+    "Single oral doses of rofecoxib and indomethacin were then assessed in subjects",
+    "Characterization of rofecoxib as a cyclooxygenase-2 isoform inhibitor and demonstration of analgesia in the dental pain model",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/10096266/",
+    "Only the abstract was read."
+   ],
+   [
+    "b",
+    "1999-05-20",
+    "The FDA approved Vioxx",
+    "05/20/1999 ORIG-1 Approval Type 1 - New Molecular Entity PRIORITY",
+    "Drugs@FDA, NDA 021042",
+    "FDA approval record",
+    "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021042",
+    "The FDA’s approval file gives the same date on its cover page."
+   ],
+   [
+    "c",
+    "2000-11-23",
+    "The VIGOR trial had more heart attacks on Vioxx than on naproxen",
+    "The incidence of myocardial infarction was lower among patients in the naproxen group",
+    "Comparison of upper gastrointestinal toxicity of rofecoxib and naproxen in patients with rheumatoid arthritis",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/11087881/",
+    "Only the abstract was read. A Merck press release of March 2000 may be earlier, but no copy has been found."
+   ],
+   [
+    "d",
+    "2002-04-11",
+    "The label now said that serious cardiovascular events were more common on Vioxx than on naproxen",
+    "risk of developing a serious cardiovascular thrombotic event was significantly higher",
+    "VIOXX (rofecoxib tablets and oral suspension), label issued April 2002",
+    "US label",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/label/2002/21042s7lbl.pdf",
+    "It stands under Precautions. The label gives only the month. The day comes from the FDA’s approval letter and its Talk Paper."
+   ],
+   [
+    "e",
+    "2004-09-30",
+    "Merck withdrew Vioxx",
+    "today acknowledged the voluntary withdrawal from the market of Vioxx (chemical name rofecoxib)",
+    "FDA Issues Public Health Advisory on Vioxx as its Manufacturer Voluntarily Withdraws the Product",
+    "FDA news release",
+    "https://web.archive.org/web/20041011041211/http://www.fda.gov:80/bbs/topics/news/2004/NEW01122.html",
+    "Archived copy."
+   ],
+   [
+    "g",
+    "2005-12-08",
+    "The journal said three heart attacks on Vioxx were missing from the VIGOR paper’s data",
+    "were not included in the data submitted to the Journal",
+    "Expression of concern: Bombardier et al.",
+    "Journal notice",
+    "https://www.nejm.org/doi/full/10.1056/NEJMe058314",
+    "Online date. In print on December 29, 2005."
+   ],
+   [
+    "g",
+    "2006-02-22",
+    "The journal stood by its concern after the authors replied",
+    "conclusions regarding the safety of rofecoxib were misleading",
+    "Expression of concern reaffirmed",
+    "Journal notice",
+    "https://www.nejm.org/doi/full/10.1056/NEJMe068054",
+    "Online date. In print on March 16, 2006. The trial that led to the removal has a correction from July 2006 and no notice of this kind."
+   ],
+   [
+    "f",
+    "2022-09-13",
+    "The FDA formally ended the approval",
+    "Approval is withdrawn as of September 13, 2022.",
+    "Merck Sharp & Dohme Corp.; Withdrawal of Approval of New Drug Applications for VIOXX (Rofecoxib) Tablets and Suspension",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-2022-09-13/html/2022-19740.htm",
+    "At Merck’s request. The notice covers all three Vioxx applications."
+   ]
+  ]
+ },
+ {
+  "id": "baycol",
+  "brand": "Baycol",
+  "name": "cerivastatin",
+  "maker": "Bayer",
+  "use": "High cholesterol",
+  "harm": "Rhabdomyolysis, a breakdown of muscle",
+  "s": [
+   [
+    "a",
+    "1995-03",
+    "Healthy men took it together with warfarin",
+    "Twenty-one healthy, male volunteers completed this double-blind, randomized, two-period, crossover study",
+    "No pharmacokinetic or pharmacodynamic interaction between rivastatin and warfarin",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/7608323/",
+    "Only the abstract was read. Rivastatin is an earlier name of the drug. A 1993 paper reports blood levels after people took it, but it is about a lab method, so it does not count."
+   ],
+   [
+    "b",
+    "1997-06-26",
+    "The FDA approved Baycol",
+    "NDA 20-740 was approved on June 26, 1997.",
+    "Determination of Regulatory Review Period for Purposes of Patent Extension; Baycol",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-2001-05-11/html/01-11961.htm",
+    "The date comes from a later FDA notice. The approval letter is a scan stamped with the same day."
+   ],
+   [
+    "d",
+    "1999-01-04",
+    "The label now tied rhabdomyolysis to cerivastatin itself",
+    "cases of rhabdomyolysis […] have been reported with cerivastatin and other drugs in this class.",
+    "Approval package for application number 020740/S03",
+    "FDA approval letter for a label change",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/nda/99/20-740S003_Baycol.pdf",
+    "Read from a scan. Bayer filed this wording in July 1998 and the label is marked as revised on September 28, 1998, so it may have been in use earlier."
+   ],
+   [
+    "c",
+    "1999-04-01",
+    "A 74-year-old woman fell ill with rhabdomyolysis three weeks after adding Baycol to gemfibrozil",
+    "symptoms began 3 weeks after adding cerivastatin 0.3 mg/day to her previous regimen",
+    "Rhabdomyolysis and renal failure associated with cerivastatin-gemfibrozil combination therapy",
+    "Journal article",
+    "https://www.ajconline.org/article/S0002-9149(99)00034-X/abstract",
+    "Only the opening paragraph was read, on the journal’s page."
+   ],
+   [
+    "e",
+    "2001-08-08",
+    "Bayer stopped selling Baycol",
+    "Bayer has discontinued the marketing and distribution of all dosage strengths of Baycol",
+    "Market withdrawal of Baycol (cerivastatin)",
+    "Company letter to health professionals",
+    "https://web.archive.org/web/20010821073923/http://www.fda.gov:80/medwatch/safety/2001/Baycol2.htm",
+    "Archived copy."
+   ],
+   [
+    "f",
+    "2017-08-18",
+    "The FDA formally ended the approval",
+    "Approval is withdrawn as of August 18, 2017.",
+    "Bayer Healthcare Pharmaceuticals; Withdrawal of Approval of a New Drug Application for BAYCOL (cerivastatin sodium) Tablets",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-2017-08-18/html/2017-17510.htm",
+    "At Bayer’s request."
+   ],
+   [
+    "g",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "rezulin",
+  "brand": "Rezulin",
+  "name": "troglitazone",
+  "maker": "Parke-Davis, Warner-Lambert",
+  "use": "Type 2 diabetes",
+  "harm": "Liver damage",
+  "s": [
+   [
+    "a",
+    "1991-03",
+    "146 patients with diabetes took it",
+    "clinical trial of CS-045 was carried out in 146 patients with NIDDM",
+    "A pilot clinical trial of a new oral hypoglycemic agent, CS-045, in patients with non-insulin dependent diabetes mellitus",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/2036936/",
+    "Only the abstract was read. CS-045 is an earlier name of the drug."
+   ],
+   [
+    "b",
+    "1997-01-29",
+    "The FDA approved Rezulin",
+    "NDA’s 20-719 and 20-720 were approved on January 29, 1997.",
+    "Determination of Regulatory Review Period for Purposes of Patent Extension; PRELAY and REZULIN",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-1997-09-03/html/97-23244.htm",
+    "The date comes from a later FDA notice."
+   ],
+   [
+    "d",
+    "1997-01-29",
+    "The first approved label already had a liver paragraph under Precautions",
+    "Two of the 20 patients developed reversible jaundice.",
+    "Rezulin (Troglitazone) Tablets, package insert 0352G041",
+    "US label",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020720a_s001_thru_s007.pdf",
+    "Read from a scan. The label shown is the printed one of January 1997. FDA’s reviewer compares it, in the same file, with the label approved on January 29, 1997, and lists no change to the liver paragraph."
+   ],
+   [
+    "c",
+    "1997-10-28",
+    "The company told doctors of 35 liver injuries, with one transplant and one death",
+    "rare reports during marketed use (35 as of October 21, 1997)",
+    "Important Drug Warning (Rezulin)",
+    "Company letter to health professionals",
+    "https://web.archive.org/web/19990117003711/http://www.fda.gov:80/medwatch/safety/1997/rezuli.htm",
+    "Archived copy. The first journal report found is from March 26, 1998."
+   ],
+   [
+    "e",
+    "2000-03-21",
+    "The FDA asked for its removal and the maker agreed",
+    "The drug’s manufacturer, Parke-Davis/Warner-Lambert, has agreed to FDA’s request.",
+    "Rezulin to be withdrawn from the market",
+    "FDA news release",
+    "https://web.archive.org/web/20000510152806/http://www.fda.gov:80/bbs/topics/NEWS/NEW00721.html",
+    "Archived copy."
+   ],
+   [
+    "f",
+    "2003-01-10",
+    "The FDA formally ended the approval",
+    "withdrawing approval of a new drug application (NDA) for REZULIN (troglitazone) Tablets",
+    "Pfizer, Inc.; Withdrawal of Approval of a New Drug Application",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-2003-01-10/html/03-493.htm",
+    "At Pfizer’s request."
+   ],
+   [
+    "g",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "meridia",
+  "brand": "Meridia",
+  "name": "sibutramine",
+  "maker": "Abbott",
+  "use": "Weight loss",
+  "harm": "Heart attack and stroke",
+  "s": [
+   [
+    "a",
+    "1988-11",
+    "Six healthy men took it, as a possible antidepressant",
+    "in a randomised design to six healthy male volunteers",
+    "Clinical pharmacology of sibutramine hydrochloride (BTS 54524), a new antidepressant, in healthy volunteers",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/3207566/",
+    "Only the abstract was read."
+   ],
+   [
+    "b",
+    "1997-11-22",
+    "The FDA approved Meridia",
+    "NDA 20-632 was approved on November 22, 1997.",
+    "Determination of Regulatory Review Period for Purposes of Patent Extension; Meridia",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-1998-12-28/html/98-34171.htm",
+    "The date comes from a later FDA notice. The approval letter is a scan stamped with the same day."
+   ],
+   [
+    "c",
+    "2007-11-01",
+    "A 24-year-old woman on sibutramine had a heart attack",
+    "acute inferior myocardial infarction […] She reported having taken sibutramine for the previous 3 months.",
+    "Myocardial infarction induced by appetite suppressants in Malaysia",
+    "Journal letter",
+    "https://www.nejm.org/doi/full/10.1056/NEJMc070990",
+    "Petitions and a journal alert in 2002 and 2003 had already counted reports sent to regulators. They retell those reports, so they do not count for this step. A one-page item in Prescrire International from August 2002 has not been read yet."
+   ],
+   [
+    "d",
+    "2010-01-21",
+    "The FDA announced a new contraindication over heart attack and stroke",
+    "increased risk of heart attack and stroke […] new contraindication to the sibutramine drug label",
+    "Follow-Up to the November 2009 Early Communication about an Ongoing Safety Review of Sibutramine, Marketed as Meridia",
+    "FDA safety notice",
+    "https://wayback.archive-it.org/7993/20170112005448/http://www.fda.gov/Drugs/DrugSafety/PostmarketDrugSafetyInformationforPatientsandProviders/DrugSafetyInformationforHeathcareProfessionals/ucm198206.htm",
+    "Copy in FDA’s own archive. Earlier labels already told heart patients not to take it, because of blood pressure and pulse."
+   ],
+   [
+    "e",
+    "2010-10-08",
+    "Abbott agreed to stop selling Meridia",
+    "Abbott has agreed to voluntarily stop marketing of Meridia in the United States.",
+    "FDA Recommends Against the Continued Use of Meridia (sibutramine)",
+    "FDA Drug Safety Communication",
+    "https://wayback.archive-it.org/7993/20170112031839/http://www.fda.gov/Drugs/DrugSafety/ucm228746.htm",
+    "Copy in FDA’s own archive. The page on fda.gov is no longer up."
+   ],
+   [
+    "f",
+    "2010-12-21",
+    "The FDA formally ended the approval",
+    "DATES: Effective December 21, 2010.",
+    "Abbott Laboratories, Inc.; Withdrawal of Approval of a New Drug Application for MERIDIA",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-2010-12-21/html/2010-31986.htm",
+    ""
+   ],
+   [
+    "g",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "seldane",
+  "brand": "Seldane",
+  "name": "terfenadine",
+  "maker": "Marion Merrell Dow, later Hoechst Marion Roussel",
+  "use": "Allergies",
+  "harm": "Serious heart problems when taken with some other drugs",
+  "s": [
+   [
+    "a",
+    "1977-11-14",
+    "Twelve healthy men took it in a skin test",
+    "single dose and multiple dose trials in 12 normal male volunteers",
+    "Inhibitory activity of terfenadine on histamine-induced skin wheals in man",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/22436/",
+    "Only the abstract was read."
+   ],
+   [
+    "b",
+    "1985-05-08",
+    "The FDA approved Seldane",
+    "NDA 18-949 for Seldane tablets […] was approved by FDA on May 8, 1985.",
+    "Terfenadine; Proposal To Withdraw Approval of Two New Drug Applications and One Abbreviated New Drug Application; Opportunity for a Hearing",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-1997-01-14/html/97-714.htm",
+    "The date comes from a later FDA notice."
+   ],
+   [
+    "d",
+    "1990-08",
+    "Doctors were warned about taking it with ketoconazole",
+    "in revised labeling -- of the risks associated with use of Seldane with ketoconazole",
+    "The Manufacturer of the Seldane (Terfenadine)",
+    "FDA news release",
+    "https://web.archive.org/web/19970506052824/http://www.fda.gov:80/bbs/topics/NEWS/NEW00286.html",
+    "Archived copy. The date comes from this 1992 release, because the 1990 letter and label were not found. The first warning that can be read in full is the boxed one of July 7, 1992."
+   ],
+   [
+    "c",
+    "1990-12-05",
+    "A patient on a normal dose, with ketoconazole, had the heart rhythm",
+    "symptomatic torsades de pointes occurring with the use of terfenadine",
+    "Torsades de pointes occurring in association with terfenadine use",
+    "Journal article",
+    "https://pubmed.ncbi.nlm.nih.gov/1977935/",
+    "Only the abstract was read. An overdose case from February 1989 isn’t counted, because the FDA’s concern was other drugs, not overdose. The FDA later wrote of a company letter to doctors in August 1990, but no copy of it has been found."
+   ],
+   [
+    "e",
+    "1998-02-27",
+    "All sales had stopped, the generic included",
+    "voluntarily discontinued distribution and marketing of all terfenadine-containing antihistamine product lines",
+    "Seldane and Generic Terfenadine Withdrawn From Market",
+    "FDA Talk Paper",
+    "https://web.archive.org/web/19990428020424/http://www.fda.gov/bbs/topics/ANSWERS/ANS00853.html",
+    "Archived copy. The maker had announced the end of its own Seldane on December 29, 1997."
+   ],
+   [
+    "f",
+    "1998-10-05",
+    "The FDA formally ended the approval",
+    "approval of NDA 18-949 and NDA 19-664, is hereby withdrawn, effective November 4, 1998.",
+    "Hoechst Marion Roussel, Inc., and Baker Norton Pharmaceuticals, Inc.; Terfenadine; Withdrawal of Approval of Two New Drug Applications and One Abbreviated New Drug Application",
+    "Federal Register notice",
+    "https://www.govinfo.gov/content/pkg/FR-1998-10-05/html/98-26522.htm",
+    "It took effect on November 4, 1998."
+   ],
+   [
+    "g",
+    ""
+   ]
+  ]
+ }
+]

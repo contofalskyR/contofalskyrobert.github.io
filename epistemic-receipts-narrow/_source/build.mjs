@@ -1,0 +1,50 @@
+// Builds the section: index.html, app.css and app.js, written one folder up, where the website serves them.
+//   npm run build               the hidden section of robertcontofalsky.com
+//   node build.mjs --artifact   the same page for Claude, written to out/
+import { build } from "esbuild";
+import postcss from "postcss";
+import tailwind from "@tailwindcss/postcss";
+import crypto from "node:crypto";
+import fs from "node:fs";
+
+const artifact = process.argv.includes("--artifact"), OUT = artifact ? "out" : "..";
+fs.mkdirSync(OUT, { recursive: true });
+await build({ entryPoints: ["main.tsx"], bundle: true, minify: !artifact, outfile: `${OUT}/app.js`, format: "iife", target: "es2020", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, tsconfig: "tsconfig.json", charset: "utf8", logLevel: "warning", legalComments: "inline" });
+
+const src = `@import "tailwindcss" source(none);
+@source "./drugs"; @source "./main.tsx"; @source "./site";
+` + fs.readFileSync("site/globals.css", "utf8").replace('@import "tailwindcss";', "").replace(/@plugin[^;]+;/, "") + `
+:root{--font-geist-sans:"Geist",ui-sans-serif,system-ui,sans-serif;--font-geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
+html{background:#030712}
+body{overflow-x:clip}
+.font-news{font-family:"Newsreader",Georgia,serif}
+a:focus-visible,button:focus-visible,[role=button]:focus-visible{outline:2px solid #f59e0b;outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+`;
+const css = await postcss([tailwind({ base: process.cwd(), optimize: false })]).process(src, { from: process.cwd() + "/app.src.css" });
+fs.writeFileSync(`${OUT}/app.css`, css.css);
+
+// The website is cached for a few minutes, so each build gives its files a new address.
+const v = (f) => (artifact ? f : `${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(`${OUT}/${f}`)).digest("hex").slice(0, 8)}`);
+const head = artifact
+  ? '<meta name="claude:search" content="A small version of the Epistemic Receipts website for five withdrawn drugs. Each drug has a settling curve, a receipt with its timeline and sources, and a page for every dated step with the quoted words. A research report shows how a second AI model checked the dates. Near-black page with amber labels, a serif headline, and green, amber and red status colors. Also: drug withdrawal timeline, FDA approval history.">'
+  : '<meta name="robots" content="noindex, nofollow">';
+fs.writeFileSync(`${OUT}/index.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+${head}
+<title>Epistemic Receipts for drugs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Newsreader:opsz,wght@6..72,200..800&display=swap">
+<link rel="stylesheet" href="${v("app.css")}">
+</head>
+<body class="min-h-full bg-gray-950 font-sans text-gray-100 antialiased">
+<div id="root"><p style="padding:24px;color:#9ca3af">Loading the drugs…</p></div>
+<script src="${v("app.js")}"></script>
+</body>
+</html>
+`);
+for (const n of ["index.html", "app.css", "app.js"]) console.log(n, (fs.statSync(`${OUT}/${n}`).size / 1024).toFixed(0) + " KB");
