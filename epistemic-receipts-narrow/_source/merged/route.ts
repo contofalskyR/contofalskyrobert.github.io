@@ -1,4 +1,4 @@
-// One name per page after the # in the address, such as #drug-vioxx, #receipt-vioxx-d or #ref-17. Names from the two
+// One name per page after the # in the address, such as #drug-vioxx, #receipt-vioxx-d, #ref-17 or #day-2002-01-01. Names from the two
 // earlier sections work here too, so an old link only needs the new address in front of it.
 import { useSyncExternalStore } from "react";
 
@@ -7,14 +7,15 @@ export type View = "home" | "drug" | "receipt" | "search" | "report" | "methods"
 export type Route = { view: View; id: string; at: string | null; back: number | null };
 
 const PAGES: Record<string, [View, string | null]> = {
-  home: ["home", null], drugs: ["home", "drugs"], dates: ["home", "dates"], "fig-1": ["home", "fig-1"], "table-1": ["home", "dates"],
-  search: ["search", null], "research-report": ["report", null], "fig-3": ["report", "fig-3"], "table-3": ["report", "table-3"],
+  home: ["home", null], doubt: ["home", "doubt"], "fig-2": ["home", "fig-2"], drugs: ["home", "drugs"], dates: ["home", "dates"], "fig-1": ["home", "fig-1"], "table-1": ["home", "dates"],
+  search: ["search", null], "research-report": ["report", null], "fig-4": ["report", "fig-4"], "table-3": ["report", "table-3"],
   methods: ["methods", null], "table-4": ["methods", "table-4"], references: ["references", null],
   "settling-curve": ["home", "drugs"], reversals: ["home", "drugs"], methodology: ["methods", null], about: ["methods", null],
 };
 function read(): Route {
   const name = window.location.hash.slice(1) || "home", back = typeof history.state?.y === "number" ? history.state.y : null;
-  const [, kind, id] = /^(drug|claim|curve|receipt|evidence|ref)-(.+)$/.exec(name) ?? [];
+  const [, kind, id] = /^(drug|claim|curve|receipt|evidence|ref|day)-(.+)$/.exec(name) ?? [];
+  if (kind === "day") return { view: "home", id, at: null, back };
   if (kind === "ref") return { view: "references", id, at: name, back };
   if (kind) return { view: kind === "receipt" || kind === "evidence" ? "receipt" : "drug", id, at: null, back };
   const [view, at] = PAGES[name] ?? ["none", null];

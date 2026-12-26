@@ -1,20 +1,15 @@
 // Small pieces that several pages use.
 import { useEffect, useState, type ReactNode } from "react";
-import { DRUGS, type Axis, type Drug } from "../drugs/data";
+import { DRUGS, type Axis } from "../drugs/data";
 import { REFS } from "../journal/refs";
 import { hue } from "./figures";
-import { AXIS_WORD, timeIn } from "./path";
+import { AXIS_WORD } from "./path";
 
 /** A status is always a colored square and its word. */
 export const Status = ({ axis, children }: { axis: Axis; children?: ReactNode }) => <span className="status"><span aria-hidden="true" style={{ background: hue(axis) }} />{children ?? AXIS_WORD[axis]}</span>;
 
 /** A journal notice changes no status. It has the open diamond of the figures. */
 export const Flag = ({ children }: { children: ReactNode }) => <span className="status flag"><span aria-hidden="true" />{children}</span>;
-
-/** The band across the top: how the time was shared between the four statuses, for one drug or for all of them. */
-export function Band({ d }: { d: Drug | null }) {
-  return <div className="band" aria-hidden="true">{timeIn(d ? [d] : DRUGS).filter((t) => t.years > 0).map((t) => <span key={t.axis} style={{ flexGrow: t.years, background: hue(t.axis) }} />)}</div>;
-}
 
 export const Table = ({ n, title, note, children, className = "" }: { n: number; title: string; note?: ReactNode; children: ReactNode; className?: string }) => (
   <div className={`table ${className}`} id={`table-${n}`}>
