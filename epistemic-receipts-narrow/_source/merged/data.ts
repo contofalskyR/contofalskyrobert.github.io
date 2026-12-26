@@ -54,17 +54,23 @@ export const DRUGS: Drug[] = raw.drugs.map((d) => {
     });
   }
   // Steps of the same moment keep the order of the table. Then one chain: each step starts from the status the drug had,
-  // and a notice about a paper leaves that status alone.
+  // and a notice about a paper leaves that status alone. A paper or a warning that comes after the removal confirms it and
+  // doesn't make the drug contested again, unless it was back on sale.
   steps.sort((p, q) => at(p.date) - at(q.date) || KEYS.indexOf(p.key) - KEYS.indexOf(q.key));
-  let status: Axis | null = null;
-  for (const s of steps) { s.fromAxis = status; if (s.key !== "g") status = s.toAxis; }
   const e = steps.find((s) => s.key === "e"), f = steps.find((s) => s.key === "f"), generic = d.g.replace(/ hydrochloride$/, ""), brand = n.sub ? "" : ` (${n.brand})`;
+  let status: Axis | null = null;
+  for (const s of steps) {
+    s.fromAxis = status;
+    if (s.key === "g") continue;
+    if ("cd".includes(s.key) && e && steps.indexOf(e) < steps.indexOf(s) && !(n.back && s.date >= n.back)) s.toAxis = "REVERSED";
+    status = s.toAxis;
+  }
   const claim = five?.claim ?? `The claim that ${generic}${brand} was ${n.part ?? `a safe and effective drug for ${curl(d.use)}`} was reversed ${!e ? "" : e.latest ? `by ${when(e.date)}, ` : `${onDay(e.date)}, `}when ${n.how}.`;
   return { id, g: d.g, brand: n.brand, name: n.sub ?? generic, maker: five?.maker ?? cap(many(curl(d.maker))), use: five?.use ?? cap(curl(d.use)), harm: five?.harm ?? cap(curl(d.harm)), nda: five?.nda ?? (d.nda ? `NDA ${many(d.nda)}` : "None. The FDA certified it as an antibiotic"), law: d.law, entry: d.entry, claim, back: n.back ?? "", rest: f?.flags.has("partly") ? n.rest ?? "" : "", steps, missing };
 });
 
-/** The rows also answer to the name of the substance, so #drug-rofecoxib opens Vioxx. */
-export const byId = (id: string) => DRUGS.find((d) => d.id === id) ?? DRUGS.find((d) => slug(d.g) === id) ?? null;
+/** A drug answers to its name here and to its substance, so #drug-raxar and #drug-grepafloxacin open the same page. */
+export const byId = (id: string) => DRUGS.find((d) => d.id === id) ?? DRUGS.find((d) => slug(d.g) === id || slug(d.brand) === id) ?? null;
 export const stepOf = (d: Drug, k: StepKey): Step | undefined => d.steps.find((s) => s.key === k);
 export const ALL_STEPS = DRUGS.flatMap((d) => d.steps.map((s) => ({ d, s })));
 export const COUNTS = { drugs: DRUGS.length, steps: ALL_STEPS.length, missing: DRUGS.reduce((n, d) => n + d.missing.length, 0), documents: new Set(ALL_STEPS.map(({ s }) => s.url.replace(/#.*$/, ""))).size, latest: ALL_STEPS.filter(({ s }) => s.latest).length };

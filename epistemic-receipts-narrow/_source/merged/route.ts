@@ -10,7 +10,7 @@ const PAGES: Record<string, [View, string | null]> = {
   home: ["home", null], "fig-1": ["home", "fig-1"], "fig-2": ["home", "fig-2"], doubt: ["home", "doubt"], drugs: ["drugs", null], dates: ["dates", null], "table-1": ["dates", "table-1"],
   search: ["search", null], "research-report": ["report", null], "fig-4": ["report", "fig-4"], "table-3": ["report", "table-3"], "table-4": ["report", "table-4"],
   methods: ["methods", null], "table-5": ["methods", "table-5"], "table-6": ["methods", "table-6"], references: ["references", null],
-  "settling-curve": ["drugs", null], reversals: ["drugs", null], methodology: ["methods", null], about: ["methods", null],
+  "settling-curves": ["drugs", null], "settling-curve": ["drugs", null], reversals: ["drugs", null], methodology: ["methods", null], about: ["methods", null],
 };
 function read(): Route {
   const name = window.location.hash.slice(1) || "home", back = typeof history.state?.y === "number" ? history.state.y : null;

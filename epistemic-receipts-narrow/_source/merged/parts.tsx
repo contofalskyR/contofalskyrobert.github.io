@@ -1,8 +1,8 @@
 // Small pieces that several pages use.
 import { useEffect, useState, type ReactNode } from "react";
-import { DRUGS, type Axis, type Step } from "./data";
+import { DRUGS, type Axis, type Drug, type Step } from "./data";
 import { hue } from "./lanes";
-import { AXIS_WORD, when } from "./path";
+import { AXIS_WORD, lower, when } from "./path";
 import { REFS } from "./refs";
 
 /** A status is always a colored dot and its word. */
@@ -13,6 +13,20 @@ export const Flag = ({ children }: { children: ReactNode }) => <span className="
 
 /** "by 30 April 1963" where the record only shows that a step had happened by that day. */
 export const dated = (s: Step, short = false) => `${s.latest ? "by " : ""}${when(s.date, short)}`;
+
+/** One receipt, printed: the day, the step, the exact words and the way to the document. */
+export function Slip({ d, s }: { d: Drug | null; s: Step | null }) {
+  if (!d) return null;
+  if (!s) return <div className="slip none"><p className="slip-top"><span>{d.brand}</span><span>No receipt yet</span></p></div>;
+  return (
+    <div className="slip" key={s.id}>
+      <p className="slip-top"><span>Receipt {d.steps.indexOf(s) + 1} of {d.steps.length}</span><span>{dated(s)}</span></p>
+      <p className="slip-what"><b>{d.brand}</b>, {lower(s.name)}</p>
+      <q>{s.quote}</q>
+      <p className="slip-links"><a href={`#receipt-${s.id}`}>Open the receipt</a><a href={s.url}>Open the document</a></p>
+    </div>
+  );
+}
 
 /** Links written out in a note become links that name their site. */
 export const Linked = ({ children }: { children: string }) => <>{children.split(/(https?:\/\/[^\s]+)/).map((p, i) => { if (i % 2 === 0) return p; const [, url, rest] = /^(.*?)([).,;:]*)$/.exec(p)!, open = (url.match(/\(/g) ?? []).length > (url.match(/\)/g) ?? []).length && rest.startsWith(")") ? 1 : 0; return <span key={i}><a href={url + rest.slice(0, open)}>{new URL(url).hostname.replace(/^www\./, "")}</a>{rest.slice(open)}</span>; })}</>;

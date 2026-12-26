@@ -4,7 +4,7 @@ Three hidden sections of the website. None is linked from the home page, and all
 
 | Address | What it is | Its source |
 |---|---|---|
-| `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
+| `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, gives every drug its own settling curve as the original does, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
 | `/epistemic-receipts-narrow/` | The main design, with the first five drugs. | `drugs/`, `site/`, `main.tsx` |
 | `/epistemic-receipts-journal/` | The journal layout, with the first five drugs. | `journal/` |
 
@@ -32,7 +32,8 @@ A new drug needs a line in `merged/names.ts` (the name to use, and how its sale 
 | `merged/data.ts` | The drugs and steps made from the rows. The first five drugs keep the shorter wording of `drugs/raw.json` where the row still has the same date. |
 | `merged/path.ts` | What was the case on any day: the four lanes of a drug, its path in one line, and the same in words. |
 | `merged/board.tsx`, `merged/shape.ts`, `merged/lanes.tsx` | The board (Fig. 1): the day line, the rows and their order, the State and Path switch, the receipt on the right, the shape on top. |
-| `merged/figures.tsx` | The other figures, and the board for print. |
+| `merged/curve.tsx`, `merged/explorer.tsx` | The settling curves: the small one for the cards, the list and the board, and the large one on the page of a drug with its lanes and receipts (Fig. 3). |
+| `merged/figures.tsx` | The other figures, and the board and the large curve for print. |
 | `merged/check.ts` | The blind check, step by step: what both models gave and how each difference was settled. |
 | `merged/pages.tsx`, `merged/refs.tsx`, `merged/merged.css` | The pages, the reference list, the two looks. |
 | `merged/main.tsx`, `merged/route.ts`, `merged/parts.tsx` | The frame, the names of the pages, and small shared pieces. |
@@ -57,3 +58,14 @@ A list keeps the status of a drug as a state: withdrawn. The rows keep it as a p
 - If no end of the approval was found, the approval is striped up to the day of the draft.
 - "Partly:" in the notes of the last step means that the notice covers only some of the products. The drug is then listed apart, until the last of the other approvals ended.
 - The years before 1945 are squeezed into a strip at the left.
+
+## How a settling curve is drawn
+
+Each step of a drug is a point, as in the original's Settling Curve. Its place from left to right is its date, on an even scale from the first receipt to the last. Its height is the status that the drug had from that day on, with the heights of the original: settled 0.92, recorded 0.48, contested 0.36, reversed 0.16. They only put the four statuses in an order. The line joins the points and takes their colors on the way.
+
+- Each step gives the status that the rules name for it: recorded, settled, contested, contested, reversed, reversed.
+- A paper or a warning that comes after the removal leaves the status at reversed, unless the drug was back on sale by then. This is so for the first evidence of Raxar and of methapyrilene. The rules of the table do not say it yet.
+- A journal notice is a diamond on the line and bends nothing.
+- A step that had happened by its day is an arrow that points left.
+- Steps of one day with the same status share one point on the large curve, which shows their number.
+- If no end of the approval was found, the line goes on in dashes up to the day of the draft.

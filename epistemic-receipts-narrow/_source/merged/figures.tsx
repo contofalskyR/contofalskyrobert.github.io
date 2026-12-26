@@ -6,9 +6,10 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { CELLS, GAPS, count, gap, type Cell, type Gap } from "./check";
 import { COMMUNITY_LABEL, DRUGS, STEP_NAME, median, stepOf, type Axis, type Drug, type Step, type StepKey } from "./data";
+import { Dot as CurveDot, Line, even, trace } from "./curve";
 import { hue } from "./lanes";
 import { SHAPE, layerPath } from "./shape";
-import { AXIS_WORD, KEYS, LANES, LANE_OF, N, OLD, STRIP, TODAY, answers, at, dayFirst, firstDoubt, iso, lasted, line, lower, marks, pos, situation, spans, tally, waits, when, years, type Situation, type Span } from "./path";
+import { AXES, AXIS_WORD, KEYS, LANES, LANE_OF, N, OLD, STRIP, at, dayFirst, firstDoubt, iso, lasted, line, lower, marks, pos, range, situation, spans, tally, waits, when, years, type Situation, type Span } from "./path";
 
 const FULL = 519, SINGLE = 252;
 const PRINT: Record<string, string> = { ground: "#fff", board: "#fff", ink: "#000", text: "#222", soft: "#5B6368", rule: "#C8CDD0", on: "#000", accent: "#000", recorded: "#8A8F93", settled: "#009E73", contested: "#E69F00", reversed: "#D55E00", fig: "Helvetica, Arial, sans-serif" };
@@ -17,7 +18,7 @@ const FONT = "var(--fig)", GROUND = "var(--ground)", INK = "var(--ink)", TEXT = 
 // ── Text ──
 let pen: CanvasRenderingContext2D | null = null;
 /** Measured in the font of the screen, which is a little wider than the one of the saved file. */
-function widthOf(text: string, size: number, bold = false) {
+export function widthOf(text: string, size: number, bold = false) {
   pen ??= document.createElement("canvas").getContext("2d");
   if (!pen) return text.length * size * 0.55;
   pen.font = `${bold ? "bold " : ""}${size * 10}px Geist, Helvetica, Arial, sans-serif`;
@@ -72,7 +73,7 @@ export function saveFigure(figure: ReactElement, name: string, type: "svg" | "pn
   save(box.querySelector("svg")!, name, type); root.unmount();
 }
 
-export function Figure({ n, title, caption, file, long = false, from = 760, draw }: { n: number; title: string; caption: ReactNode; file: string; long?: boolean; from?: number; draw: (wide: boolean, bind: Bind, active: string | null) => ReactNode }) {
+export function Figure({ n, title, caption, file, from = 760, draw }: { n: number; title: string; caption: ReactNode; file: string; from?: number; draw: (wide: boolean, bind: Bind, active: string | null) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null), [wide, setWide] = useState(true), [card, setCard] = useState<Card | null>(null);
   useLayoutEffect(() => {
     const el = box.current!, fit = () => setWide(el.clientWidth >= from), o = new ResizeObserver(fit);
@@ -111,23 +112,12 @@ export function Figure({ n, title, caption, file, long = false, from = 760, draw
         {card && <div className={`card ${card.below ? "below" : ""} ${card.open ? "open" : ""}`} style={{ left: card.x, top: card.y }} role={card.open ? "dialog" : "tooltip"}>{card.body(card.open)}</div>}
       </div>
       <figcaption>
-        <p className={long ? "long" : ""}><b>Fig. {n} | {title}</b> {caption}</p>
+        <p><b>Fig. {n} | {title}</b> {caption}</p>
         <p className="files"><span>Figure at print size</span> <button type="button" onClick={() => get("svg")}>SVG</button> <button type="button" onClick={() => get("png")}>PNG</button></p>
       </figcaption>
     </figure>
   );
 }
-
-/** What a card says about one step. Opened with a click, it links to the document and to the receipt. */
-const stepCard = (d: Drug, s: Step) => (open: boolean) => (
-  <>
-    <p className="card-date">{s.latest && "By "}{when(s.date)}</p>
-    <p>{d.brand}, {lower(s.name)}</p>
-    <p className="card-what">{dayFirst(s.reason)}</p>
-    {s.quote && <p className="card-quote">“{s.quote}”</p>}
-    <p className="card-ref">{open ? <><a href={`#receipt-${s.id}`}>Open the receipt</a> <a href={s.url}>Open the document</a></> : "Click for the receipt and the document."}</p>
-  </>
-);
 
 // ── Marks and axes ──
 /** The open diamond of a journal notice. */
@@ -145,11 +135,10 @@ function XAxis({ y, x, from, to, ticks, minor = [], label, size }: { y: number; 
     </g>
   );
 }
-const range = (a: number, b: number, step: number) => Array.from({ length: Math.floor((b - a) / step + 1e-9) + 1 }, (_, i) => a + i * step);
 
 /** Stripes for a stretch whose end no document gives. Every drawing defines its own, so a saved file stands alone. */
-const Stripes = ({ id }: { id: string }) => <defs>{(["RECORDED", "SETTLED", "CONTESTED", "REVERSED"] as Axis[]).map((a) => <pattern key={a} id={`${id}-${a}`} width={3} height={3} patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width={3} height={3} fill={hue(a)} fillOpacity={0.2} /><rect width={1.2} height={3} fill={hue(a)} /></pattern>)}</defs>;
-const paint = (s: Span, id: string) => (s.open ? `url(#${id}-${s.axis})` : hue(s.axis));
+export const Stripes = ({ id }: { id: string }) => <defs>{(["RECORDED", "SETTLED", "CONTESTED", "REVERSED"] as Axis[]).map((a) => <pattern key={a} id={`${id}-${a}`} width={3} height={3} patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width={3} height={3} fill={hue(a)} fillOpacity={0.2} /><rect width={1.2} height={3} fill={hue(a)} /></pattern>)}</defs>;
+export const paint = (s: Span, id: string) => (s.open ? `url(#${id}-${s.axis})` : hue(s.axis));
 const laneNo = (s: Step) => LANES.findIndex((l) => l.key === LANE_OF[s.key]);
 /** A dated document is a dot. A latest day is half a dot that points left. */
 const Dot = ({ s, x, y, r }: { s: Step; x: number; y: number; r: number }) => s.key === "g" ? <Mark k="g" x={x} y={y} r={r} /> : s.latest ? <path d={`M${x + r * 0.9} ${y - r * 1.15}L${x - r * 1.1} ${y}L${x + r * 0.9} ${y + r * 1.15}Z`} fill={GROUND} stroke={INK} strokeWidth={0.7} strokeLinejoin="round" /> : <circle cx={x} cy={y} r={r} fill={GROUND} stroke={INK} strokeWidth={0.7} />;
@@ -236,80 +225,64 @@ export function Stages(wide: boolean, bind: Bind) {
   );
 }
 
-// ── Fig. 3: the path of one drug, with a column for every receipt ──
+// ── Fig. 3 for print: the settling curve of one drug over its lanes, with a column for every receipt ──
 const brief = (s: string) => { if (s.length <= 118) return s; const cutAt = s.lastIndexOf(" ", 112); return `${s.slice(0, cutAt).replace(/[,;:.]$/, "")}…${s.endsWith("”") ? "”" : ""}`; };
-export const Path = (d: Drug, day: number | null, setDay: (v: number | null) => void) => (wide: boolean, bind: Bind) => {
-  const n = d.steps.length, m = marks(d), t0 = Math.floor(at(d.steps[0].date) - 0.25), t1 = m.f === undefined ? at(TODAY) : Math.ceil(Math.max(m.end, at(d.steps[n - 1].date)) + 0.25), early = t0 < 1930, turn0 = 1945;
-  /** The years before 1945 take a tenth of the width where a drug is that old. */
-  const part = (v: number) => (!early ? (v - t0) / (t1 - t0) : v < turn0 ? ((v - t0) / (turn0 - t0)) * 0.1 : 0.1 + ((v - turn0) / (t1 - turn0)) * 0.9), back = (p: number) => (!early ? t0 + p * (t1 - t0) : p < 0.1 ? t0 + (p / 0.1) * (turn0 - t0) : turn0 + ((p - 0.1) / 0.9) * (t1 - turn0));
-  const from = early ? turn0 : t0, len = t1 - from, every = len > 36 ? 10 : len > 14 ? 5 : 2, ticks = range(Math.ceil((from + (early ? 1 : 0)) / every) * every, t1, every), small = range(Math.ceil(from), t1, 1), label = `Path of ${d.brand}: ${d.steps.map((s) => `${s.name}, ${s.latest ? "by " : ""}${when(s.date)}`).join("; ")}.`;
-  const foot = (s: Step) => (s.key === "g" ? null : s.toAxis), dated = (s: Step) => `${s.latest ? "By " : ""}${when(s.date, true)}`;
-  if (wide) {
-    const left = 46, right = 8, x = (v: number) => left + part(v) * (FULL - left - right), y = (k: number) => 28 + k * 12.5, h = 8.4, under = y(3) + h / 2, turn = under + 9, col = FULL / n, w = col - 6, top = under + 48, xs = d.steps.map((s) => x(at(s.date)));
-    const cols = d.steps.map((s) => ({ s, name: wrap(s.name, w, 7), what: wrap(brief(dayFirst(s.reason)), w, 6) }));
-    const nameH = Math.max(...cols.map((c) => c.name.length)) * 8.2, whatH = Math.max(...cols.map((c) => c.what.length)) * 7.4, end = top + 8 + nameH + 3 + whatH + 5, H = end + 18;
-    const read = (e: PointerEvent<SVGRectElement>) => { const r = e.currentTarget.getBoundingClientRect(); setDay(back(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)))); };
-    return (
-      <svg viewBox={`0 0 ${FULL} ${H}`} fontFamily={FONT} fontSize={7} fill={INK} role="group" aria-label={label}>
-        <Stripes id="p" />
-        <Tick x1={x(t0)} x2={x(t1)} y1={15} y2={15} />
-        {small.map((t) => <Tick key={t} x1={x(t)} x2={x(t)} y1={13.4} y2={15} w={0.35} />)}
-        {ticks.map((t) => <g key={t}><Tick x1={x(t)} x2={x(t)} y1={12} y2={15} /><text x={x(t)} y={9} textAnchor={x(t) > FULL - 9 ? "end" : "middle"} fontSize={6}>{t}</text></g>)}
-        {early && <><Tick x1={x(t0)} x2={x(t0)} y1={12} y2={15} /><text x={x(t0)} y={9} textAnchor="middle" fontSize={6}>{t0}</text><path d={`M${x(turn0) - 2.2} 17.2l1.8 -4.4m1.2 4.4l1.8 -4.4`} stroke={INK} strokeWidth={0.5} fill="none" /></>}
-        {LANES.map(({ key, name }, k) => <text key={key} x={left - 7} y={y(k) + 2.2} textAnchor="end" fontSize={6.5}>{name}</text>)}
-        {d.steps.map((s, i) => <path key={s.id} d={`M${xs[i]} ${y(laneNo(s))}V${turn}L${i * col + 1.5} ${top - 14}V${end + 10}`} fill="none" stroke={INK} strokeWidth={0.45} data-line={s.id} />)}
-        {LANES.map(({ key }, k) => spans(d)[key].map((s, i) => { const a = x(s.from), wide = Math.max(0.9, x(s.to) - a), own = widthOf(s.word, 6) + 7 < wide; return <g key={key + i}><rect x={a} y={y(k) - h / 2} width={wide} height={h} fill={paint(s, "p")} />{own && s.open && <rect x={a + 3} y={y(k) - 3.1} width={widthOf(s.word, 6) + 4} height={6.2} fill={GROUND} />}{own && <text x={a + 5} y={y(k) + 2.05} fontSize={6} fill={s.open ? INK : ON}>{s.word}</text>}</g>; }))}
-        <rect data-ui x={x(t0)} y={16} width={x(t1) - x(t0)} height={under - 12} fill="transparent" style={{ cursor: "crosshair", touchAction: "pan-y" }} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => { if (e.pointerType === "mouse") setDay(null); }} />
-        {cols.map(({ s, name, what }, i) => {
-          const cx = i * col + 1.5, f = foot(s);
-          return (
-            <g key={s.id} {...bind(`f-${s.id}`, "", stepCard(d, s))} className="mark fan">
-              <g data-at><Dot s={s} x={xs[i]} y={y(laneNo(s))} r={2} /></g>
-              <text x={cx + 3.5} y={top - 3} fontWeight={700}>{dated(s)}</text>
-              <Lines x={cx + 3.5} y={top + 6} lines={name} size={7} lead={8.2} />
-              <Lines x={cx + 3.5} y={top + 6 + nameH + 3} lines={what} size={6} lead={7.4} fill={TEXT} />
-              {f ? <><rect x={cx + 3.5} y={end - 4.4} width={4.6} height={4.6} fill={hue(f)} /><text x={cx + 10.5} y={end} fontSize={6}>{AXIS_WORD[f]}</text></> : <text x={cx + 3.5} y={end} fontSize={6}>Flags the paper</text>}
-              <text x={cx + 3.5} y={end + 8} fontSize={6} fill={SOFT}>{COMMUNITY_LABEL[s.community]}</text>
-              <rect data-ui x={i * col} y={top - 12} width={col} height={H - top + 12} fill="transparent" />
-              <circle data-ui cx={xs[i]} cy={y(laneNo(s))} r={4.5} fill="transparent" />
-            </g>
-          );
-        })}
-        {day !== null && <g data-ui pointerEvents="none"><line x1={x(day)} x2={x(day)} y1={12} y2={under + 3} stroke="var(--accent)" strokeWidth={0.9} /><rect x={x(day) - 25} y={0.5} width={50} height={12} rx={6} fill="var(--accent)" /><text x={x(day)} y={8.9} textAnchor="middle" fontSize={6.5} fontWeight={500} fill="var(--on-accent)">{when(iso(day), true)}</text></g>}
-      </svg>
-    );
-  }
-  // On a phone time runs down, and the four lanes stand side by side.
-  const S = 8.6, left = 96, w = SINGLE - left - 2, lx = (k: number) => 32 + k * 11, bw = 8;
-  let yy = 24;
-  const rows = d.steps.map((s) => { const name = wrap(s.name, w, S), what = wrap(brief(dayFirst(s.reason)), w, S - 0.6), y = yy; yy += S * 1.2 * (name.length + 1) + (S + 1.6) * what.length + S * 1.3 + 14; return { s, name, what, y }; });
-  const y0 = 20, y1 = rows[n - 1].y + 4, y = (v: number) => y0 + part(v) * (y1 - y0);
+export function PathPrint({ d }: { d: Drug }) {
+  const n = d.steps.length, left = 46, time = even(d, left + 4, FULL - left - 12), t = { ...time, ...trace(d, time, 0, 92) }, every = [1, 2, 5, 10, 20, 25, 50].find((k) => t.x(t.from + k) - t.x(t.from) >= 26) ?? 50, ticks = range(Math.ceil(t.from / every) * every, t.to, every);
+  const y = (k: number) => 118 + k * 12.5, h = 8.4, turn = y(3) + h / 2 + 9, col = FULL / n, w = col - 6, top = turn + 39;
+  const cols = d.steps.map((s) => ({ s, name: wrap(s.name, w, 7), what: wrap(brief(dayFirst(s.reason)), w, 6) }));
+  const nameH = Math.max(...cols.map((c) => c.name.length)) * 8.2, end = top + 11 + nameH + Math.max(...cols.map((c) => c.what.length)) * 7.4 + 5;
   return (
-    <svg viewBox={`0 0 ${SINGLE} ${yy}`} fontFamily={FONT} fontSize={S} fill={INK} role="group" aria-label={label}>
+    <svg viewBox={`0 0 ${FULL} ${end + 18}`} fontFamily={FONT} fontSize={7} fill={INK}>
       <Stripes id="p" />
-      {LANES.map(({ key, name }, k) => <text key={key} x={lx(k)} y={10} textAnchor="middle" fontSize={S - 1}>{name[0]}</text>)}
-      <Tick x1={24} x2={24} y1={y0} y2={y1} />
-      {ticks.map((t) => <g key={t}><Tick x1={21} x2={24} y1={y(t)} y2={y(t)} /><text x={19.5} y={y(t) + S * 0.33} textAnchor="end" fontSize={S - 1.2}>{t}</text></g>)}
-      {early && <><Tick x1={21} x2={24} y1={y0} y2={y0} /><text x={19.5} y={y0 + S * 0.33} textAnchor="end" fontSize={S - 1.2}>{t0}</text></>}
-      {LANES.map(({ key }, k) => spans(d)[key].map((s, i) => <rect key={key + i} x={lx(k) - bw / 2} y={y(s.from)} width={bw} height={Math.max(0.9, y(s.to) - y(s.from))} fill={paint(s, "p")} />))}
-      {rows.map(({ s, name, what, y: ry }) => {
-        const py = y(at(s.date)), k = laneNo(s), f = foot(s), ny = ry + S * 1.25, wy = ny + S * 1.2 * name.length, fy = wy + (S + 1.6) * what.length + 1;
+      {AXES.map((a) => <g key={a}><line x1={left} x2={FULL - 4} y1={t.level(a)} y2={t.level(a)} stroke={a === "SETTLED" ? "var(--settled)" : "var(--rule)"} strokeWidth={0.4} strokeDasharray={a === "SETTLED" ? "2 2.5" : undefined} /><text x={left - 7} y={t.level(a) + 2.2} textAnchor="end" fontSize={6.5}>{AXIS_WORD[a]}</text></g>)}
+      {t.points.map(({ s, x, y: from }, i) => <path key={s.id} d={`M${x} ${from}V${turn}L${i * col + 1.5} ${top - 14}V${end + 10}`} fill="none" stroke={INK} strokeWidth={0.45} data-line={s.id} />)}
+      <Line id="p" t={t} w={1.6} />
+      <Tick x1={left} x2={FULL - 4} y1={t.base} y2={t.base} />
+      {ticks.map((v) => <g key={v}><Tick x1={t.x(v)} x2={t.x(v)} y1={t.base} y2={t.base + 3} /><text x={t.x(v)} y={t.base + 10} textAnchor="middle" fontSize={6} stroke={GROUND} strokeWidth={2} paintOrder="stroke">{v}</text></g>)}
+      {LANES.map(({ key, name }, k) => <text key={key} x={left - 7} y={y(k) + 2.2} textAnchor="end" fontSize={6.5}>{name}</text>)}
+      {LANES.map(({ key }, k) => spans(d)[key].map((s, i) => { const a = t.x(Math.max(t.from, s.from)), wide = Math.max(0.9, t.x(Math.min(t.to, s.to)) - a), own = widthOf(s.word, 6) + 7 < wide; return <g key={key + i}><rect x={a} y={y(k) - h / 2} width={wide} height={h} fill={paint(s, "p")} />{own && s.open && <rect x={a + 3} y={y(k) - 3.1} width={widthOf(s.word, 6) + 4} height={6.2} fill={GROUND} />}{own && <text x={a + 5} y={y(k) + 2.05} fontSize={6} fill={s.open ? INK : ON}>{s.word}</text>}</g>; }))}
+      {t.points.map(({ s, x, y: from }) => <g key={s.id}><Dot s={s} x={x} y={y(laneNo(s))} r={2} /><CurveDot s={s} x={x} y={from} r={3.2} w={1} ground={GROUND} /></g>)}
+      {cols.map(({ s, name, what }, i) => {
+        const cx = i * col + 5;
         return (
-          <g key={s.id} {...bind(`f-${s.id}`, "", stepCard(d, s))} className="mark fan">
-            <path d={`M${lx(k)} ${py}H${lx(3) + bw / 2 + 4}L${left - 9} ${ry - 3}H${left - 3}`} fill="none" stroke={INK} strokeWidth={0.5} />
-            <g data-at><Dot s={s} x={lx(k)} y={py} r={2.2} /></g>
-            <text x={left} y={ry} fontWeight={700}>{dated(s)}</text>
-            <Lines x={left} y={ny} lines={name} size={S} lead={S * 1.2} />
-            <Lines x={left} y={wy} lines={what} size={S - 0.6} lead={S + 1.6} fill={TEXT} />
-            {f ? <><rect x={left} y={fy - 5.6} width={5.8} height={5.8} fill={hue(f)} /><text x={left + 9} y={fy} fontSize={S - 0.6}>{AXIS_WORD[f]}</text></> : <text x={left} y={fy} fontSize={S - 0.6}>Flags the paper</text>}
-            <text x={SINGLE - 2} y={fy} textAnchor="end" fontSize={S - 0.6} fill={SOFT}>{COMMUNITY_LABEL[s.community]}</text>
-            <rect data-ui x={left - 3} y={ry - S} width={w + 5} height={fy - ry + S + 4} fill="transparent" />
+          <g key={s.id}>
+            <text x={cx} y={top - 3} fontWeight={700}>{s.latest ? "By " : ""}{when(s.date, true)}</text>
+            <Lines x={cx} y={top + 6} lines={name} size={7} lead={8.2} />
+            <Lines x={cx} y={top + 9 + nameH} lines={what} size={6} lead={7.4} fill={TEXT} />
+            {s.key === "g" ? <text x={cx} y={end} fontSize={6}>Flags the paper</text> : <><rect x={cx} y={end - 4.4} width={4.6} height={4.6} fill={hue(s.toAxis)} /><text x={cx + 7} y={end} fontSize={6}>{AXIS_WORD[s.toAxis]}</text></>}
+            <text x={cx} y={end + 8} fontSize={6} fill={SOFT}>{COMMUNITY_LABEL[s.community]}</text>
           </g>
         );
       })}
     </svg>
   );
-};
+}
+
+/** The settling curves of many drugs on one page, each on its own years. */
+export function CurvesPrint({ drugs }: { drugs: Drug[] }) {
+  const cols = Math.min(6, drugs.length), w = FULL / cols, h = 60, y0 = 17, year = (s: Step) => s.date.slice(0, 4);
+  let kx = 2;
+  return (
+    <svg viewBox={`0 0 ${FULL} ${y0 + Math.ceil(drugs.length / cols) * h}`} fontFamily={FONT} fontSize={6.5} fill={INK}>
+      {AXES.map((a) => { const x = kx; kx += widthOf(AXIS_WORD[a], 6.5) + 18; return <g key={a}><circle cx={x + 1.5} cy={4.8} r={2.2} fill={hue(a)} /><text x={x + 6.5} y={7}>{AXIS_WORD[a]}</text></g>; })}
+      <path d={`M${kx + 4} 2.4L${kx} 4.8L${kx + 4} 7.2Z`} fill={GRAY} /><text x={kx + 7.5} y={7}>Had happened by this day</text>
+      <path d={`M${kx + 100} 4.8h13`} stroke="var(--reversed)" strokeWidth={1} strokeDasharray="2 2" /><text x={kx + 116} y={7}>No end of the approval found</text>
+      {drugs.map((d, i) => {
+        const x = (i % cols) * w, y = y0 + Math.floor(i / cols) * h, t = trace(d, even(d, x + 4, w - 17), y + 11, 32), end = stepOf(d, "f") ? year(d.steps[d.steps.length - 1]) : "today";
+        return (
+          <g key={d.id}>
+            <text x={x + 1} y={y + 7} fontWeight={700}>{d.brand}</text>
+            <line x1={x + 1} x2={x + w - 10} y1={t.level("SETTLED")} y2={t.level("SETTLED")} stroke="var(--settled)" strokeWidth={0.35} strokeDasharray="1.5 2" />
+            <Line id={`d${i}`} t={t} w={1.1} />
+            {t.points.map((p) => <CurveDot key={p.s.id} s={p.s} x={p.x} y={p.y} r={1.8} w={0.7} ground={GROUND} />)}
+            <text x={x + 1} y={y + 50} fontSize={5.5} fill={SOFT}>{year(d.steps[0])}</text><text x={x + w - 10} y={y + 50} fontSize={5.5} fill={SOFT} textAnchor="end">{end}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 // ── Fig. 4: the blind check ──
 const SHORT: Record<string, string> = { a: "First trial", b: "Approval", c: "First evidence of harm", d: "First label warning", e: "Removal", f: "End of approval", g: "Journal notice" };

@@ -16,6 +16,7 @@ const NOW = at(TODAY);
 export const lower = (s: string) => (/^[A-Z][a-z]/.test(s) && !/^(Federal Register|Parkinson)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 const WORDS = "no one two three four five six seven eight nine".split(" ");
 export const num = (n: number) => WORDS[n] ?? String(n);
+export const range = (a: number, b: number, step: number) => Array.from({ length: Math.floor((b - a) / step + 1e-9) + 1 }, (_, i) => a + i * step);
 export const list = (v: string[]) => (v.length < 2 ? v.join("") : `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]}`);
 
 // ── One scale for every path ──
@@ -115,6 +116,8 @@ export const tally = (day: number) => { const n = Object.fromEntries(SITUATIONS.
 export const told = (day: number) => SITUATIONS.map((s) => ({ ...s, drugs: DRUGS.filter((d) => situation(d, day) === s.key).sort((a, b) => a.brand.localeCompare(b.brand)) })).filter((s) => s.drugs.length > 0);
 const ONE: Record<Situation, string> = { evidence: "was on sale with the harm published and no warning on record.", warned: "was on sale with a warning on the label.", back: "was back on sale for some patients.", calm: "was on sale, with no doubt on record.", loose: "was on sale or already gone. Nobody announced the end of its sale.", pulled: "was off the market and still approved.", noend: "was off the market. No end of its approval was found.", partly: "was off the market, and its approval had ended for some of the products.", before: "was not approved yet, as far as the record shows.", ended: "was off the market and no longer approved." };
 export const sayOne = (d: Drug, now: Situation) => `${d.brand} ${ONE[now]}`;
+/** The same without the name: "On sale with a warning on the label." */
+export const sayDay = (now: Situation) => ONE[now].replace(/^was ./, (v) => v.slice(4).toUpperCase());
 /** All dated steps in the order in which they happened. */
 export const EVENTS = DRUGS.flatMap((d) => d.steps.map((s) => ({ d, s }))).sort((p, q) => at(p.s.date) - at(q.s.date) || p.d.id.localeCompare(q.d.id));
 
@@ -127,6 +130,8 @@ export function wait(d: Drug, a: StepKey, b: StepKey): Wait | null {
   const y = at(q.date) - at(p.date), exact = !p.latest && !q.latest, how = p.latest && q.latest ? "" : p.latest ? "at least " : q.latest ? "at most " : "";
   return { d, from: p.date, to: q.date, y, exact, text: p.latest && q.latest ? "not known" : how + lasted(p.date, q.date) };
 }
+/** Years on sale in doubt, as far as the sale is shown. */
+export const doubted = (d: Drug) => { const m = marks(d); return m.doubt === undefined ? 0 : m.sure - Math.max(m.b, m.doubt); };
 /** The step that first put the drug in question: published evidence of the harm, or a label that names it. */
 export const firstDoubt = (d: Drug) => d.steps.find((s) => s.key === "c" || s.key === "d");
 export const waits = (a: StepKey, b: StepKey) => DRUGS.flatMap((d) => wait(d, a, b) ?? []);
