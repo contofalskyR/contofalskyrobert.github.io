@@ -79,4 +79,11 @@ export const LEFT = raw.left as [string, string, string][];
 export const FROM = raw.from;
 export const DECIDED = raw.decided as [string, string, string][];
 export const CHECK_ROWS = raw.check as [string, string, string, string, string, string][];
+/** The second search for the first papers: how many names were used, and for each step the works listed and the ones opened. */
+export const SEARCH = raw.search as { names: number; a: [number, number]; c: [number, number] };
+/** Dates that the second search moved: drug, step, before, now, why. */
+export const MOVED = raw.moved as [string, string, string, string, string][];
+/** Papers that nobody could read on the web and that could still move a date. */
+export type Paper = { d: Drug; key: StepKey; paper: string; link: string; would: string; question: string; answer: string };
+export const LIBRARY: Paper[] = (raw.library as [string, string, string, string, string, string, string][]).map(([g, key, paper, link, would, question, answer]) => ({ d: DRUGS.find((d) => d.g === g)!, key: key as StepKey, paper: curl(paper), link, would, question: curl(question), answer }));
 export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

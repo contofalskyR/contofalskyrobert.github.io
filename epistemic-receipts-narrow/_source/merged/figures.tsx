@@ -8,6 +8,7 @@ import { CELLS, GAPS, count, gap, type Cell, type Gap } from "./check";
 import { COMMUNITY_LABEL, DRUGS, STEP_NAME, median, stepOf, type Axis, type Drug, type Step, type StepKey } from "./data";
 import { Dot as CurveDot, Line, even, trace } from "./curve";
 import { hue } from "./lanes";
+import { PAIRS, older, same, younger, type Pair, type Which } from "./lists";
 import { SHAPE, layerPath } from "./shape";
 import { AXES, AXIS_WORD, KEYS, LANES, LANE_OF, N, OLD, STRIP, at, dayFirst, firstDoubt, iso, lasted, line, lower, marks, pos, range, situation, spans, tally, waits, when, years, type Situation, type Span } from "./path";
 
@@ -317,6 +318,42 @@ export function Check(wide: boolean, bind: Bind) {
         {order.map((d, i) => <text key={d.id} x={name + 12} y={gy + (i + 0.5) * ch + S * 0.3} textAnchor="end" fontSize={S - 0.8}>{d.brand}</text>)}
         {CELLS.map((c, n) => { const i = Math.floor(n / 7), j = n % 7, x = name + 18 + j * cw, y = gy + i * ch; return <g key={c.id} {...bind(`m-${c.id}`, `${c.d.brand}, ${lower(STEP_NAME[c.key])}: ${cell(c)}`, body(c))} className="mark"><g data-at>{mark(c, x, y, cw, ch)}</g><rect data-ui x={x} y={y} width={cw} height={ch} fill="transparent" /></g>; })}
       </>}
+    </svg>
+  );
+}
+
+// ── Fig. 5: the years of two lists ──
+const REACH = 20;
+export function Apart(wide: boolean, bind: Bind) {
+  const S = wide ? 7 : 8.6, w = wide ? (FULL - 34) / 2 : SINGLE, side = wide ? 28 : 24, r = wide ? 2.15 : 2.35, up = 2 * r + 0.45, head = wide ? 26 : 30, foot = S * 4.6;
+  const stack = (key: Which) => { const at0: Record<number, number> = {}; return [...PAIRS[key]].filter((p) => Math.abs(p.apart) <= REACH).sort((p, q) => at(p.ours.date) - at(q.ours.date)).map((p) => ({ p, row: (at0[p.apart] = (at0[p.apart] ?? 0) + 1) - 1 })); };
+  const high = (key: Which) => Math.max(...stack(key).map((q) => q.row)) + 1, tall = Math.max(high("c"), high("e")) * up;
+  const gap = (p: Pair) => (p.apart ? `${Math.abs(p.apart)} ${Math.abs(p.apart) === 1 ? "year" : "years"} ${p.apart < 0 ? "older here" : "older on their list"}` : "The same year");
+  const body = (p: Pair) => (open: boolean) => <><p className="card-date">{p.d.brand}</p><p>{gap(p)}</p><p className="card-what">Here: {p.ours.latest ? "by " : ""}{when(p.ours.date)}. Their list: {p.theirs}.</p>{open && <p className="card-ref"><a href={`#receipt-${p.ours.id}`}>Open the receipt</a></p>}</>;
+  const label = (p: Pair) => `${p.d.brand}, ${gap(p).replace("The", "the")}: ${p.ours.latest ? "by " : ""}${when(p.ours.date)} here, ${p.theirs} on their list`;
+  const panel = (key: Which, letter: string, title: string, x0: number, top: number) => {
+    const left = x0 + side, right = x0 + w - side, x = (n: number) => left + ((n + REACH) / (2 * REACH)) * (right - left), color = hue(key === "c" ? "CONTESTED" : "REVERSED"), base = top + head + (wide ? tall : high(key) * up) + 10;
+    const dot = (p: Pair, cx: number, cy: number) => (p.apart > 0 ? <circle data-at cx={cx} cy={cy} r={r - 0.4} fill={GROUND} stroke={color} strokeWidth={0.8} /> : <circle data-at cx={cx} cy={cy} r={r} fill={p.apart ? color : SOFT} fillOpacity={p.apart ? 1 : 0.75} />);
+    const far = PAIRS[key].filter((p) => Math.abs(p.apart) > REACH).sort((p, q) => Math.abs(p.apart) - Math.abs(q.apart)), dots = stack(key), beside = (sign: number) => 10 + up * Math.max(0, ...dots.filter(({ p }) => p.apart * sign > 7).map((q) => q.row + 1));
+    return (
+      <g key={key}>
+        <Letter x={x0} y={top + S}>{letter}</Letter><text x={x0 + 12} y={top + S}>{title}</text>
+        <text x={x(0)} y={base - 6 - high(key) * up} textAnchor="middle"><tspan fontWeight={700}>{same(key).length}</tspan> the same year</text>
+        <Tick x1={left} x2={right} y1={base} y2={base} w={0.35} />
+        {dots.map(({ p, row }) => { const cy = base - 2 - r - row * up; return <g key={p.d.id} {...bind(`${key}-${p.d.id}`, label(p), body(p))} className="mark">{dot(p, x(p.apart), cy)}<circle data-ui cx={x(p.apart)} cy={cy} r={r + 0.2} fill="transparent" /></g>; })}
+        {far.map((p) => { const sign = Math.sign(p.apart), n = far.filter((q) => Math.sign(q.apart) === sign).indexOf(p), cy = base - beside(sign) - n * (S + 3.5), cx = sign < 0 ? x0 + r + 0.5 : x0 + w - r - 0.5, text = `${p.d.brand}, ${Math.abs(p.apart)} years`, long = widthOf(text, S - 0.8) + 5; return <g key={p.d.id} {...bind(`${key}-${p.d.id}`, label(p), body(p))} className="mark">{dot(p, cx, cy)}<text x={cx - sign * 5} y={cy + S * 0.31} fontSize={S - 0.8} textAnchor={sign < 0 ? "start" : "end"}>{text}</text><rect data-ui x={sign < 0 ? cx - r : cx - long} y={cy - S / 2 - 1} width={long + r} height={S + 2} fill="transparent" /></g>; })}
+        <g fontSize={S - 1}>{[-20, -10, 0, 10, 20].map((n) => <g key={n}><Tick x1={x(n)} x2={x(n)} y1={base} y2={base + 3} /><text x={x(n)} y={base + 3 + S} textAnchor="middle">{Math.abs(n)}</text></g>)}</g>
+        <text x={x0} y={base + 7 + S * 2.2} fontSize={S - 0.4}><tspan fontWeight={700}>{older(key).length}</tspan> older here</text>
+        <text x={x(0)} y={base + 7 + S * 2.2} textAnchor="middle" fontSize={S - 0.4} fill={SOFT}>Years apart</text>
+        <text x={x0 + w} y={base + 7 + S * 2.2} textAnchor="end" fontSize={S - 0.4}><tspan fontWeight={700}>{younger(key).length}</tspan> older there</text>
+      </g>
+    );
+  };
+  const size = (key: Which) => head + (wide ? tall : high(key) * up) + 10 + foot, first = size("c");
+  return (
+    <svg viewBox={`0 0 ${wide ? FULL : SINGLE} ${wide ? first : first + size("e") + 14}`} fontFamily={FONT} fontSize={S} fill={INK} role="group" aria-label={(["c", "e"] as Which[]).map((k) => `${k === "c" ? "First evidence of the harm" : "Removal"}: the same year for ${same(k).length} drugs, older here for ${older(k).length}, older on their list for ${younger(k).length}`).join(". ")}>
+      {panel("c", "a", "First evidence of the harm", 0, 0)}
+      {panel("e", "b", "Removal from the market", wide ? w + 34 : 0, wide ? 0 : first + 14)}
     </svg>
   );
 }

@@ -19,7 +19,7 @@ The table lives in the private repository `epistemic-receipts-narrow` (`data/` a
 3. `npm run build`
 4. Commit and push. The page is live about a minute later.
 
-The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, or a blind check whose lines do not give the numbers of its own report. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
+The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, or a blind check, a second search or a comparison with the list made by people whose lines do not give the numbers of its own report. Dates that the second search moved are read from the report too, so the blind check keeps the date it was made with. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
 
 A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
 
@@ -35,6 +35,7 @@ A new drug needs a line in `merged/names.ts` (the name to use, and how its sale 
 | `merged/curve.tsx`, `merged/explorer.tsx` | The settling curves: the small one for the cards, the list and the board, and the large one on the page of a drug with its lanes and receipts (Fig. 3). |
 | `merged/figures.tsx` | The other figures, and the board and the large curve for print. |
 | `merged/check.ts` | The blind check, step by step: what both models gave and how each difference was settled. |
+| `merged/checks.tsx`, `merged/lists.ts` | The two other checks, each on its own page: the second search with the papers for the library, and the years of the list by Onakpoya and others (Fig. 5). `HINTS` holds what the web shows about a few papers that nobody has read yet; take a hint out once its paper is read. |
 | `merged/pages.tsx`, `merged/refs.tsx`, `merged/merged.css` | The pages, the reference list, the two looks. |
 | `merged/main.tsx`, `merged/route.ts`, `merged/parts.tsx` | The frame, the names of the pages, and small shared pieces. |
 | `drugs/`, `journal/`, `main.tsx` | The two older sections, with their own five drugs in `drugs/raw.json`. |

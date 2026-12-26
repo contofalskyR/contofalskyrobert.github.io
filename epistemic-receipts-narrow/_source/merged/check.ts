@@ -2,7 +2,7 @@
 // table's date at that moment. The report lists the differences; every other step agreed. The first five drugs were
 // compared earlier and keep their own list in ../drugs/check.ts.
 import { GRID as FIVE } from "../drugs/check";
-import { CHECK_ROWS, DECIDED, DRUGS, STEP_NAME, type Drug, type StepKey } from "./data";
+import { CHECK_ROWS, DECIDED, DRUGS, MOVED, STEP_NAME, type Drug, type StepKey } from "./data";
 import { at } from "./dates";
 
 export const GROUPS = ["First five", "Next ten", "The other 39"] as const;
@@ -17,14 +17,14 @@ const WHY: Record<string, string> = {
 };
 
 /** The report calls the second model "the helper". */
-const said = (s: string) => s.replace(/^Helper (is )?right/, "The second model is right").replace(/\bThe helper/g, "The second model").replace(/\bthe helper/g, "the second model").replace(/\bhelper’?s? (right|found|took)/gi, "second model $1").replace(/"([^"]*)"/g, "“$1”").replace(/'/g, "’").replace("This undoes the correction in the table above.", "This undoes an earlier correction.").replace("so the row carries “Rule?”", "so the row is still open");
+const said = (s: string) => s.replace(/^Helper (is )?right/, "The second model is right").replace(/\bThe helper/g, "The second model").replace(/\bthe helper/g, "the second model").replace(/\bhelper’?s? (right|found|took)/gi, "second model $1").replace(/"([^"]*)"/g, "“$1”").replace(/'/g, "’").replace("This undoes the correction in the table above.", "This undoes an earlier correction.").replace(/ \(rules 3\.\d, number \d+\)/g, "");
 const KEYS = Object.keys(STEP_NAME) as StepKey[];
 export const CELLS: Cell[] = DRUGS.flatMap((d, i) => KEYS.map((key) => {
   const id = `${d.id}-${key}`, now = d.steps.find((s) => s.key === key)?.date ?? "", group = i < 5 ? 0 : i < 15 ? 1 : 2, decided = said(DECIDED.find(([g, s]) => g === d.g && s === key)?.[2] ?? ""), old = group === 0 ? FIVE.flatMap((r) => r.cells).find((c) => c.id === id) : undefined;
   if (old) return { id, d, key, group, before: old.table, helper: old.blind, now, same: old.same, reason: WHY[id] ?? "", decided };
   const row = CHECK_ROWS.find(([g, s]) => g === d.g && s === key);
   if (row) return { id, d, key, group, before: row[2], helper: row[3], now, same: false, reason: said(row[5]), decided };
-  const then = LATER[id] ?? now;
+  const then = LATER[id] ?? MOVED.find(([g, s]) => g === d.g && s === key)?.[2] ?? now;
   return { id, d, key, group, before: then, helper: then, now, same: true, reason: "", decided };
 }));
 
