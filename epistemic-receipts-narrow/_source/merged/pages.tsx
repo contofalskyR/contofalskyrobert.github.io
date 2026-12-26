@@ -1,12 +1,13 @@
-// The pages: the text, tables and numbered references of the journal layout, with the settling curves, status words,
-// search and one page per receipt of the main section. Every number in the text is counted from the rows.
+// The pages. The home page opens on the board; the rest holds what a paper needs: figures, tables, numbered references,
+// the blind check and the methods. Every number in the text is counted from the rows.
 import { useState, type ReactNode } from "react";
 import { CHECK, GRID } from "../drugs/check";
 import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, STEP_NAME, byId, median, onMarket, onPaper, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "../drugs/data";
 import { Cite, REFS, refNo } from "../journal/refs";
-import { AFTER, BEFORE, Check, DATED_COUNT, Figure, Mini, Paths, Settling } from "./figures";
+import { Board } from "./board";
+import { AFTER, BEFORE, Check, DATED_COUNT, Figure, Mini, Path, Shares, iso } from "./figures";
 import { Flag, Status, Table, csv } from "./parts";
-import { AXES, AXIS_WORD, KEYS, N, afterRemoval, at, dayFirst, firstDoubt, lasted, list, lower, num, uncontested, when, years } from "./path";
+import { AXES, AXIS_WORD, KEYS, N, afterRemoval, at, contested, dayFirst, firstDoubt, lasted, lower, num, sayOne, uncontested, when } from "./path";
 
 const Doc = ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>;
 const Csv = ({ children }: { children: ReactNode }) => <button type="button" onClick={csv}>{children}</button>;
@@ -24,6 +25,28 @@ const Choose = ({ id }: { id: string }) => (
 );
 
 // ── Home ──
+/** The two receipts at the ends of the time in which a drug was contested and still sold. */
+function Doubt() {
+  const rows = [...DRUGS].sort((a, b) => contested(b) - contested(a)), max = contested(rows[0]), total = rows.reduce((n, d) => n + contested(d), 0);
+  const said = (s: Step, side: string) => <a className={`said ${side}`} href={`#receipt-${s.id}`}><q>{s.quote}</q><span>{when(s.date)}, {lower(s.kind)}</span></a>;
+  return (
+    <section id="doubt">
+      <h2>From the first doubt to removal</h2>
+      <p className="intro">The words that first put each approval in question, and the words that ended the sales. In between, the {num(N)} drugs were on sale for {Math.round(total)} years in all.</p>
+      <ol className="spans">
+        {rows.map((d) => { const from = firstDoubt(d), to = stepOf(d, "e"); return (
+          <li key={d.id}>
+            <a className="who" href={`#drug-${d.id}`}><b>{d.brand}</b><span>{d.harm}</span></a>
+            {said(from, "from")}
+            <p className="gap"><b>{lasted(from.date, to.date)}</b><span aria-hidden="true"><i style={{ width: `${(contested(d) / max) * 100}%` }} /></span></p>
+            {said(to, "to")}
+          </li>
+        ); })}
+      </ol>
+    </section>
+  );
+}
+
 type Order = "approval" | "calm" | "market" | "after";
 const ORDERS: [Order, string, (a: Drug, b: Drug) => number][] = [
   ["approval", "Date of approval", (a, b) => at(stepOf(a, "b").date) - at(stepOf(b, "b").date)],
@@ -31,21 +54,23 @@ const ORDERS: [Order, string, (a: Drug, b: Drug) => number][] = [
   ["market", "Time on the market", (a, b) => onMarket(b) - onMarket(a)],
   ["after", "Time approved after removal", (a, b) => afterRemoval(b) - afterRemoval(a)],
 ];
-function CurveList() {
+function Claims() {
   const [order, setOrder] = useState<Order>("approval"), sort = ORDERS.find(([k]) => k === order)![2];
   return (
     <section id="drugs">
-      <h2>One settling curve per drug</h2>
-      <p className="intro">The line is the status of the drug, with settled at the top, then recorded, contested and reversed. All curves share one scale, from {-BEFORE} years before the approval to {AFTER} years after it. Choose a drug to open its documents.</p>
+      <h2>The {num(N)} claims</h2>
+      <p className="intro">Each drug is one claim with a path of its own. The four lanes are the evidence, the label, the market and the approval, from {-BEFORE} years before the approval to {AFTER} years after it.</p>
       <div className="sort" role="group" aria-label="Sort the drugs"><span>Sort by</span>{ORDERS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === order} onClick={() => setOrder(k)}>{t}</button>)}</div>
-      <div className="curves">
+      <div className="claims">
         {[...DRUGS].sort(sort).map((d) => (
-          <a key={d.id} href={`#drug-${d.id}`}>
-            <b>{d.brand}</b><span>{d.name}</span>
+          <a key={d.id} className="claim" href={`#drug-${d.id}`}>
+            <span className="claim-top"><b>{d.brand}</b><span>{d.steps[0].date.slice(0, 4)} to {d.steps[d.steps.length - 1].date.slice(0, 4)}</span></span>
+            <span className="claim-text">{dayFirst(d.claim)}</span>
             <Mini d={d} />
-            <span>{sold(d)} on the market</span><span>{left(d)} approved after that</span>
+            <span className="claim-foot"><span>{d.steps.length} receipts</span><span>Open the path</span></span>
           </a>
         ))}
+        <div className="claim next"><span className="claim-top"><b>Coming next</b></span><span className="claim-text">The rest of the FDA’s list. The same seven steps for every whole drug that was pulled for safety or effectiveness.</span></div>
       </div>
     </section>
   );
@@ -69,39 +94,37 @@ function Dates() {
   );
 }
 
-export function Home() {
-  const warnedFirst = DRUGS.filter((d) => at(stepOf(d, "d").date) < at(stepOf(d, "c").date)), calm = [...DRUGS].sort((a, b) => uncontested(b) - uncontested(a))[0], gaps = [...DRUGS].sort((a, b) => afterRemoval(a) - afterRemoval(b));
-  const mid = (f: (d: Drug) => number) => `${median(DRUGS.map(f)).toFixed(1)} years`;
+export function Home({ day }: { day: string }) {
+  const mid = (f: (d: Drug) => number) => `${median(DRUGS.map(f)).toFixed(1)} years`, gaps = [...DRUGS].sort((a, b) => afterRemoval(a) - afterRemoval(b));
   return (
     <>
-      <div className="head">
+      <div className="hero">
+        <p className="eyebrow">A research observatory · {N} drugs</p>
         <h1>How long does “approved” stay approved?</h1>
-        <div>
-          <p className="lead">Every drug here was approved by the US Food and Drug Administration (FDA) and later pulled from the market. Its path is a line of dated steps: <Status axis="RECORDED">recorded</Status> in a first trial, <Status axis="SETTLED">settled</Status> by the approval, <Status axis="CONTESTED">contested</Status> once harm was reported and, in the end, <Status axis="REVERSED">reversed</Status>. Each step has a receipt with the date, the document and the exact words.</p>
-          <p className="author">Robert Contofalsky<span>Department of Psychology, Rutgers University, New Brunswick, NJ, USA. <a href="https://orcid.org/0009-0005-4907-4144">ORCID 0009-0005-4907-4144</a></span></p>
-        </div>
-        <dl className="facts">
-          <div><dt>Drugs</dt><dd>{N} so far. The rest of the FDA’s list comes next.</dd></div>
-          <div><dt>Steps</dt><dd><a href="#dates">{COUNTS.steps} dated</a>, {COUNTS.missing} not found</dd></div>
-          <div><dt>Blind check</dt><dd><a href="#research-report">{CHECK.same} of {CHECK.compared} steps the same</a></dd></div>
-          <div><dt>Rows</dt><dd><Csv>Download (CSV)</Csv></dd></div>
-        </dl>
+        <p className="lead">A list stores the status of a drug as a state: withdrawn. Epistemic Receipts stores it as a path, so any day can be read: what the evidence, the label, the market and the approval each said, with the document behind it.</p>
       </div>
+      <Board key={day} day={day} />
 
-      <Figure n={1} title={`Paths of ${num(N)} drugs removed from the US market.`} file="fig-1-paths" long draw={Paths}
-        caption={<><b>a</b>, Each drug on the calendar, in the order of approval. Color is the status of the drug, and the bar ends when the FDA formally ended the approval. <b>b</b>, The same paths counted from the day of approval, in the order of time on the market. <b>c</b>, Share of the {num(N)} drugs still uncontested, still on the market and still formally approved. Evidence and journal notices are marked above the bar, the first label warning below it. Time on the market is counted from the approval, because the launch is not one of the seven steps. A date known only to the month is drawn in the middle of that month.</>} />
-
-      <section className="text">
-        <h2>Paths of the {num(N)} drugs</h2>
-        <div className="cols three">
-          <p>Figure 1 draws each drug as one bar. The bar starts with the approval and turns contested when the harm was first published or put on the label. It turns reversed with the removal from the market, and ends when a notice in the Federal Register withdrew the approval.</p>
-          <p>The approvals went uncontested for a median of {mid(uncontested)}, and for {years(uncontested(calm))} at most ({calm.brand}). Rezulin was contested from the first day, because its first label already had a paragraph on liver injury<Cite s={stepOf(byId("rezulin")!, "d")} />. For {num(warnedFirst.length)} of the {num(N)} drugs ({list(warnedFirst.map((d) => d.brand))}), the label warned before the earliest published evidence that was found.</p>
-          <p>The median time from approval to removal was {mid(onMarket)}, and the median time from approval to its formal end was {mid(onPaper)}. The time between removal and the formal end ran from {left(gaps[0])} for {gaps[0].brand} to {left(gaps[N - 1])} for {gaps[N - 1].brand}.</p>
+      <section className="beside">
+        <div>
+          <h2>How long each status lasted</h2>
+          <p>Half of the drugs were contested {mid(uncontested)} after their approval, in print or on the label. They stayed on sale for a median of {mid(onMarket)}.</p>
+          <p>The approval outlived the drug every time. It took a median of {mid(onPaper)} to end, and the wait after the removal ran from {left(gaps[0])} for {gaps[0].brand} to {left(gaps[N - 1])} for {gaps[N - 1].brand}.</p>
         </div>
+        <Figure n={2} title={`Status of the ${num(N)} drugs over time.`} file="fig-2-status" from={540} draw={Shares}
+          caption={<>Share of the drugs in each status, by years since the approval. The dots mark the medians. Contested means that evidence of the harm had been published or that the label named it, and pulled means off the market and still approved.</>} />
       </section>
 
-      <CurveList />
+      <Doubt />
+      <Claims />
       <Dates />
+
+      <section className="corpus">
+        <h2>The record</h2>
+        <p className="counts">{[[N, "drugs"], [COUNTS.steps, "dated steps"], [REFS.length, "documents"], [COUNTS.missing, "steps not found"]].map(([n, t]) => <span key={t}><b>{n}</b> {t}</span>)}<span><b>{CHECK.same} of {CHECK.compared}</b> the same in a <a href="#research-report">blind check</a></span></p>
+        <p className="author">Robert Contofalsky<span>Department of Psychology, Rutgers University, New Brunswick, NJ, USA. <a href="https://orcid.org/0009-0005-4907-4144">ORCID 0009-0005-4907-4144</a></span></p>
+        <p className="acts"><Csv>Download the rows (CSV)</Csv><a href="#methods">Read the methods</a></p>
+      </section>
     </>
   );
 }
@@ -115,28 +138,34 @@ const STORY: Record<string, string> = {
   seldane: "Doctors had been warned in August 1990 about taking it with ketoconazole, and a case was published that December. The approval ended seven months after the removal.",
 };
 export function DrugPage({ id }: { id: string }) {
-  const d = byId(id);
+  const d = byId(id), [day, setDay] = useState<number | null>(null);
   if (!d) return <NotFound />;
-  const i = DRUGS.indexOf(d), prev = DRUGS[i - 1], next = DRUGS[i + 1], calm = lasted(stepOf(d, "b").date, firstDoubt(d).date);
+  const i = DRUGS.indexOf(d), prev = DRUGS[i - 1], next = DRUGS[i + 1], b = stepOf(d, "b"), doubt = firstDoubt(d), e = stepOf(d, "e"), f = stepOf(d, "f"), yr = (s: Step) => s.date.slice(0, 4);
+  const box = (axis: Axis, title: string, from: Step, to: Step, none = "") => <div className={`span ${axis.toLowerCase()}`}><dt>{title}</dt><dd>{none || lasted(from.date, to.date)}</dd><dd>{none ? "in doubt from the first day" : `${yr(from)} to ${yr(to)}`}</dd></div>;
   return (
     <>
       <Choose id={d.id} />
-      <div className="head plain">
+      <div className="head drug-head">
         <h1>{d.brand} <span>{d.name}</span></h1>
-        <p className="lead">{dayFirst(d.claim)}</p>
-        {STORY[d.id] && <p className="more">{STORY[d.id]}</p>}
-        <dl className="facts row">
+        <div>
+          <p className="lead">{dayFirst(d.claim)}</p>
+          {STORY[d.id] && <p className="more">{STORY[d.id]}</p>}
+        </div>
+        <dl className="facts">
           <div><dt>Used for</dt><dd>{d.use}</dd></div>
+          <div><dt>Harm</dt><dd>{d.harm}</dd></div>
           <div><dt>Maker</dt><dd>{d.maker}</dd></div>
-          <div><dt>Harm on the FDA’s list</dt><dd>{d.harm}</dd></div>
-          <div><dt>Uncontested</dt><dd>{uncontested(d) > 0 ? calm : "Never"}</dd></div>
-          <div><dt>On the market</dt><dd>{sold(d)}</dd></div>
-          <div><dt>Approved after removal</dt><dd>{left(d)}</dd></div>
           <div><dt>Application</dt><dd>{d.nda}</dd></div>
         </dl>
       </div>
-      <Figure n={2} title={`The settling curve of ${d.brand}.`} file={`fig-2-${d.id}`} long draw={Settling(d)}
-        caption={<>The colored line is the status of the drug, with the length of each period next to it. Every dated step has a column, joined to its place on the line. The last line of a column says who moved: the expert literature, an institution or the market.</>} />
+      <dl className="three">
+        {box("SETTLED", "Uncontested", b, doubt, uncontested(d) > 0 ? "" : "Never")}
+        {box("CONTESTED", "Contested, still on sale", doubt, e)}
+        {box("REVERSED", "Pulled, still approved", e, f)}
+      </dl>
+      <p className="readout" aria-hidden="true">{day === null ? "Move along the lanes to read any day." : <><b>{when(iso(day))}</b> {sayOne(d, day)}</>}</p>
+      <Figure n={3} title={`The path of ${d.brand}.`} file={`fig-3-${d.id}`} long draw={Path(d, day, setDay)}
+        caption={<>Four lanes: what the published evidence, the label, the market and the approval said, from when to when. Every receipt has a column, joined to its place in its lane. The last line of a column says who moved: the expert literature, an institution or the market.</>} />
       <Table n={2} title={`Words and documents for ${d.brand}`} className="words">
         <thead><tr><th scope="col">Step</th><th scope="col">Date</th><th scope="col">Status after it</th><th scope="col">Words that show it</th><th scope="col">Document</th></tr></thead>
         <tbody>
@@ -177,7 +206,8 @@ export function ReceiptPage({ id }: { id: string }) {
   return (
     <div className="receipt">
       <article>
-        <p className="where"><a href={`#drug-${d.id}`}>{d.brand}</a>, receipt {i + 1} of {d.steps.length}</p>
+        <div className="slip">
+        <p className="where"><span>Epistemic Receipt</span><span><a href={`#drug-${d.id}`}>{d.brand}</a>, {i + 1} of {d.steps.length}</span></p>
         <h1>{s.name}</h1>
         <p className="stamp"><b>{when(s.date)}</b>{s.key === "g" ? <span>The status of the drug stays as it was</span> : s.fromAxis && s.fromAxis !== s.toAxis ? <span>from <Status axis={s.fromAxis}>{AXIS_WORD[s.fromAxis].toLowerCase()}</Status> to <Status axis={s.toAxis}>{AXIS_WORD[s.toAxis].toLowerCase()}</Status></span> : <span><Status axis={s.toAxis} />{s.fromAxis && ", as before"}</span>}</p>
         <p className="lead">{dayFirst(s.reason)}</p>
@@ -190,6 +220,7 @@ export function ReceiptPage({ id }: { id: string }) {
           <div><dt>Blind check</dt><dd><BlindCheck s={s} /></dd></div>
           <div><dt>Signed off by</dt><dd>No one yet</dd></div>
         </dl>
+        </div>
         <nav className="turn" aria-label="Next and previous receipt"><span>{prev && <Receipt s={prev}>Previous: {lower(prev.name)}</Receipt>}</span><span>{next && <Receipt s={next}>Next: {lower(next.name)}</Receipt>}</span></nav>
       </article>
       <aside className="side" aria-label={`All receipts for ${d.brand}`}>
@@ -265,7 +296,7 @@ export function Report() {
         <p className="byline">Research Report, 25 December 2026</p>
         <p className="lead">One AI model, Claude Opus 5.6, found the documents and filled in the table. A second one, Claude Fable 5.2, was given only the rules and dated all {CHECK.compared} steps itself before it saw the table. It gave the same answer for {CHECK.same} of them.</p>
       </div>
-      <Figure n={3} title={`Blind check of ${CHECK.compared} steps.`} file="fig-3-blind-check" draw={Check}
+      <Figure n={4} title={`Blind check of ${CHECK.compared} steps.`} file="fig-4-blind-check" draw={Check}
         caption={<><b>a</b>, Date from the blind check minus the date in the table, for the {DATED_COUNT} steps that both dated. <b>b</b>, Result for each step of each drug.</>} />
       <section className="text">
         <h2>Where the two differed</h2>
@@ -316,7 +347,7 @@ export function Methods() {
         <div className="cols three small">
           <p><b>Drugs.</b> All {num(N)} are on the <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-216/subpart-B/section-216.24">FDA’s list</a> of drug products withdrawn or removed from the market for reasons of safety or effectiveness (21 CFR 216.24). The harm recorded for each drug is the one the FDA gave when it proposed the drug for that list.</p>
           <p><b>Proof.</b> The original or official document has to show the step. The document gives the date, and the quoted words are exact. “First” means the earliest document found. A step that could not be proved is listed as not found, and no date is guessed.</p>
-          <p><b>Status.</b> A status lasts until the next step changes it. The band across the top of every page shows how much time was spent in each one: for all drugs together, or for one drug on its own pages.</p>
+          <p><b>State and path.</b> A state says what holds now. A path says what was held on each day, by whom, and which document changed it. The seven steps change four things: the published evidence, the label, the market and the approval. Each keeps its answer until a step changes it, so the days between two steps have an answer too.</p>
           <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. Only a person can sign off a row.</p>
           <p><b>Limits.</b> Most papers were read only as abstracts. Both models come from the same company and can share a blind spot. The dataset covers the United States, and a drug can have left other markets earlier.</p>
           <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. The full table, with a second copy of each archived page, is not public yet.</p>
