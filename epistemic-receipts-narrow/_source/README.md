@@ -1,39 +1,43 @@
 # Epistemic Receipts for drugs: the source
 
-Three hidden sections of the website, made from one set of rows. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
+Three hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
 
 | Address | What it is | Its source |
 |---|---|---|
-| `/epistemic-receipts-drugs/` | One site for both. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, and keeps what a paper needs: figures at print size, numbered references, tables, methods. Dark by default, with a paper look. | `merged/` |
-| `/epistemic-receipts-narrow/` | The main design. | `drugs/`, `site/`, `main.tsx` |
-| `/epistemic-receipts-journal/` | The journal layout. | `journal/` |
+| `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
+| `/epistemic-receipts-narrow/` | The main design, with the first five drugs. | `drugs/`, `site/`, `main.tsx` |
+| `/epistemic-receipts-journal/` | The journal layout, with the first five drugs. | `journal/` |
 
-This folder's name starts with an underscore, so the website does not serve it. One build makes all three, so a change to the rows reaches all three.
+This folder's name starts with an underscore, so the website does not serve it. One build makes all three.
 
-## To update them
+## When the table of the paper changes
+
+The table lives in the private repository `epistemic-receipts-narrow` (`data/` and `docs/paper/`). With both repositories in the same folder:
 
 1. `npm install` (the first time)
-2. Change the files below.
+2. `npm run import -- ../../../epistemic-receipts-narrow`
 3. `npm run build`
-4. Commit and push. The pages are live about a minute later.
+4. Commit and push. The page is live about a minute later.
+
+The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, or a blind check whose lines do not give the numbers of its own report. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
+
+A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
 
 ## Where things are
 
 | File | What it holds |
 |---|---|
-| `drugs/raw.json` | The rows: one list per drug, one line per step (step, date, what changed, quoted words, document title, kind, link, notes). They come from `data/trails.csv` in the `epistemic-receipts-narrow` repository; some quotes are shortened here. Used by all three. |
-| `drugs/data.ts` | The claim written for each drug, its application number, and the days on which a document came out later than its step. Used by all three. |
-| `drugs/check.ts` | The dates the second model gave in the blind check. Used by all three. |
-| `journal/refs.tsx` | The numbered reference list, used by the journal layout and the merged site. A new drug needs one line per document here; without it, the title and kind from the rows are used. |
-| `merged/path.ts` | What was the case on any day: the four lanes of a drug, what each lane said, and the same in words. |
-| `merged/board.tsx` | The board at the top (Fig. 1): the day line, the State and Path switch, the receipt on the right. `LAW` holds the line that 21 CFR 216.24 has for each drug. |
-| `merged/figures.tsx`, `merged/pages.tsx`, `merged/merged.css` | The other figures and the print version of the board, the pages, the two looks. A short story per drug is in `pages.tsx` and may be left out. |
-| `merged/main.tsx`, `merged/route.ts`, `merged/parts.tsx` | Its frame, the names of its pages, and small shared pieces. |
-| `drugs/Report.tsx`, `drugs/Home.tsx`, `drugs/SettlingCurve.tsx`, `drugs/pages.tsx` | The pages of the main design. |
-| `journal/main.tsx`, `journal/fig.tsx`, `journal/journal.css` | The journal layout: its text and tables, its figures, its styles. |
+| `merged/import.mjs`, `merged/rows.json` | The import, and what it wrote. |
+| `merged/names.ts` | What each drug is called here, how its sale ended, and three days that only its notes give: when the FDA let a drug come back, and when the last of several approvals ended. |
+| `merged/data.ts` | The drugs and steps made from the rows. The first five drugs keep the shorter wording of `drugs/raw.json` where the row still has the same date. |
+| `merged/path.ts` | What was the case on any day: the four lanes of a drug, its path in one line, and the same in words. |
+| `merged/board.tsx`, `merged/shape.ts`, `merged/lanes.tsx` | The board (Fig. 1): the day line, the rows and their order, the State and Path switch, the receipt on the right, the shape on top. |
+| `merged/figures.tsx` | The other figures, and the board for print. |
+| `merged/check.ts` | The blind check, step by step: what both models gave and how each difference was settled. |
+| `merged/pages.tsx`, `merged/refs.tsx`, `merged/merged.css` | The pages, the reference list, the two looks. |
+| `merged/main.tsx`, `merged/route.ts`, `merged/parts.tsx` | The frame, the names of the pages, and small shared pieces. |
+| `drugs/`, `journal/`, `main.tsx` | The two older sections, with their own five drugs in `drugs/raw.json`. |
 | `site/` | Components copied from the main Epistemic Receipts site. Do not edit them here. |
-
-Every number on the pages is counted from the rows.
 
 ## How the board reads a day
 
@@ -46,10 +50,10 @@ A list keeps the status of a drug as a state: withdrawn. The rows keep it as a p
 | Market | on sale | pulled | removal |
 | Approval | approved | ended | FDA approval, then formal end of approval |
 
-A journal notice is a diamond in the evidence lane and changes no answer. Sales are counted from the approval, because the launch is not one of the seven steps. A date given only as a month is drawn in the middle of that month.
-
-## Adding a drug
-
-1. Its rows in `drugs/raw.json`, its claim in `drugs/data.ts`, its story in `drugs/Home.tsx`, and its blind check in `drugs/check.ts` if it had one.
-2. One line per document in `journal/refs.tsx`, and its line from the FDA's list in `LAW` in `merged/board.tsx`.
-3. The board gives each drug 72 pixels. Past about eight drugs it needs one lane per drug that opens into four.
+- A journal notice is a diamond in the evidence lane and changes no answer. Sales are counted from the approval, because the launch is not one of the seven steps.
+- A date given only as a month or a year stands in the middle of it.
+- "At the latest:" in the notes means that the step had happened by that day. The page writes "by", the dot points left, and the medians leave such dates out.
+- If the end of a sale is only a latest day, the sale is striped from the last step that shows the drug on sale. On those days the drug counts as "on sale or already gone".
+- If no end of the approval was found, the approval is striped up to the day of the draft.
+- "Partly:" in the notes of the last step means that the notice covers only some of the products. The drug is then listed apart, until the last of the other approvals ended.
+- The years before 1945 are squeezed into a strip at the left.

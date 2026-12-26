@@ -2,17 +2,17 @@
 // on the board, which shows what the format adds: the status on any day, and not only the last one.
 import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ALL_STEPS, byId } from "../drugs/data";
-import { DrugPage, Home, Methods, NotFound, ReceiptPage, References, Report, Search } from "./pages";
+import { ALL_STEPS, COUNTS, SIGNED, byId } from "./data";
+import { Dates, DrugPage, Drugs, Home, Methods, NotFound, ReceiptPage, References, Report, Search } from "./pages";
 import { RefTip } from "./parts";
 import { lower } from "./path";
 import { useRoute, type Route, type View } from "./route";
 
-const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Drugs", ["drug", "receipt"]], ["#dates", "Dates", []], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
+const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Drugs", ["drugs", "drug", "receipt"]], ["#dates", "Dates", ["dates"]], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
 const drugOf = (r: Route) => (r.view === "drug" ? byId(r.id) : r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.d ?? null : null);
 function nameOf(r: Route) {
   const d = drugOf(r), s = r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.s : null;
-  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
+  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "All drugs", dates: "All dates", search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
 }
 
 function Look() {
@@ -24,6 +24,8 @@ function Look() {
 function Page({ r }: { r: Route }) {
   switch (r.view) {
     case "home": return <Home day={r.id} />;
+    case "drugs": return <Drugs />;
+    case "dates": return <Dates />;
     case "drug": return <DrugPage key={r.id} id={r.id} />;
     case "receipt": return <ReceiptPage id={r.id} />;
     case "search": return <Search />;
@@ -58,7 +60,7 @@ function App() {
         <Look />
         <a className="find-link" href="#search" aria-current={r.view === "search" ? "page" : undefined}>Search</a>
       </header>
-      <aside className="draft" aria-label="Status">Draft of 25 December 2026. A second AI model has checked the dates, and no person has signed them off yet.</aside>
+      <aside className="draft" aria-label="Status">Draft of 26 December 2026. A second AI model has dated all {COUNTS.drugs} drugs without seeing the table. {SIGNED ? `${SIGNED} of the ${COUNTS.steps} dates have been signed off by a person.` : "No person has signed off the dates yet."}</aside>
       <main ref={main} tabIndex={-1} className={r.view}><Page r={r} /></main>
       <footer><p>Epistemic Receipts, 2026. A draft that no journal has reviewed or published. Conceptualized by <a href="https://www.robertcontofalsky.com/">Robert Contofalsky</a>.</p></footer>
       <RefTip />
