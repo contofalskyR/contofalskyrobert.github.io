@@ -7,7 +7,7 @@ import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, byId, stepO
 import { Check, Figure, Path, STAGES, Stages, mid } from "./figures";
 import { Mini } from "./lanes";
 import { Flag, Linked, Status, Table, csv, dated } from "./parts";
-import { AXES, AXIS_WORD, KEYS, N, at, dayFirst, firstDoubt, iso, lasted, lower, marks, num, sayOne, wait, when } from "./path";
+import { AXES, AXIS_WORD, KEYS, N, at, dayFirst, firstDoubt, iso, lasted, lower, marks, num, sayOne, situation, wait, when } from "./path";
 import { Cite, REFS, refNo } from "./refs";
 
 const Doc = ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>;
@@ -204,7 +204,7 @@ export function DrugPage({ id }: { id: string }) {
         </dl>
       </div>
       <dl className="three">{stretches(d).map((s) => <div key={s.title} className={`span ${s.axis.toLowerCase()}`}><dt>{s.title}</dt><dd className={s.text.length > 12 ? "small" : undefined}>{s.text}</dd><dd>{s.sub}</dd></div>)}</dl>
-      <p className="readout" aria-hidden="true">{day === null ? "Move along the lanes to read any day." : <><b>{when(iso(day))}</b> {sayOne(d, day)}</>}</p>
+      <p className="readout" aria-hidden="true">{day === null ? "Move along the lanes to read any day." : <><b>{when(iso(day))}</b> {sayOne(d, situation(d, day))}</>}</p>
       <Figure n={3} title={`The path of ${d.brand}.`} file={`fig-3-${d.id}`} long draw={Path(d, day, setDay)}
         caption={<>Four lanes: what the published evidence, the label, the market and the approval said, from when to when. Every receipt has a column, joined to its place in its lane. The last line of a column says who moved: the expert literature, an institution or the market.{d.steps.some((s) => s.latest) && <> A dot that points left is a step that had happened by that day.</>}{(stepOf(d, "e")!.latest || !stepOf(d, "f") || d.back) && <> Stripes mark a stretch whose end no document gives.</>}</>} />
       <Table n={2} title={`Words and documents for ${d.brand}`} className="words">

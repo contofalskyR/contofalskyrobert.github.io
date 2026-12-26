@@ -39,7 +39,7 @@ function wrap(text: string, width: number, size: number): string[] {
   return [...lines, line];
 }
 const Lines = ({ x, y, lines, size, lead, ...rest }: { x: number; y: number; lines: string[]; size: number; lead: number; fill?: string }) => (
-  <text x={x} y={y} fontSize={size} {...rest}>{lines.map((l, i) => <tspan key={i} x={x} dy={i ? lead : 0}>{l}</tspan>)}</text>
+  <text x={x} y={y} fontSize={size} {...rest}>{lines.map((l, i) => <tspan key={i} x={x} dy={i ? lead : 0}>{i < lines.length - 1 ? `${l} ` : l}</tspan>)}</text>
 );
 
 // ── The frame of a figure: caption, the card over a mark, and the two downloads ──

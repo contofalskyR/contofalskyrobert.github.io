@@ -47,13 +47,13 @@ const Mass = memo(function Mass({ W, k }: { W: number; k: number }) {
 });
 
 // ── One row ──
-const Row = memo(function Row({ d, now, open, day, slip, onName }: { d: Drug; now: Situation; open: boolean; day: number; slip: Step | null; onName: (id: string) => void }) {
+const Row = memo(function Row({ d, now, path, open, day, slip, onName }: { d: Drug; now: Situation; path: boolean; open: boolean; day: number; slip: Step | null; onName: (id: string) => void }) {
   const said = open ? answers(d, day) : null, m = marks(d);
   return (
     <li className={`row${open ? " open" : ""}${m.a !== undefined && m.a < 1935 ? " aged" : ""}`} data-id={d.id}>
-      <button type="button" className="name" aria-expanded={open} onClick={() => onName(d.id)}>
+      <button type="button" className="name" aria-expanded={open} disabled={!path} onClick={() => onName(d.id)}>
         <span className={`light ${now}`} aria-hidden="true" /><span className="brand-name">{d.brand}</span> <span className="generic">{d.name}</span>
-        <span className="sr">. {sayOne(d, day)}</span>
+        <span className="sr">. {path ? sayOne(d, now) : d.law}</span>
       </button>
       <div className="lane one" aria-hidden="true">
         {m.a !== undefined && m.a < 1935 && <span className="since">{Math.floor(m.a)}</span>}
@@ -147,7 +147,7 @@ export function Board({ day }: { day: string }) {
   // The drug that is open stays open when the reader comes back from another page.
   useEffect(() => { kept = open; }, [open]);
   /** The row that the reader pressed stays under the finger, although another row above it closes. */
-  const hold = useCallback((id: string) => { const el = main.current?.querySelector(`[data-id="${id}"]`); held.current = el ? { id, top: el.getBoundingClientRect().top } : null; }, []);
+  const hold = useCallback((id: string) => { const el = main.current?.querySelector(`[data-id="${id}"]`); held.current = el ? { id, top: el.getBoundingClientRect().top } : null; requestAnimationFrame(() => { held.current = null; }); }, []);
   useLayoutEffect(() => { const was = held.current, el = was && main.current?.querySelector(`[data-id="${was.id}"]`); held.current = null; if (el) { const by = el.getBoundingClientRect().top - was!.top; if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: "instant" }); } }, [open]);
   const shownDrug = path && open ? byId(open) : null;
   const lastOf = (d: Drug) => d.steps.filter((s) => at(s.date) <= y.current + 1e-6).pop() ?? null;
@@ -217,7 +217,7 @@ export function Board({ day }: { day: string }) {
               <input ref={range} className="range" type="range" min={0} max={10000} defaultValue={Math.round(pos(start) * 1e4)} aria-label="Day" onKeyDown={keys} onChange={(e) => { free(); show(unpos(+e.target.value / 1e4)); }} />
             </div>
           </div>
-          <ol className="rows">{rows.map((d) => <Row key={d.id} d={d} now={situation(d, y.current)} open={path && open === d.id} day={path && open === d.id ? y.current : 0} slip={path && open === d.id ? slip : null} onName={onName} />)}</ol>
+          <ol className="rows">{rows.map((d) => <Row key={d.id} d={d} now={situation(d, y.current)} path={path} open={path && open === d.id} day={path && open === d.id ? y.current : 0} slip={path && open === d.id ? slip : null} onName={onName} />)}</ol>
           <span className="veil below on-day" /><span className="day-line below on-day" />
         </div>
         <div className="panel">
