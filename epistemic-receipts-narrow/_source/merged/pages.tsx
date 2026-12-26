@@ -1,13 +1,15 @@
 // The pages. The home page opens on the board; the rest holds what a paper needs: figures, tables, numbered references,
 // the blind check and the methods. Every number in the text is counted from the rows.
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Board } from "./board";
 import { CELLS, CHECK, GROUPS, count, outcome, share, type Cell, type Outcome } from "./check";
+import { Drawn, SmallCurve } from "./curve";
 import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
-import { Check, Figure, Path, STAGES, Stages, mid } from "./figures";
-import { Mini } from "./lanes";
+import { Explorer } from "./explorer";
+import { Check, CurvesPrint, Figure, STAGES, Stages, mid, saveFigure } from "./figures";
+import { hue } from "./lanes";
 import { Flag, Linked, Status, Table, csv, dated } from "./parts";
-import { AXES, AXIS_WORD, KEYS, N, at, dayFirst, firstDoubt, iso, lasted, lower, marks, num, sayOne, situation, wait, when } from "./path";
+import { AXES, AXIS_WORD, KEYS, N, at, dayFirst, doubted, firstDoubt, lasted, lower, marks, num, wait, when } from "./path";
 import { Cite, REFS, refNo } from "./refs";
 
 const Doc = ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>;
@@ -18,11 +20,11 @@ const SHORT: Record<StepKey, string> = { a: "first trial", b: "FDA approval", c:
 const Row = ({ d, k }: { d: Drug; k: StepKey }) => { const s = stepOf(d, k); return s ? <><Receipt s={s}>{d.brand}, {SHORT[k]}</Receipt><Cite s={s} /></> : <a href={`#drug-${d.id}`}>{d.brand}, {SHORT[k]}</a>; };
 const LIST = "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-216/subpart-B/section-216.24";
 
-/** The menu of the drugs on top of a drug's page. */
+/** Stands on top of a drug's page where the list beside it has no room. */
 const Choose = ({ id }: { id: string }) => (
   <nav className="choose" aria-label="Drugs">
-    <label>Drug <select value={id} onChange={(e) => { window.location.hash = `drug-${e.target.value}`; }}>{[...DRUGS].sort((a, b) => a.brand.localeCompare(b.brand)).map((d) => <option key={d.id} value={d.id}>{d.brand} ({d.name})</option>)}</select></label>
-    <a href="#drugs">All {N} drugs</a>
+    <a href="#drugs">All {N} curves</a>
+    <label><span className="sr">Drug</span><select value={id} onChange={(e) => { window.location.hash = `drug-${e.target.value}`; }}>{[...DRUGS].sort((a, b) => a.brand.localeCompare(b.brand)).map((d) => <option key={d.id} value={d.id}>{d.brand} ({d.name})</option>)}</select></label>
   </nav>
 );
 
@@ -79,53 +81,111 @@ export function Home({ day }: { day: string }) {
         <h2>The record</h2>
         <p className="counts">{[[N, "drugs"], [COUNTS.steps, "dated steps"], [COUNTS.documents, "documents"], [COUNTS.missing, "steps not found"]].map(([n, t]) => <span key={t}><b>{n}</b> {t}</span>)}<span><b>{CHECK.same} of {CHECK.rest}</b> the same in a <a href="#research-report">blind check</a></span></p>
         <p className="author">Robert Contofalsky<span>Department of Psychology, Rutgers University, New Brunswick, NJ, USA. <a href="https://orcid.org/0009-0005-4907-4144">ORCID 0009-0005-4907-4144</a></span></p>
-        <p className="acts"><a className="main-act" href="#drugs">See all {N} drugs</a><a href="#dates">See all dates</a><Csv>Download the rows (CSV)</Csv></p>
+        <p className="acts"><a className="main-act" href="#drugs">See all {N} settling curves</a><a href="#dates">See all dates</a><Csv>Download the rows (CSV)</Csv></p>
       </section>
     </>
   );
 }
 
-// ── All drugs and all dates ──
-type Order = "removal" | "approval" | "after" | "name";
+// ── The settling curves and all dates ──
+type Order = "removal" | "approval" | "doubt" | "after" | "name";
 const after = (d: Drug) => { const w = wait(d, "e", "f"); return w && w.exact ? w.y : -1; };
 const ORDERS: [Order, string, (a: Drug, b: Drug) => number][] = [
   ["name", "A to Z", (a, b) => a.brand.localeCompare(b.brand)],
   ["removal", "Last to leave the market", (a, b) => marks(b).e - marks(a).e || a.brand.localeCompare(b.brand)],
   ["approval", "Last to be approved", (a, b) => marks(b).b - marks(a).b || a.brand.localeCompare(b.brand)],
+  ["doubt", "Longest on sale in doubt", (a, b) => doubted(b) - doubted(a)],
   ["after", "Longest approved after removal", (a, b) => after(b) - after(a)],
 ];
 const fits = (d: Drug, q: string) => !q || [d.brand, d.g, d.name, d.maker, d.use, d.harm, d.nda, d.entry].join(" ").toLowerCase().includes(q.toLowerCase());
+const ranked = (order: Order, q: string) => DRUGS.filter((d) => fits(d, q.trim())).sort(ORDERS.find(([k]) => k === order)![2]);
+/** Two of the orders follow the years, so their lists have a heading for each decade. */
+const decades = (order: Order, rows: Drug[]): [string, Drug[]][] => {
+  const v = (d: Drug) => (order === "removal" ? marks(d).e : marks(d).b), name = (d: Drug) => (order === "removal" || order === "approval" ? `${Math.floor(v(d) / 10) * 10}s` : "");
+  return [...new Set(rows.map(name))].map((n) => [n, rows.filter((d) => name(d) === n)]);
+};
+/** The curves keep their filter and their order from page to page. */
+const kept = { order: "removal" as Order, q: "" };
 /** A filter and an order for a page that lists every drug. */
-function useList(first: Order) {
-  const [order, setOrder] = useState<Order>(first), [q, setQ] = useState(""), rows = DRUGS.filter((d) => fits(d, q.trim())).sort(ORDERS.find(([k]) => k === order)![2]);
+function useList(first?: Order) {
+  const [order, orderBy] = useState<Order>(first ?? kept.order), [q, filter] = useState(first ? "" : kept.q), rows = ranked(order, q);
+  const setOrder = (v: Order) => { orderBy(v); if (!first) kept.order = v; }, setQ = (v: string) => { filter(v); if (!first) kept.q = v; };
+  const count = rows.length === N ? `All ${N} drugs` : `${rows.length} of ${N} drugs`, input = <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by drug, maker, use or harm" aria-label="Filter the drugs" />;
+  const menu = <select className="sort-menu" value={order} aria-label="Sort the drugs" onChange={(e) => setOrder(e.target.value as Order)}>{ORDERS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>;
   const bar = (
     <div className="find listing">
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by drug, maker, use or harm" aria-label="Filter the drugs" />
+      {input}
       <div className="sort" role="group" aria-label="Sort the drugs"><span>Sort by</span>{ORDERS.map(([k, t]) => <button key={k} type="button" aria-pressed={k === order} onClick={() => setOrder(k)}>{t}</button>)}</div>
-      <p className="count" role="status">{rows.length === N ? `All ${N} drugs` : `${rows.length} of ${N} drugs`}</p>
+      {menu}
+      <p className="count" role="status">{count}</p>
     </div>
   );
-  return { rows, bar };
+  return { rows, bar, input, menu, count, order };
 }
 
+const span = (d: Drug) => `${d.steps[0].date.slice(0, 4)} to ${stepOf(d, "f") ? d.steps[d.steps.length - 1].date.slice(0, 4) : "today"}`;
+/** The claim of a card in two parts: what was held, and what ended it. */
+function Claim({ d }: { d: Drug }) {
+  const [, what, end] = /^The claim that .+? was (a safe .+?) was reversed (.+)$/.exec(dayFirst(d.claim))!;
+  return <span className="claim-text">The claim: {what}. <span>Reversed {end}</span></span>;
+}
+const KEY: [Axis, string][] = [["RECORDED", "first trial in print"], ["SETTLED", "approved by the FDA"], ["CONTESTED", "harm in print or on the label"], ["REVERSED", "sale or approval ended"]];
+
 export function Drugs() {
-  const { rows, bar } = useList("removal");
+  const { rows, bar } = useList(), print = (type: "svg" | "png") => saveFigure(<CurvesPrint drugs={rows} />, "settling-curves", type);
   return (
     <>
-      <div className="head plain"><h1>The {N} claims</h1><p className="lead">Each drug is one claim with a path of its own. Its four lanes are the evidence, the label, the market and the approval, on the time scale of the board.</p></div>
+      <div className="head plain">
+        <h1>Settling curves</h1>
+        {rows.length > 0 && <p className="files"><span>All curves below at print size</span> <button type="button" onClick={() => print("svg")}>SVG</button> <button type="button" onClick={() => print("png")}>PNG</button></p>}
+        <p className="lead">Each drug is one claim, and its curve shows how that claim settled and came apart. Every point is a dated document, and its height is the status of the drug from that day on. Open a curve to read its receipts.</p>
+        <p className="legend">{KEY.map(([a, t]) => <span key={a}><i className="dot" style={{ background: hue(a) }} /><b>{AXIS_WORD[a]}</b> {t}</span>)}<span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1.5L1.5 6L10 10.5Z" /></svg>had happened by this day</span><span><svg viewBox="0 0 22 12" className="wide" aria-hidden="true"><path d="M1 6H22" strokeDasharray="3.5 4" /></svg>no end found</span></p>
+      </div>
       {bar}
       <div className="claims">
         {rows.map((d) => (
           <a key={d.id} className="claim" href={`#drug-${d.id}`}>
-            <span className="claim-top"><b>{d.brand}</b><span>{d.steps[0].date.slice(0, 4)} to {d.steps[d.steps.length - 1].date.slice(0, 4)}</span></span>
-            <span className="claim-text">{dayFirst(d.claim)}</span>
-            <Mini d={d} />
-            <span className="claim-foot"><span>{d.steps.length} receipts</span><span>Open the path</span></span>
+            <span className="claim-top"><span><b>{d.brand}</b> {d.name}</span><span>{span(d)}</span></span>
+            <Drawn><SmallCurve d={d} /></Drawn>
+            <Claim d={d} />
+            <span className="claim-foot"><span>{d.steps.length} receipts</span><span>Trace it</span></span>
           </a>
         ))}
       </div>
       {!rows.length && <p className="none">No drug fits.</p>}
     </>
+  );
+}
+
+/** All curves beside the one that is open, in the order and with the filter of their page. */
+function Curves({ id, list }: { id: string; list: ReturnType<typeof useList> }) {
+  const box = useRef<HTMLDivElement>(null), { rows, input, menu, count, order } = list;
+  // Keeps the open one in view, without moving the page.
+  useLayoutEffect(() => {
+    const b = box.current!, el = b.querySelector<HTMLElement>("[aria-current]");
+    if (!el) return;
+    if (el.offsetTop < b.scrollTop + 40 || el.offsetTop + el.offsetHeight > b.scrollTop + b.clientHeight) b.scrollTop = el.offsetTop - b.clientHeight / 3;
+    if (b.contains(document.activeElement)) el.focus({ preventScroll: true });
+  }, [id]);
+  /** The arrow keys go from curve to curve. */
+  const keys = (e: KeyboardEvent) => { const by = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0, v = decades(order, rows).flatMap(([, w]) => w), to = by && v[v.findIndex((d) => d.id === id) + by]; if (!to) return; e.preventDefault(); window.location.hash = `drug-${to.id}`; };
+  return (
+    <aside className="curves" aria-label="All settling curves">
+      <div className="curves-top">
+        <p><a href="#drugs">All settling curves</a><span role="status">{count.replace(/^All /, "").replace(/ drugs$/, "")}</span></p>
+        <div className="find">{input}</div>
+        {menu}
+      </div>
+      <div className="curves-list" ref={box} onKeyDown={keys}>
+        {decades(order, rows).map(([name, drugs]) => (
+          <section key={name}>
+            {name && <h2>{name} <span>{drugs.length}</span></h2>}
+            <ul>{drugs.map((d) => <li key={d.id}><a href={`#drug-${d.id}`} aria-current={d.id === id ? "page" : undefined}><span className="claim-top"><b>{d.brand}</b><span>{span(d)}</span></span><SmallCurve d={d} plain /></a></li>)}</ul>
+          </section>
+        ))}
+        {!rows.length && <p className="none">No drug fits.</p>}
+      </div>
+    </aside>
   );
 }
 
@@ -172,54 +232,43 @@ function tell(d: Drug): string {
   if (d.back) v.push(`In ${when(d.back.slice(0, 7))} the FDA let it come back for a smaller group of patients.`);
   return v.join(" ");
 }
-/** The three stretches of a path, each with what can be said about its length. */
-function stretches(d: Drug): { axis: Axis; title: string; text: string; sub: string }[] {
-  const b = stepOf(d, "b")!, doubt = firstDoubt(d), e = stepOf(d, "e")!, f = stepOf(d, "f"), m = marks(d), yr = (s: Step) => s.date.slice(0, 4), years = (p: Step, q: Step) => `${yr(p)}${p.latest ? " or earlier" : ""} to ${yr(q)}${q.latest ? " at the latest" : ""}`;
-  const long = (p: Step, q: Step) => (p.latest && q.latest ? "Not known" : `${p.latest ? "At least " : q.latest ? "At most " : ""}${lasted(p.date, q.date)}`), some = m.doubt !== undefined && doubt, from = some && at(doubt.date) > at(b.date) ? doubt : b;
-  return [
-    { axis: "SETTLED", title: "On sale, uncontested", ...(!some ? { text: long(b, e), sub: "no doubt on record before the end of the sale" } : at(doubt.date) <= at(b.date) + 1e-6 ? { text: "Never", sub: "in doubt from the first day on record" } : { text: long(b, doubt), sub: years(b, doubt) }) },
-    { axis: "CONTESTED", title: "On sale, contested", ...(!some ? { text: "None", sub: "nothing on record before the end" } : at(from.date) >= at(e.date) - 1e-6 ? { text: "Not known", sub: `the first proofs are of ${yr(from)}` } : { text: long(from, e), sub: years(from, e) }) },
-    { axis: "REVERSED", title: "Pulled, still approved", ...(!f ? { text: "No end found", sub: `since ${e.date.slice(0, 4)}` } : at(f.date) < at(e.date) - 1e-6 ? { text: "None", sub: `an approval had ended in ${f.date.slice(0, 4)}, before the sale did` } : at(f.date) - at(e.date) < 1e-6 ? { text: "None", sub: `both ended in ${f.date.slice(0, 4)}` } : { text: long(e, f), sub: `${years(e, f)}${f.flags.has("partly") ? ", for some of the products" : ""}${d.back ? `, back for some from ${d.back.slice(0, 4)}` : ""}` }) },
-  ];
-}
 export function DrugPage({ id }: { id: string }) {
-  const d = byId(id), [day, setDay] = useState<number | null>(null);
+  const list = useList(), d = byId(id);
   if (!d) return <NotFound />;
-  const order = [...DRUGS].sort((a, b) => a.brand.localeCompare(b.brand)), i = order.indexOf(d), prev = order[i - 1], next = order[i + 1];
+  const order = list.rows.includes(d) ? list.rows : ranked("name", ""), i = order.indexOf(d), prev = order[i - 1], next = order[i + 1];
   return (
     <>
-      <Choose id={d.id} />
-      <div className="head drug-head">
-        <h1>{d.brand} <span>{d.name}</span></h1>
-        <div>
+      <Curves id={d.id} list={list} />
+      <div className="one-drug" key={d.id}>
+        <Choose id={d.id} />
+        <div className="head plain">
+          <h1>{d.brand} <span>{d.name}</span></h1>
           <p className="lead">{dayFirst(d.claim)}</p>
           <p className="more">{STORY[d.id] ?? tell(d)}</p>
         </div>
-        <dl className="facts">
-          <div><dt>Used for</dt><dd>{d.use}</dd></div>
-          <div><dt>Harm</dt><dd>{d.harm}</dd></div>
-          <div><dt>Maker</dt><dd>{d.maker}</dd></div>
-          <div><dt>Application</dt><dd>{d.nda}</dd></div>
-          <div><dt>FDA’s list</dt><dd>{d.law}</dd></div>
-        </dl>
+        <Explorer d={d}>
+          <dl className="facts">
+            <div><dt>Used for</dt><dd>{d.use}</dd></div>
+            <div><dt>Harm</dt><dd>{d.harm}</dd></div>
+            <div><dt>Maker</dt><dd>{d.maker}</dd></div>
+            <div><dt>Application</dt><dd>{d.nda}</dd></div>
+            <div><dt>FDA’s list</dt><dd>{d.law}</dd></div>
+          </dl>
+        </Explorer>
+        <Table n={2} title={`Words and documents for ${d.brand}`} className="words">
+          <thead><tr><th scope="col">Step</th><th scope="col">Date</th><th scope="col">Status after it</th><th scope="col">Words that show it</th><th scope="col">Document</th></tr></thead>
+          <tbody>
+            {d.steps.map((s) => (
+              <tr key={s.id}>
+                <th scope="row"><Receipt s={s}>{s.name}</Receipt></th><td className="when">{dated(s, true)}</td><td>{s.key === "g" ? "No change" : <Status axis={s.toAxis} />}</td><td><q>{s.quote}</q></td>
+                <td><Doc href={s.url}>{s.kind}</Doc><Cite s={s} />{s.note && <details className="note"><summary>Notes</summary><Linked>{dayFirst(s.note)}</Linked></details>}</td>
+              </tr>
+            ))}
+            {d.missing.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td className="none">Not found</td><td colSpan={3} className="none"><Linked>{dayFirst(m.note)}</Linked></td></tr>)}
+          </tbody>
+        </Table>
+        <nav className="turn" aria-label="Next and previous drug"><span>{prev && <a href={`#drug-${prev.id}`}>Previous: {prev.brand}</a>}</span><span>{next && <a href={`#drug-${next.id}`}>Next: {next.brand}</a>}</span></nav>
       </div>
-      <dl className="three">{stretches(d).map((s) => <div key={s.title} className={`span ${s.axis.toLowerCase()}`}><dt>{s.title}</dt><dd className={s.text.length > 12 ? "small" : undefined}>{s.text}</dd><dd>{s.sub}</dd></div>)}</dl>
-      <p className="readout" aria-hidden="true">{day === null ? "Move along the lanes to read any day." : <><b>{when(iso(day))}</b> {sayOne(d, situation(d, day))}</>}</p>
-      <Figure n={3} title={`The path of ${d.brand}.`} file={`fig-3-${d.id}`} long draw={Path(d, day, setDay)}
-        caption={<>Four lanes: what the published evidence, the label, the market and the approval said, from when to when. Every receipt has a column, joined to its place in its lane. The last line of a column says who moved: the expert literature, an institution or the market.{d.steps.some((s) => s.latest) && <> A dot that points left is a step that had happened by that day.</>}{(stepOf(d, "e")!.latest || !stepOf(d, "f") || d.back) && <> Stripes mark a stretch whose end no document gives.</>}</>} />
-      <Table n={2} title={`Words and documents for ${d.brand}`} className="words">
-        <thead><tr><th scope="col">Step</th><th scope="col">Date</th><th scope="col">Status after it</th><th scope="col">Words that show it</th><th scope="col">Document</th></tr></thead>
-        <tbody>
-          {d.steps.map((s) => (
-            <tr key={s.id}>
-              <th scope="row"><Receipt s={s}>{s.name}</Receipt></th><td className="when">{dated(s, true)}</td><td>{s.key === "g" ? "No change" : <Status axis={s.toAxis} />}</td><td><q>{s.quote}</q></td>
-              <td><Doc href={s.url}>{s.kind}</Doc><Cite s={s} />{s.note && <details className="note"><summary>Notes</summary><Linked>{dayFirst(s.note)}</Linked></details>}</td>
-            </tr>
-          ))}
-          {d.missing.map((m) => <tr key={m.name}><th scope="row">{m.name}</th><td className="none">Not found</td><td colSpan={3} className="none"><Linked>{dayFirst(m.note)}</Linked></td></tr>)}
-        </tbody>
-      </Table>
-      <nav className="turn" aria-label="Next and previous drug"><span>{prev && <a href={`#drug-${prev.id}`}>Previous: {prev.brand}</a>}</span><span>{next && <a href={`#drug-${next.id}`}>Next: {next.brand}</a>}</span></nav>
     </>
   );
 }
@@ -280,7 +329,7 @@ export function ReceiptPage({ id }: { id: string }) {
         <nav className="turn" aria-label="Next and previous receipt"><span>{prev && <Receipt s={prev}>Previous: {lower(prev.name)}</Receipt>}</span><span>{next && <Receipt s={next}>Next: {lower(next.name)}</Receipt>}</span></nav>
       </article>
       <aside className="side" aria-label={`All receipts for ${d.brand}`}>
-        <Mini d={d} step={s} />
+        <a href={`#drug-${d.id}`}><SmallCurve d={d} here={s} /></a>
         <ol>{d.steps.map((x) => <li key={x.id}><a href={`#receipt-${x.id}`} aria-current={x.id === s.id ? "true" : undefined}><span>{dated(x, true)}</span>{x.name}</a></li>)}</ol>
       </aside>
     </div>
@@ -432,7 +481,7 @@ export function Methods() {
         <h1>Methods</h1>
         <p className="lead">Every drug goes through the same seven steps, from its first published trial in people to the formal end of its approval. The record does not decide what is true. It shows what was held, when, on what authority, and what changed.</p>
       </div>
-      <Table n={5} title="The seven steps" className="steps">
+      <Table n={5} title="The seven steps" className="steps" note="A paper or a warning that comes after the removal leaves the status as it was, unless the drug was back on sale by then.">
         <thead><tr><th scope="col">Step</th><th scope="col">What counts</th><th scope="col">Who moves</th><th scope="col">Status after it</th></tr></thead>
         <tbody>{KEYS.map((k) => { const [t, a, c] = COUNTS_AS[k]; return <tr key={k}><th scope="row">{STEP_NAME[k]}</th><td>{t}</td><td>{COMMUNITY_LABEL[c]}</td><td>{a ? <Status axis={a} /> : "No change"}</td></tr>; })}</tbody>
       </Table>
@@ -442,6 +491,7 @@ export function Methods() {
           <p><b>Proof.</b> The original or official document has to show the step. The document gives the date, and the quoted words are exact. “First” means the earliest document found. A step that could not be proved is listed as not found, and no date is guessed.</p>
           <p><b>By this day.</b> For {COUNTS.latest} steps no document gives the day itself. They have the earliest day by which the step had happened, with the word “by”. Times that start or end on such a day are only limits, and the medians leave them out.</p>
           <p><b>State and path.</b> A state says what holds now. A path says what was held on each day, by whom, and which document changed it. The seven steps change four things: the published evidence, the label, the market and the approval. Each keeps its answer until a step changes it, so the days between two steps have an answer too. Sales are counted from the approval, because the launch is not one of the steps.</p>
+          <p><b>Settling curve.</b> The height of a point is the status after its step: settled at the top, then recorded, contested and reversed. The heights only put the four in an order and measure nothing. The line joins the points, and the status changes at each point and not on the way.</p>
           <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. Only a person can sign off a row.</p>
           <p><b>Limits.</b> Most papers were read only as abstracts. Both models come from the same company and can share a blind spot. The dataset covers the United States, and a drug can have left other markets earlier.</p>
           <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. This is a draft, and the table is still being checked.</p>
@@ -478,4 +528,4 @@ export function References({ at: here }: { at: string | null }) {
   );
 }
 
-export const NotFound = () => <div className="head plain"><h1>Nothing here under that name</h1><p className="lead"><a href="#drugs">See all drugs</a></p></div>;
+export const NotFound = () => <div className="head plain"><h1>Nothing here under that name</h1><p className="lead"><a href="#drugs">See all settling curves</a></p></div>;

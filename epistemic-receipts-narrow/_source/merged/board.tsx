@@ -1,12 +1,14 @@
 // The board: one row per drug, and one day drawn through all of them. Left of the line is what had happened by that day;
-// the rest is dimmed, because nobody knew it yet. A row opens into the four lanes behind it. The shape on top counts the
-// rows on every day: drugs on sale above the line, drugs that were gone but still approved below it. The switch shows the
-// same drugs as the FDA's list has them: a state, without the path.
+// the rest is dimmed, because nobody knew it yet. A row opens into its settling curve and the four lanes behind it. The
+// shape on top counts the rows on every day: drugs on sale above the line, drugs that were gone but still approved below
+// it. The switch shows the same drugs as the FDA's list has them: a state, without the path.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { BoardCurve } from "./curve";
 import { DRUGS, byId, type Axis, type Drug, type Step } from "./data";
 import { BoardPrint, saveFigure } from "./figures";
 import { Bar, Hole, LaneBars, hue } from "./lanes";
-import { EVENTS, LANES, N, SOLD, STRIP, answers, at, iso, line, lower, marks, pos, sayOne, situation, told, unpos, when, type Situation } from "./path";
+import { Slip } from "./parts";
+import { EVENTS, LANES, N, SOLD, STRIP, answers, at, doubted, iso, line, marks, pos, sayOne, situation, told, unpos, when, type Situation } from "./path";
 import { SHAPE, layerPath } from "./shape";
 
 /** The day the board rests on, and the drug that is open on it: the harm was in print and the label said nothing. */
@@ -23,8 +25,6 @@ const SURE = SOLD.filter((s) => s !== "loose");
 
 // ── The order of the rows ──
 type Order = "removal" | "approval" | "doubt" | "name";
-/** Years on sale in doubt, as far as the sale is shown. */
-const doubted = (d: Drug) => { const m = marks(d); return m.doubt === undefined ? 0 : m.sure - Math.max(m.b, m.doubt); };
 const ORDERS: [Order, string, (p: Drug, q: Drug) => number][] = [
   ["removal", "Last to leave the market", (p, q) => marks(q).e - marks(p).e || p.brand.localeCompare(q.brand)],
   ["approval", "Last to be approved", (p, q) => marks(q).b - marks(p).b || p.brand.localeCompare(q.brand)],
@@ -47,7 +47,7 @@ const Mass = memo(function Mass({ W, k }: { W: number; k: number }) {
 });
 
 // ── One row ──
-const Row = memo(function Row({ d, now, path, open, day, slip, onName }: { d: Drug; now: Situation; path: boolean; open: boolean; day: number; slip: Step | null; onName: (id: string) => void }) {
+const Row = memo(function Row({ d, now, path, open, day, W, slip, onName }: { d: Drug; now: Situation; path: boolean; open: boolean; day: number; W: number; slip: Step | null; onName: (id: string) => void }) {
   const said = open ? answers(d, day) : null, m = marks(d);
   return (
     <li className={`row${open ? " open" : ""}${m.a !== undefined && m.a < 1935 ? " aged" : ""}`} data-id={d.id}>
@@ -62,29 +62,17 @@ const Row = memo(function Row({ d, now, path, open, day, slip, onName }: { d: Dr
       </div>
       {open && (
         <div className="four"><div>
+          <div className="rise draw"><BoardCurve d={d} W={W} /></div>
           {LANES.map(({ key, name }) => (
             <div key={key} className="quarter"><span className="lane-name">{name}</span><div className="lane" aria-hidden="true"><LaneBars d={d} lane={key} />{said![key] && <span className={`says on-day${pos(day) > 0.8 ? " flip" : pos(day) > 0.52 ? " early" : ""}`}>{said![key]!.word}</span>}</div></div>
           ))}
           <div className="inline"><Slip d={d} s={slip} /></div>
-          <p className="foot"><a href={`#drug-${d.id}`}>Open the page of {d.brand}</a></p>
+          <p className="foot"><a href={`#drug-${d.id}`}>Open the settling curve of {d.brand}</a></p>
         </div></div>
       )}
     </li>
   );
 });
-
-function Slip({ d, s }: { d: Drug | null; s: Step | null }) {
-  if (!d) return null;
-  if (!s) return <div className="slip none"><p className="slip-top"><span>{d.brand}</span><span>No receipt yet</span></p></div>;
-  return (
-    <div className="slip" key={s.id}>
-      <p className="slip-top"><span>Receipt {d.steps.indexOf(s) + 1} of {d.steps.length}</span><span>{s.latest && "by "}{when(s.date)}</span></p>
-      <p className="slip-what"><b>{d.brand}</b>, {lower(s.name)}</p>
-      <q>{s.quote}</q>
-      <p className="slip-links"><a href={`#receipt-${s.id}`}>Open the receipt</a><a href={s.url}>Open the document</a></p>
-    </div>
-  );
-}
 
 export function Board({ day }: { day: string }) {
   const start = /^\d{4}-\d{2}-\d{2}$/.test(day) ? clamp(at(day)) : at(REST);
@@ -168,7 +156,7 @@ export function Board({ day }: { day: string }) {
   const fromX = (x: number) => { const r = plot.current!.getBoundingClientRect(); return unpos(Math.max(0, Math.min(1, (x - r.left) / r.width))); };
   const down = (e: PointerEvent) => {
     const el = e.target as Element, id = el.closest<HTMLElement>(".row")?.dataset.id ?? null;
-    if (e.button !== 0 || !path || !el.closest(".lane, .plot") || el.closest("a, button")) return;
+    if (e.button !== 0 || !path || !el.closest(".lane, .rise, .plot") || el.closest("a, button")) return;
     drag.current = { x: e.clientX, y: e.clientY, id, on: false };
     if (!id) { free(); drag.current.on = true; e.currentTarget.setPointerCapture(e.pointerId); show(fromX(e.clientX)); }
   };
@@ -217,7 +205,7 @@ export function Board({ day }: { day: string }) {
               <input ref={range} className="range" type="range" min={0} max={10000} defaultValue={Math.round(pos(start) * 1e4)} aria-label="Day" onKeyDown={keys} onChange={(e) => { free(); show(unpos(+e.target.value / 1e4)); }} />
             </div>
           </div>
-          <ol className="rows">{rows.map((d) => <Row key={d.id} d={d} now={situation(d, y.current)} path={path} open={path && open === d.id} day={path && open === d.id ? y.current : 0} slip={path && open === d.id ? slip : null} onName={onName} />)}</ol>
+          <ol className="rows">{rows.map((d) => <Row key={d.id} d={d} now={situation(d, y.current)} path={path} open={path && open === d.id} day={path && open === d.id ? y.current : 0} W={path && open === d.id ? W : 0} slip={path && open === d.id ? slip : null} onName={onName} />)}</ol>
           <span className="veil below on-day" /><span className="day-line below on-day" />
         </div>
         <div className="panel">
@@ -237,7 +225,7 @@ export function Board({ day }: { day: string }) {
       <figcaption>
         <div>
           <p className="legend"><span><i className="seg thin recorded" />before approval</span><span><i className="seg settled" />on sale, no doubt on record</span><span><i className="seg contested" />on sale, in doubt</span><span><i className="seg reversed" />gone, still approved</span><span><i className="seg contested open" />end not announced or not found</span><span><i className="hole" />a dated document</span></p>
-          <p><b>Fig. 1 | Fifty-four paths, and any day through them.</b> Each row is one drug, from its first published trial to the end of its approval. Click a row to open the four lanes behind it: the evidence, the label, the market and the approval. The shape on top counts the rows on every day, with the drugs on sale above the line and the drugs that were gone but still approved below it. Everything right of the day is dimmed, because it had not happened yet. The years before 1945 are squeezed.</p>
+          <p><b>Fig. 1 | Fifty-four paths, and any day through them.</b> Each row is one drug, from its first published trial to the end of its approval. Click a row to open its settling curve and the four lanes behind it: the evidence, the label, the market and the approval. The shape on top counts the rows on every day, with the drugs on sale above the line and the drugs that were gone but still approved below it. Everything right of the day is dimmed, because it had not happened yet. The years before 1945 are squeezed.</p>
         </div>
         <p className="files"><span>This day at print size</span> <button type="button" onClick={() => saveFigure(<BoardPrint day={y.current} />, `fig-1-${iso(y.current)}`, "svg")}>SVG</button> <button type="button" onClick={() => saveFigure(<BoardPrint day={y.current} />, `fig-1-${iso(y.current)}`, "png")}>PNG</button></p>
       </figcaption>

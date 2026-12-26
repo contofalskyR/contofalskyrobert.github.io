@@ -8,11 +8,11 @@ import { RefTip } from "./parts";
 import { lower } from "./path";
 import { useRoute, type Route, type View } from "./route";
 
-const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Drugs", ["drugs", "drug", "receipt"]], ["#dates", "Dates", ["dates"]], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
+const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Settling curves", ["drugs", "drug", "receipt"]], ["#dates", "Dates", ["dates"]], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
 const drugOf = (r: Route) => (r.view === "drug" ? byId(r.id) : r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.d ?? null : null);
 function nameOf(r: Route) {
   const d = drugOf(r), s = r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.s : null;
-  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "All drugs", dates: "All dates", search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
+  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "Settling curves", dates: "All dates", search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
 }
 
 function Look() {
@@ -26,7 +26,7 @@ function Page({ r }: { r: Route }) {
     case "home": return <Home day={r.id} />;
     case "drugs": return <Drugs />;
     case "dates": return <Dates />;
-    case "drug": return <DrugPage key={r.id} id={r.id} />;
+    case "drug": return <DrugPage id={r.id} />;
     case "receipt": return <ReceiptPage id={r.id} />;
     case "search": return <Search />;
     case "report": return <Report />;
@@ -45,7 +45,8 @@ function App() {
     go();
     // On the first load the text moves once more when its font arrives.
     if (!was && (r.at || r.back !== null)) { const y = window.scrollY; document.fonts.ready.then(() => { if (Math.abs(window.scrollY - y) < 4) go(); }); }
-    if (was && moved) main.current?.focus({ preventScroll: true });
+    // The list of the curves keeps its place, so the arrow keys can go on from there.
+    if (was && moved && !document.activeElement?.closest(".curves")) main.current?.focus({ preventScroll: true });
     // On a phone the menu is wider than the screen, so bring the name of this page into view.
     const here = menu.current?.querySelector<HTMLElement>("[aria-current]");
     if (here) menu.current!.scrollTo({ left: here.offsetLeft - menu.current!.offsetLeft - 20, behavior: "instant" });
