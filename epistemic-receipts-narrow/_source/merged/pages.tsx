@@ -4,20 +4,16 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { Board } from "./board";
 import { CELLS, CHECK, GROUPS, count, outcome, share, type Cell, type Outcome } from "./check";
 import { Drawn, SmallCurve } from "./curve";
-import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
+import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, LIBRARY, STEP_NAME, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
 import { Explorer } from "./explorer";
 import { Check, CurvesPrint, Figure, STAGES, Stages, mid, saveFigure } from "./figures";
 import { hue } from "./lanes";
-import { Flag, Linked, Status, Table, csv, dated } from "./parts";
+import { Checks, Flag, Linked, Receipt, Row, Status, Table, csv, dated } from "./parts";
 import { AXES, AXIS_WORD, KEYS, N, at, dayFirst, doubted, firstDoubt, lasted, lower, marks, num, wait, when } from "./path";
 import { Cite, REFS, refNo } from "./refs";
 
 const Doc = ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>;
 const Csv = ({ children }: { children: ReactNode }) => <button type="button" onClick={csv}>{children}</button>;
-const Receipt = ({ s, children }: { s: Step; children: ReactNode }) => <a href={`#receipt-${s.id}`}>{children}</a>;
-const SHORT: Record<StepKey, string> = { a: "first trial", b: "FDA approval", c: "first evidence", d: "first label warning", e: "removal", f: "end of approval", g: "journal notice" };
-/** One drug's row for one step, named and cited. */
-const Row = ({ d, k }: { d: Drug; k: StepKey }) => { const s = stepOf(d, k); return s ? <><Receipt s={s}>{d.brand}, {SHORT[k]}</Receipt><Cite s={s} /></> : <a href={`#drug-${d.id}`}>{d.brand}, {SHORT[k]}</a>; };
 const LIST = "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-216/subpart-B/section-216.24";
 
 /** Stands on top of a drug's page where the list beside it has no room. */
@@ -383,7 +379,7 @@ const FLAGGED = [
   ["baycol", "d", "The date is the day the FDA approved the new label. The maker had filed it in July 1998 as a change it could use at once, so the label may have been in use earlier."],
   ["meridia", "c", "A one-page item in Prescrire International from August 2002 has not been read. It counts only if it describes a patient of its own."],
 ] as const;
-/** Version 3.1 of the rules: what the author decided after the check. */
+/** Versions 3.1 and 3.2 of the rules: what the author decided after the check. */
 const AFTER: [string, string][] = [
   ["Reports to the FDA.", "A company’s report that it no longer sells the drug counts once the FDA has published its date."],
   ["Older drugs as a group.", "A statement about all of them does not prove an approval, unless the FDA names the application."],
@@ -391,7 +387,9 @@ const AFTER: [string, string][] = [
   ["The drug itself.", "A case in which it only made another drug too strong does not count, unless the FDA’s words name interactions."],
   ["Every entry for itself.", "Cases with a related form of the drug go in the notes."],
   ["Precautions.", "A warning under precautions counts, even if it reads like a list."],
-  ["Some of the products.", "Where a document covers only some of them, its date counts and the record says so."],
+  ["Some of the products.", "Where an order about a drug leaves some of its products out, its date counts and the record says so."],
+  ["No dose on the label.", "If the US label gives no dose for a patient, such as a baby, the usual dose of the time counts as the recommended one."],
+  ["A label quoted in court.", "A label that only a court decision quotes is at least as old as the year in which the suit began."],
 ];
 const CHANGED: [string, string][] = [
   ["Latest days.", "An old approval may have no date, and a sale can end without a word. The table then has the earliest day by which the step had happened, marked “by”."],
@@ -421,6 +419,7 @@ export function Report() {
   return (
     <>
       <div className="head plain">
+        <Checks here="research-report" />
         <h1>The blind check of all {N} drugs</h1>
         <p className="byline">Research Report, 26 December 2026</p>
         <p className="lead">One AI model, Claude Opus 5.6, found the documents and filled in the table. A second one, Claude Fable 5.2, was given only the rules and the names of the drugs, and dated every step itself without seeing the table. For the {of[2]} drugs that were dated under fixed rules it gave the same date in {CHECK.same} of {CHECK.rest} steps ({share(CHECK.same, CHECK.rest)}).</p>
@@ -450,7 +449,7 @@ export function Report() {
       </section>
       <section className="text">
         <h2>What a person should look at</h2>
-        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page, so a person has to read the words there. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
+        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page, so a person has to read the words there. Another {LIBRARY.length} papers <a href="#second-search">wait for a library</a>, because they could not be read on the web and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
         <ul className="cols points">{FLAGGED.map(([id, k, t]) => <li key={id + k}><b><Row d={byId(id)!} k={k} />.</b> {t}</li>)}</ul>
       </section>
       <section className="text">
@@ -481,23 +480,24 @@ export function Methods() {
         <h1>Methods</h1>
         <p className="lead">Every drug goes through the same seven steps, from its first published trial in people to the formal end of its approval. The record does not decide what is true. It shows what was held, when, on what authority, and what changed.</p>
       </div>
-      <Table n={5} title="The seven steps" className="steps" note="A paper or a warning that comes after the removal leaves the status as it was, unless the drug was back on sale by then.">
+      <Table n={7} title="The seven steps" className="steps" note="A paper or a warning that comes after the removal leaves the status as it was, unless the drug was back on sale by then.">
         <thead><tr><th scope="col">Step</th><th scope="col">What counts</th><th scope="col">Who moves</th><th scope="col">Status after it</th></tr></thead>
         <tbody>{KEYS.map((k) => { const [t, a, c] = COUNTS_AS[k]; return <tr key={k}><th scope="row">{STEP_NAME[k]}</th><td>{t}</td><td>{COMMUNITY_LABEL[c]}</td><td>{a ? <Status axis={a} /> : "No change"}</td></tr>; })}</tbody>
       </Table>
       <section className="text">
         <div className="cols three small">
-          <p><b>Drugs.</b> The <a href={LIST}>FDA’s list</a> of drug products withdrawn or removed from the market for reasons of safety or effectiveness (21 CFR 216.24) has {N + LEFT.length} entries. The {N} here cover a whole drug that the FDA had approved. <a href="#table-6">Table 6</a> has the other {LEFT.length}, with the reason. The harm recorded for each drug is the one the FDA gave when it proposed the drug for that list.</p>
+          <p><b>Drugs.</b> The <a href={LIST}>FDA’s list</a> of drug products withdrawn or removed from the market for reasons of safety or effectiveness (21 CFR 216.24) has {N + LEFT.length} entries. The {N} here cover a whole drug that the FDA had approved. <a href="#table-8">Table 8</a> has the other {LEFT.length}, with the reason. The harm recorded for each drug is the one the FDA gave when it proposed the drug for that list.</p>
           <p><b>Proof.</b> The original or official document has to show the step. The document gives the date, and the quoted words are exact. “First” means the earliest document found. A step that could not be proved is listed as not found, and no date is guessed.</p>
           <p><b>By this day.</b> For {COUNTS.latest} steps no document gives the day itself. They have the earliest day by which the step had happened, with the word “by”. Times that start or end on such a day are only limits, and the medians leave them out.</p>
           <p><b>State and path.</b> A state says what holds now. A path says what was held on each day, by whom, and which document changed it. The seven steps change four things: the published evidence, the label, the market and the approval. Each keeps its answer until a step changes it, so the days between two steps have an answer too. Sales are counted from the approval, because the launch is not one of the steps.</p>
           <p><b>Settling curve.</b> The height of a point is the status after its step: settled at the top, then recorded, contested and reversed. The heights only put the four in an order and measure nothing. The line joins the points, and the status changes at each point and not on the way.</p>
           <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. Only a person can sign off a row.</p>
+          <p><b>Checks.</b> Every drug was dated a second time by a model that had not seen the table. The first trial and the first evidence of harm were <a href="#second-search">searched for again</a>, and the years were put next to <a href="#two-lists">a list made by people</a>. A program opened every link and looked for the quoted words.</p>
           <p><b>Limits.</b> Most papers were read only as abstracts. Both models come from the same company and can share a blind spot. The dataset covers the United States, and a drug can have left other markets earlier.</p>
           <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. This is a draft, and the table is still being checked.</p>
         </div>
       </section>
-      <Table n={6} title={`The ${LEFT.length} entries of the FDA’s list that are not here`} className="left-out">
+      <Table n={8} title={`The ${LEFT.length} entries of the FDA’s list that are not here`} className="left-out">
         <thead><tr><th scope="col">Entry</th><th scope="col">The FDA’s words</th><th scope="col">Why it is left out</th></tr></thead>
         <tbody>{LEFT.map(([entry, law, why]) => <tr key={entry}><th scope="row">{entry}</th><td>{law}</td><td><Linked>{why.charAt(0).toUpperCase() + why.slice(1).replace(/""/g, "”").replace(/"([^"]*)"/g, "“$1”").replace(/'/g, "’") + (/[.)]$/.test(why) ? "" : ".")}</Linked></td></tr>)}</tbody>
       </Table>
@@ -506,7 +506,7 @@ export function Methods() {
         <ul className="points plain-list">
           <li><a href="https://doi.org/10.1001/jama.287.17.2215">Lasser and colleagues, 2002</a>, on warnings and withdrawals in the United States</li>
           <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4085091/">Lexchin, 2014</a>, on withdrawals in Canada</li>
-          <li><a href="https://doi.org/10.1186/s12916-016-0553-2">Onakpoya and colleagues, 2016</a>, on withdrawals worldwide</li>
+          <li><a href="https://doi.org/10.1186/s12916-016-0553-2">Onakpoya and colleagues, 2016</a>, on withdrawals worldwide (<a href="#two-lists">compared here</a>)</li>
         </ul>
       </section>
     </>

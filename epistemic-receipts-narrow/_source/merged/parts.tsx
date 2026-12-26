@@ -1,9 +1,9 @@
 // Small pieces that several pages use.
 import { useEffect, useState, type ReactNode } from "react";
-import { DRUGS, type Axis, type Drug, type Step } from "./data";
+import { DRUGS, stepOf, type Axis, type Drug, type Step, type StepKey } from "./data";
 import { hue } from "./lanes";
 import { AXIS_WORD, lower, when } from "./path";
-import { REFS } from "./refs";
+import { Cite, REFS } from "./refs";
 
 /** A status is always a colored dot and its word. */
 export const Status = ({ axis, children }: { axis: Axis; children?: ReactNode }) => <span className="status"><span aria-hidden="true" style={{ background: hue(axis) }} />{children ?? AXIS_WORD[axis]}</span>;
@@ -13,6 +13,15 @@ export const Flag = ({ children }: { children: ReactNode }) => <span className="
 
 /** "by 30 April 1963" where the record only shows that a step had happened by that day. */
 export const dated = (s: Step, short = false) => `${s.latest ? "by " : ""}${when(s.date, short)}`;
+
+export const Receipt = ({ s, children }: { s: Step; children: ReactNode }) => <a href={`#receipt-${s.id}`}>{children}</a>;
+const SHORT: Record<StepKey, string> = { a: "first trial", b: "FDA approval", c: "first evidence", d: "first label warning", e: "removal", f: "end of approval", g: "journal notice" };
+/** One drug's row for one step, named and cited. */
+export const Row = ({ d, k }: { d: Drug; k: StepKey }) => { const s = stepOf(d, k); return s ? <><Receipt s={s}>{d.brand}, {SHORT[k]}</Receipt><Cite s={s} /></> : <a href={`#drug-${d.id}`}>{d.brand}, {SHORT[k]}</a>; };
+
+/** The three checks of the table, each on its own page. */
+const CHECKS = [["research-report", "Blind check"], ["second-search", "Second search"], ["two-lists", "A list made by people"]] as const;
+export const Checks = ({ here }: { here: (typeof CHECKS)[number][0] }) => <nav className="checks" aria-label="The three checks">{CHECKS.map(([id, text]) => <a key={id} href={`#${id}`} aria-current={id === here ? "page" : undefined}>{text}</a>)}</nav>;
 
 /** One receipt, printed: the day, the step, the exact words and the way to the document. */
 export function Slip({ d, s }: { d: Drug | null; s: Step | null }) {

@@ -1,7 +1,7 @@
 // Reads the table of the drug paper and writes merged/rows.json, the only data the combined site uses.
 //   npm run import -- ../../../epistemic-receipts-narrow      (the folder of the private repository with data/ and docs/)
-// It changes no date, quote or link. It takes the signs at the start of a note apart, compares the blind check with the
-// numbers in its own report, and stops if anything in the table does not add up.
+// It changes no date, quote or link. It takes the signs at the start of a note apart, compares the blind check, the second
+// search and the comparison with a list made by people with their own reports, and stops if anything does not add up.
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
@@ -101,12 +101,45 @@ for (const l of later.split("\n")) {
   decided.push([g, m[2], c[c.length - 1]]);
 }
 
+// ── The second search for the first papers, the papers that a person has to open, and the list made by people ──
+/** A dated row that a second search moved: drug, step, the date before, the date now, why. */
+const moved = [], after = (report.split(/^## Changed later by the second search\s*$/m)[1] ?? "").split(/^## /m)[0];
+for (const l of after.split("\n")) {
+  const c = l.split("|").map((v) => v.trim()).slice(1, -1), m = /^(.+) ([a-g])$/.exec(c[0] ?? "");
+  if (!m || c.length < 4) continue;
+  const g = names.find((v) => v === m[1] || v.startsWith(`${m[1]} `)), now = trails.find((r) => r.drug === g && r.step === m[2])?.date;
+  if (!g || now !== c[2]) wrong.push(`second search: ${c[0]} is ${now} in the table and ${c[2]} in the report`);
+  moved.push([g, m[2], c[1] === NONE ? "" : c[1], c[2], c[3]]);
+}
+const works = table("docs/paper/second-search.csv"), papers = table("data/library.csv"), hand = table("docs/paper/onakpoya.csv"), summary = read("docs/paper/second-search.md");
+const says = (line) => { const l = summary.split("\n").find((v) => v.startsWith(`| ${line}`)) ?? ""; return l.split("|").slice(2, 4).map((v) => +v.replace(/[ ,]/g, "")); };
+const step = (s) => works.filter((w) => w.step === s), open = (s) => step(s).filter((w) => w.decision.startsWith("opened")).length;
+["a", "c"].forEach((s, i) => {
+  for (const [line, n] of [["Works listed", step(s).length], ["Papers opened that don't count", open(s)], ["Rows changed", moved.filter((m) => m[1] === s).length], ["Lines on the sheet Library", papers.filter((p) => p.step === s).length]]) if (says(line)[i] !== n) wrong.push(`second search, step ${s}, ${line}: the report says ${says(line)[i]}, the files give ${n}`);
+});
+const search = { names: table("data/names.csv").length, a: [step("a").length, open("a")], c: [step("c").length, open("c")] };
+const library = papers.map((p) => {
+  const row = trails.find((r) => r.drug === p.drug && r.step === p.step);
+  if (!row || row.date !== p["date in the table"]) wrong.push(`library: ${p.drug} ${p.step} is ${row?.date} in the table and ${p["date in the table"]} on the list`);
+  if (!/^https?:\/\//.test(p.link)) wrong.push(`library: ${p.drug} ${p.step} has no link`);
+  return [p.drug, p.step, p.paper, p.link, p["date it would give"], p.question, p["answer that changes the date"]];
+});
+const oxford = hand.map((h) => {
+  for (const [s, ours, gap, theirs] of [["c", "ours: step c", "c: ours minus theirs, in years", "theirs: first report of the reaction"], ["e", "ours: step e", "e: ours minus theirs, in years", "theirs: first withdrawal anywhere"]]) {
+    const date = trails.find((r) => r.drug === h.drug && r.step === s)?.date;
+    if (date !== h[ours]) wrong.push(`the list made by people: ${h.drug} ${s} is ${date} in the table and ${h[ours]} in the comparison`);
+    if (h[theirs] && date !== NONE && +h[gap] !== +date.slice(0, 4) - +h[theirs]) wrong.push(`the list made by people: ${h.drug} ${s} is ${h[gap]} years apart by the comparison`);
+  }
+  return [h.drug, h["their name"], h["theirs: first report of the reaction"], h["theirs: first withdrawal anywhere"], h["reason for c"], h["reason for e"]];
+});
+if (hand.length !== names.length) wrong.push(`the list made by people: ${hand.length} lines for ${names.length} drugs`);
+
 const from = (() => { try { return execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return process.argv[3] ?? ""; } })();
 const left = list.filter((x) => x.counts !== "yes").map((x) => [x.entry, x["FDA's wording"], x["why not"]]);
 
 for (const t of look) console.log("look:", t);
 if (wrong.length) { for (const t of wrong) console.error("WRONG:", t); process.exit(1); }
 const json = (v) => JSON.stringify(v);
-fs.writeFileSync(new URL("./rows.json", import.meta.url), `{"from":${json(from)},"drugs":[\n${drugs.map((d) => json({ ...d, s: undefined }).slice(0, -1) + `,"s":[\n${d.s.map(json).join(",\n")}]}`).join(",\n")}\n],"check":[\n${check.map(json).join(",\n")}\n],"decided":[\n${decided.map(json).join(",\n")}\n],"left":[\n${left.map(json).join(",\n")}\n]}\n`);
+fs.writeFileSync(new URL("./rows.json", import.meta.url), `{"from":${json(from)},"drugs":[\n${drugs.map((d) => json({ ...d, s: undefined }).slice(0, -1) + `,"s":[\n${d.s.map(json).join(",\n")}]}`).join(",\n")}\n],"check":[\n${check.map(json).join(",\n")}\n],"decided":[\n${decided.map(json).join(",\n")}\n],"left":[\n${left.map(json).join(",\n")}\n],"moved":[\n${moved.map(json).join(",\n")}\n],"search":${json(search)},"library":[\n${library.map(json).join(",\n")}\n],"oxford":[\n${oxford.map(json).join(",\n")}\n]}\n`);
 const found = drugs.flatMap((d) => d.s).filter((s) => s[1]);
-console.log(`${drugs.length} drugs, ${found.length} dated steps, ${drugs.flatMap((d) => d.s).length - found.length} not found, ${check.length} differences in the blind check, ${decided.length} rows decided later, ${left.length} entries left out, from ${from || "an unknown commit"}`);
+console.log(`${drugs.length} drugs, ${found.length} dated steps, ${drugs.flatMap((d) => d.s).length - found.length} not found, ${check.length} differences in the blind check, ${decided.length} rows decided later, ${left.length} entries left out, ${search.a[0] + search.c[0]} works in the second search, ${moved.length} dates moved by it, ${library.length} papers for the library, from ${from || "an unknown commit"}`);

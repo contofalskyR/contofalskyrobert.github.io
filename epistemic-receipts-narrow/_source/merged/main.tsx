@@ -4,15 +4,16 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ALL_STEPS, COUNTS, SIGNED, byId } from "./data";
 import { Dates, DrugPage, Drugs, Home, Methods, NotFound, ReceiptPage, References, Report, Search } from "./pages";
+import { Second, TwoLists } from "./checks";
 import { RefTip } from "./parts";
 import { lower } from "./path";
 import { useRoute, type Route, type View } from "./route";
 
-const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Settling curves", ["drugs", "drug", "receipt"]], ["#dates", "Dates", ["dates"]], ["#research-report", "Research Report", ["report"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
+const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#drugs", "Settling curves", ["drugs", "drug", "receipt"]], ["#dates", "Dates", ["dates"]], ["#research-report", "Research Report", ["report", "second", "lists"]], ["#methods", "Methods", ["methods"]], ["#references", "References", ["references"]], ["#search", "Search", ["search"]]];
 const drugOf = (r: Route) => (r.view === "drug" ? byId(r.id) : r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.d ?? null : null);
 function nameOf(r: Route) {
   const d = drugOf(r), s = r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.s : null;
-  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "Settling curves", dates: "All dates", search: "Search", report: "Research Report", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
+  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "Settling curves", dates: "All dates", search: "Search", report: "Research Report", second: "Second search", lists: "Two lists", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
 }
 
 function Look() {
@@ -30,6 +31,8 @@ function Page({ r }: { r: Route }) {
     case "receipt": return <ReceiptPage id={r.id} />;
     case "search": return <Search />;
     case "report": return <Report />;
+    case "second": return <Second />;
+    case "lists": return <TwoLists />;
     case "methods": return <Methods />;
     case "references": return <References at={r.at} />;
     default: return <NotFound />;
