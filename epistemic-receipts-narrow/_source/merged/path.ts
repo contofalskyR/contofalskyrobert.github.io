@@ -114,7 +114,7 @@ export const tally = (day: number) => { const n = Object.fromEntries(SITUATIONS.
 /** The drugs in each situation on one day, without the empty ones. */
 export const told = (day: number) => SITUATIONS.map((s) => ({ ...s, drugs: DRUGS.filter((d) => situation(d, day) === s.key).sort((a, b) => a.brand.localeCompare(b.brand)) })).filter((s) => s.drugs.length > 0);
 const ONE: Record<Situation, string> = { evidence: "was on sale with the harm published and no warning on record.", warned: "was on sale with a warning on the label.", back: "was back on sale for some patients.", calm: "was on sale, with no doubt on record.", loose: "was on sale or already gone. Nobody announced the end of its sale.", pulled: "was off the market and still approved.", noend: "was off the market. No end of its approval was found.", partly: "was off the market, and its approval had ended for some of the products.", before: "was not approved yet, as far as the record shows.", ended: "was off the market and no longer approved." };
-export const sayOne = (d: Drug, day: number) => `${d.brand} ${ONE[situation(d, day)]}`;
+export const sayOne = (d: Drug, now: Situation) => `${d.brand} ${ONE[now]}`;
 /** All dated steps in the order in which they happened. */
 export const EVENTS = DRUGS.flatMap((d) => d.steps.map((s) => ({ d, s }))).sort((p, q) => at(p.s.date) - at(q.s.date) || p.d.id.localeCompare(q.d.id));
 
