@@ -1,15 +1,21 @@
 // Small pieces that several pages use.
 import { useEffect, useState, type ReactNode } from "react";
-import { DRUGS, type Axis } from "../drugs/data";
-import { REFS } from "../journal/refs";
-import { hue } from "./figures";
-import { AXIS_WORD } from "./path";
+import { DRUGS, type Axis, type Step } from "./data";
+import { hue } from "./lanes";
+import { AXIS_WORD, when } from "./path";
+import { REFS } from "./refs";
 
-/** A status is always a colored square and its word. */
+/** A status is always a colored dot and its word. */
 export const Status = ({ axis, children }: { axis: Axis; children?: ReactNode }) => <span className="status"><span aria-hidden="true" style={{ background: hue(axis) }} />{children ?? AXIS_WORD[axis]}</span>;
 
 /** A journal notice changes no status. It has the open diamond of the figures. */
 export const Flag = ({ children }: { children: ReactNode }) => <span className="status flag"><span aria-hidden="true" />{children}</span>;
+
+/** "by 30 April 1963" where the record only shows that a step had happened by that day. */
+export const dated = (s: Step, short = false) => `${s.latest ? "by " : ""}${when(s.date, short)}`;
+
+/** Links written out in a note become links that name their site. */
+export const Linked = ({ children }: { children: string }) => <>{children.split(/(https?:\/\/[^\s]+)/).map((p, i) => { if (i % 2 === 0) return p; const [, url, rest] = /^(.*?)([).,;:]*)$/.exec(p)!, open = (url.match(/\(/g) ?? []).length > (url.match(/\)/g) ?? []).length && rest.startsWith(")") ? 1 : 0; return <span key={i}><a href={url + rest.slice(0, open)}>{new URL(url).hostname.replace(/^www\./, "")}</a>{rest.slice(open)}</span>; })}</>;
 
 export const Table = ({ n, title, note, children, className = "" }: { n: number; title: string; note?: ReactNode; children: ReactNode; className?: string }) => (
   <div className={`table ${className}`} id={`table-${n}`}>
@@ -21,10 +27,10 @@ export const Table = ({ n, title, note, children, className = "" }: { n: number;
 
 export function csv() {
   const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  const rows = [["drug", "brand", "step", "date", "status after it", "what changed", "exact words", "document", "kind of record", "link", "notes"]];
+  const rows = [["drug", "name here", "step", "date", "by this date", "status after it", "what changed", "exact words", "document", "kind of record", "link", "notes", "why a person has to open it"]];
   for (const d of DRUGS) {
-    for (const s of d.steps) rows.push([d.name, d.brand, s.name, s.date, s.key === "g" ? "no change" : AXIS_WORD[s.toAxis].toLowerCase(), s.reason, s.quote, s.title, s.kind, s.url, s.note]);
-    for (const m of d.missing) rows.push([d.name, d.brand, m.name, "not found", "", "", "", "", "", "", m.note]);
+    for (const s of d.steps) rows.push([d.g, d.brand, s.name, s.date, s.latest ? "yes" : "", s.key === "g" ? "no change" : AXIS_WORD[s.toAxis].toLowerCase(), s.reason, s.quote, s.title, s.kind, s.url, s.note, s.hand]);
+    for (const m of d.missing) rows.push([d.g, d.brand, m.name, "not found", "", "", "", "", "", "", "", m.note, ""]);
   }
   const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(q).join(",")).join("\n") + "\n"], { type: "text/csv" })), a = document.createElement("a");
   a.href = url; a.download = "epistemic-receipts-drugs.csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);

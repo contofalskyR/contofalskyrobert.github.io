@@ -1,50 +1,112 @@
-// The board: every drug with its four lanes, and one day drawn through all of them. Left of the line is what had
-// happened by that day; the rest is dimmed, because nobody knew it yet. The slip below it is the last receipt before the
-// day. The switch shows the same drugs as the FDA's list has them: a state, without the path.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { DRUGS, stepOf, type Drug } from "../drugs/data";
-import { BoardPrint, hue, iso, saveFigure } from "./figures";
-import { EVENTS, LANES, LANE_OF, N, answers, at, endOf, lower, sayDay, spans, told, when } from "./path";
+// The board: one row per drug, and one day drawn through all of them. Left of the line is what had happened by that day;
+// the rest is dimmed, because nobody knew it yet. A row opens into the four lanes behind it. The shape on top counts the
+// rows on every day: drugs on sale above the line, drugs that were gone but still approved below it. The switch shows the
+// same drugs as the FDA's list has them: a state, without the path.
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { DRUGS, byId, type Axis, type Drug, type Step } from "./data";
+import { BoardPrint, saveFigure } from "./figures";
+import { Bar, Hole, LaneBars, hue } from "./lanes";
+import { EVENTS, LANES, N, SOLD, STRIP, answers, at, iso, line, lower, marks, pos, sayOne, situation, told, unpos, when, type Situation } from "./path";
+import { SHAPE, layerPath } from "./shape";
 
-const ROWS = [...DRUGS].sort((a, b) => at(stepOf(a, "b").date) - at(stepOf(b, "b").date));
-const T0 = Math.floor(at(EVENTS[0].s.date)) - 0.6, T1 = Math.ceil(Math.max(...DRUGS.map((d) => at(endOf(d))))) + 0.6;
-/** The day the board rests on: on it the five drugs were in four different situations. */
-const REST = "2002-01-01";
-const LAW: Record<string, string> = { vioxx: "Rofecoxib", baycol: "Cerivastatin sodium", rezulin: "Troglitazone", meridia: "Sibutramine hydrochloride", seldane: "Terfenadine" };
+/** The day the board rests on, and the drug that is open on it: the harm was in print and the label said nothing. */
+const REST = "2002-01-01", FIRST = "vioxx";
 const LIST = "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-216/subpart-B/section-216.24";
-
-const clamp = (y: number) => Math.max(T0, Math.min(T1, y));
-/** What the words on the board depend on: the answers of every drug, and the last receipt. */
+const START = at(EVENTS[0].s.date), END = unpos(1);
+const clamp = (y: number) => Math.max(START, Math.min(END, y)), pct = (p: number) => `${(p * 100).toFixed(3)}%`;
 const last = (y: number) => EVENTS.reduce((n, e, i) => (at(e.s.date) <= y + 1e-6 ? i : n), -1);
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let shown = false;
+let shown = false, kept: string | null = FIRST;
+
+/** The numbers beside the shape leave out the striped part, whose end nobody announced or nobody found. */
+const SURE = SOLD.filter((s) => s !== "loose");
+
+// ── The order of the rows ──
+type Order = "removal" | "approval" | "doubt" | "name";
+/** Years on sale in doubt, as far as the sale is shown. */
+const doubted = (d: Drug) => { const m = marks(d); return m.doubt === undefined ? 0 : m.sure - Math.max(m.b, m.doubt); };
+const ORDERS: [Order, string, (p: Drug, q: Drug) => number][] = [
+  ["removal", "Last to leave the market", (p, q) => marks(q).e - marks(p).e || p.brand.localeCompare(q.brand)],
+  ["approval", "Last to be approved", (p, q) => marks(q).b - marks(p).b || p.brand.localeCompare(q.brand)],
+  ["doubt", "Longest on sale in doubt", (p, q) => doubted(q) - doubted(p)],
+  ["name", "A to Z", (p, q) => p.brand.localeCompare(q.brand)],
+];
+const BY_ENTRY = [...DRUGS].sort((p, q) => p.entry.replace(/^[\d,′-]+/, "").localeCompare(q.entry.replace(/^[\d,′-]+/, "")));
+
+// ── The shape on top ──
+const Mass = memo(function Mass({ W, k }: { W: number; k: number }) {
+  const { UP, DOWN, TOP, LOW } = SHAPE, base = TOP * k + 1, H = base + LOW * k + 2, x = (y: number) => pos(y) * W;
+  return (
+    <svg className="mass" width={W} height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>{(["CONTESTED", "REVERSED"] as Axis[]).map((a) => <pattern key={a} id={`stripe-${a}`} width={5} height={5} patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width={5} height={5} fill={hue(a)} opacity={0.18} /><rect width={2} height={5} fill={hue(a)} /></pattern>)}</defs>
+      {UP.map((l, i) => <path key={`u${i}`} d={layerPath(UP, i, x, (n) => base - n * k)} fill={l.open ? `url(#stripe-${l.axis})` : hue(l.axis)} />)}
+      {DOWN.map((l, i) => <path key={`d${i}`} d={layerPath(DOWN, i, x, (n) => base + 1 + n * k)} fill={l.open ? `url(#stripe-${l.axis})` : hue(l.axis)} />)}
+      <line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke="var(--ink)" strokeWidth={1} />
+    </svg>
+  );
+});
+
+// ── One row ──
+const Row = memo(function Row({ d, now, open, day, slip, onName }: { d: Drug; now: Situation; open: boolean; day: number; slip: Step | null; onName: (id: string) => void }) {
+  const said = open ? answers(d, day) : null, m = marks(d);
+  return (
+    <li className={`row${open ? " open" : ""}${m.a !== undefined && m.a < 1935 ? " aged" : ""}`} data-id={d.id}>
+      <button type="button" className="name" aria-expanded={open} onClick={() => onName(d.id)}>
+        <span className={`light ${now}`} aria-hidden="true" /><span className="brand-name">{d.brand}</span> <span className="generic">{d.name}</span>
+        <span className="sr">. {sayOne(d, day)}</span>
+      </button>
+      <div className="lane one" aria-hidden="true">
+        {m.a !== undefined && m.a < 1935 && <span className="since">{Math.floor(m.a)}</span>}
+        {line(d).map((s, i) => <Bar key={i} s={s} />)}{d.steps.map((s) => <Hole key={s.id} d={d} s={s} thin />)}
+        <span className="law"><b>{d.entry}</b> {d.law}</span>
+      </div>
+      {open && (
+        <div className="four"><div>
+          {LANES.map(({ key, name }) => (
+            <div key={key} className="quarter"><span className="lane-name">{name}</span><div className="lane" aria-hidden="true"><LaneBars d={d} lane={key} />{said![key] && <span className={`says on-day${pos(day) > 0.8 ? " flip" : pos(day) > 0.52 ? " early" : ""}`}>{said![key]!.word}</span>}</div></div>
+          ))}
+          <div className="inline"><Slip d={d} s={slip} /></div>
+          <p className="foot"><a href={`#drug-${d.id}`}>Open the page of {d.brand}</a></p>
+        </div></div>
+      )}
+    </li>
+  );
+});
+
+function Slip({ d, s }: { d: Drug | null; s: Step | null }) {
+  if (!d) return null;
+  if (!s) return <div className="slip none"><p className="slip-top"><span>{d.brand}</span><span>No receipt yet</span></p></div>;
+  return (
+    <div className="slip" key={s.id}>
+      <p className="slip-top"><span>Receipt {d.steps.indexOf(s) + 1} of {d.steps.length}</span><span>{s.latest && "by "}{when(s.date)}</span></p>
+      <p className="slip-what"><b>{d.brand}</b>, {lower(s.name)}</p>
+      <q>{s.quote}</q>
+      <p className="slip-links"><a href={`#receipt-${s.id}`}>Open the receipt</a><a href={s.url}>Open the document</a></p>
+    </div>
+  );
+}
 
 export function Board({ day }: { day: string }) {
   const start = /^\d{4}-\d{2}-\d{2}$/.test(day) ? clamp(at(day)) : at(REST);
   const [intro] = useState(() => { const first = !shown && !day && !still(); shown = true; return first; });
-  const [path, setPath] = useState(!intro), [playing, setPlaying] = useState(false), [i, setI] = useState(() => last(start)), [W, setW] = useState(1080), [pad, setPad] = useState(26);
-  // The drug whose receipt is on the slip: the one under the pointer, or the one that moved last, or the first one told.
-  const [near, setNear] = useState<string | null>(null), [moved, setMoved] = useState(false), [pick, setPick] = useState<number | null>(null);
-  const box = useRef<HTMLDivElement>(null), clip = useRef<SVGRectElement>(null), line = useRef<SVGGElement>(null), pill = useRef<SVGTextElement>(null), head = useRef<HTMLHeadingElement>(null), range = useRef<HTMLInputElement>(null);
-  const y = useRef(start), seen = useRef(i), frame = useRef(0), timer = useRef(0), drag = useRef(false);
-
-  const phone = W < 700, L = phone ? 58 : 176, R = phone ? 10 : 104, P = 13, H = phone ? 8 : 8.6, title = phone ? 21 : 0, block = title + 4 * P + (phone ? 13 : 20), top = 38, bottom = top + ROWS.length * block, X = L + (W - L - R);
-  const x = (v: number) => L + ((v - T0) / (T1 - T0)) * (W - L - R), place = useRef(x);
-  place.current = x;
-  const lane = (row: number, k: number) => top + row * block + title + k * P + P / 2;
+  const [path, setPath] = useState(!intro), [playing, setPlaying] = useState(false), [i, setI] = useState(() => last(start)), [W, setW] = useState(640), [order, setOrder] = useState<Order>("removal");
+  const [open, setOpen] = useState<string | null>(kept), [pick, setPick] = useState<string | null>(null);
+  const box = useRef<HTMLElement>(null), main = useRef<HTMLDivElement>(null), plot = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), head = useRef<HTMLHeadingElement>(null), range = useRef<HTMLInputElement>(null);
+  const y = useRef(start), seen = useRef(i), frame = useRef(0), timer = useRef(0), drag = useRef<{ x: number; y: number; id: string | null; on: boolean } | null>(null), tops = useRef<Map<string, number> | null>(null), held = useRef<{ id: string; top: number } | null>(null);
 
   /** Moves the line. Only a change of the words redraws the rest. */
   const show = useCallback((v: number) => {
     y.current = clamp(v);
-    const px = place.current(y.current), date = iso(y.current), n = last(y.current);
-    clip.current?.setAttribute("width", String(Math.max(0, px)));
-    line.current?.setAttribute("transform", `translate(${px.toFixed(1)} 0)`);
+    const date = iso(y.current), n = last(y.current);
+    // Only what moves with the day gets the number, because every element below it would have to be styled anew.
+    const p = pos(y.current).toFixed(5);
+    for (const el of box.current!.querySelectorAll<HTMLElement>(".on-day")) el.style.setProperty("--p", p);
     if (pill.current) pill.current.textContent = when(date, true);
     if (head.current) head.current.textContent = `On ${when(date)}`;
-    if (range.current) { range.current.value = String(Math.round(y.current * 1000)); range.current.setAttribute("aria-valuetext", `${when(date)}. ${sayDay(y.current).map((s) => s.text).join(" ")}`); }
+    if (range.current) { range.current.value = String(Math.round(pos(y.current) * 1e4)); range.current.setAttribute("aria-valuetext", `${when(date)}. ${told(y.current).map((t) => `${t.drugs.length} ${t.text}`).join(". ")}.`); }
     if (n !== seen.current) { seen.current = n; setI(n); }
   }, []);
-  useLayoutEffect(() => { const el = box.current!, fit = () => { const p = parseFloat(getComputedStyle(el).paddingLeft); setPad(p); setW(el.clientWidth - 2 * p); }, o = new ResizeObserver(fit); fit(); o.observe(el); return () => o.disconnect(); }, []);
+  useLayoutEffect(() => { const el = plot.current!, fit = () => setW(Math.max(120, el.clientWidth)), o = new ResizeObserver(fit); fit(); o.observe(el); return () => o.disconnect(); }, []);
   useLayoutEffect(() => { show(y.current); });
 
   const stop = useCallback(() => { cancelAnimationFrame(frame.current); clearTimeout(timer.current); setPlaying(false); }, []);
@@ -52,104 +114,131 @@ export function Board({ day }: { day: string }) {
   const settle = useCallback(() => { try { history.replaceState({ y: Math.round(window.scrollY) }, "", `#day-${iso(y.current)}`); } catch { /* the page works without it */ } }, []);
   const glide = useCallback((to: number, ms: number, done?: () => void) => {
     cancelAnimationFrame(frame.current);
-    const from = y.current, t0 = performance.now();
+    const from = pos(y.current), end = pos(clamp(to)), t0 = performance.now();
     if (still() || ms === 0) { show(to); done?.(); return; }
-    const tick = (t: number) => { const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; show(from + (to - from) * e); if (p < 1) frame.current = requestAnimationFrame(tick); else done?.(); };
+    const tick = (t: number) => { const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; show(p < 1 ? unpos(from + (end - from) * e) : to); if (p < 1) frame.current = requestAnimationFrame(tick); else done?.(); };
     frame.current = requestAnimationFrame(tick);
   }, [show]);
+  /** Runs through the years at an even pace along the scale. */
   const run = useCallback((from: number, done?: () => void) => {
-    cancelAnimationFrame(frame.current); setPath(true); setPlaying(true); setMoved(true); setPick(null); setNear(null); show(from);
+    cancelAnimationFrame(frame.current); setPath(true); setPlaying(true); setPick(null); show(from);
     let t0 = performance.now();
-    const tick = (t: number) => { show(y.current + Math.min(0.5, ((t - t0) / 1000) * 4.6)); t0 = t; if (y.current < T1) frame.current = requestAnimationFrame(tick); else { setPlaying(false); done?.(); } };
+    const tick = (t: number) => { show(unpos(pos(y.current) + Math.min(0.012, (t - t0) / 12500))); t0 = t; if (pos(y.current) < 0.9999) frame.current = requestAnimationFrame(tick); else { setPlaying(false); done?.(); } };
     frame.current = requestAnimationFrame(tick);
   }, [show]);
   // The first visit starts with the list, opens it into the paths, runs through the years and settles on one day.
   useEffect(() => {
     if (!intro) return;
-    show(T0);
-    timer.current = window.setTimeout(() => { setPath(true); timer.current = window.setTimeout(() => run(T0, () => { timer.current = window.setTimeout(() => { setMoved(false); glide(at(REST), 1100); }, 500); }), 750); }, 1900);
+    show(START);
+    timer.current = window.setTimeout(() => { move(); setPath(true); timer.current = window.setTimeout(() => run(START, () => { timer.current = window.setTimeout(() => glide(at(REST), 1400), 700); }), 900); }, 2100);
     return () => { cancelAnimationFrame(frame.current); clearTimeout(timer.current); };
   }, []); // eslint-disable-line
   useEffect(() => () => { cancelAnimationFrame(frame.current); clearTimeout(timer.current); }, []);
 
-  const open = (n: number, ms: number) => { stop(); setPath(true); setMoved(true); setNear(null); setPick(n); glide(at(EVENTS[n].s.date), ms, settle); };
-  const step = (by: number) => { const now = pick ?? last(y.current), on = pick !== null || (now >= 0 && Math.abs(at(EVENTS[now].s.date) - y.current) < 1e-3); open(Math.max(0, Math.min(EVENTS.length - 1, by < 0 && !on ? now : now + by)), 420); };
-  const toEvent = (id: string) => open(EVENTS.findIndex((e) => e.s.id === id), 300);
+  // ── The rows and their order. A row that changes its place travels there. ──
+  const rows = useMemo(() => (path ? [...DRUGS].sort(ORDERS.find(([k]) => k === order)![2]) : BY_ENTRY), [path, order]);
+  const move = () => { tops.current = new Map([...main.current!.querySelectorAll<HTMLElement>(".row")].map((el) => [el.dataset.id!, el.offsetTop])); };
+  useLayoutEffect(() => {
+    const was = tops.current; tops.current = null;
+    if (!was || still()) return;
+    for (const el of main.current!.querySelectorAll<HTMLElement>(".row")) { const dy = (was.get(el.dataset.id!) ?? el.offsetTop) - el.offsetTop; if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.2,.7,.2,1)" }); }
+  }, [rows]);
+
+  // The drug that is open stays open when the reader comes back from another page.
+  useEffect(() => { kept = open; }, [open]);
+  /** The row that the reader pressed stays under the finger, although another row above it closes. */
+  const hold = useCallback((id: string) => { const el = main.current?.querySelector(`[data-id="${id}"]`); held.current = el ? { id, top: el.getBoundingClientRect().top } : null; }, []);
+  useLayoutEffect(() => { const was = held.current, el = was && main.current?.querySelector(`[data-id="${was.id}"]`); held.current = null; if (el) { const by = el.getBoundingClientRect().top - was!.top; if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: "instant" }); } }, [open]);
+  const shownDrug = path && open ? byId(open) : null;
+  const lastOf = (d: Drug) => d.steps.filter((s) => at(s.date) <= y.current + 1e-6).pop() ?? null;
+  const ev = EVENTS[i], slipDrug = shownDrug ?? ev?.d ?? null, slip = shownDrug ? shownDrug.steps.find((s) => s.id === pick) ?? lastOf(shownDrug) : ev?.s ?? null;
+
+  const go = useCallback((d: Drug, s: Step, ms: number) => { stop(); setPath(true); setOpen(d.id); setPick(s.id); glide(at(s.date), ms, settle); }, [stop, glide, settle]);
+  /** One receipt on or back: within the drug that is open, or among all of them. */
+  const step = (by: number) => {
+    const v = shownDrug ? shownDrug.steps.map((s) => ({ d: shownDrug, s })) : EVENTS, now = pick ? v.findIndex((e) => e.s.id === pick) : v.reduce((n, e, k) => (at(e.s.date) <= y.current + 1e-6 ? k : n), -1), on = now >= 0 && (pick !== null || Math.abs(at(v[now].s.date) - y.current) < 1e-3);
+    const to = v[Math.max(0, Math.min(v.length - 1, by < 0 && !on ? now : now + by))];
+    if (shownDrug) go(to.d, to.s, 420); else { stop(); setPath(true); glide(at(to.s.date), 420, settle); }
+  };
   /** The reader chose a day and not a receipt. */
-  const free = () => { stop(); setMoved(false); setPick(null); };
-  const rowAt = (e: PointerEvent) => { const r = Math.floor((e.clientY - box.current!.querySelector("svg")!.getBoundingClientRect().top - top + 7) / block); setNear(ROWS[r]?.id ?? null); };
-  const fromX = (e: PointerEvent) => { const r = box.current!.querySelector("svg")!.getBoundingClientRect(); return T0 + ((e.clientX - r.left - L) / (W - L - R)) * (T1 - T0); };
-  const keys = (e: KeyboardEvent) => { const by = { ArrowRight: 1 / 12, ArrowUp: 1 / 12, ArrowLeft: -1 / 12, ArrowDown: -1 / 12, PageUp: 1, PageDown: -1 }[e.key], to = e.key === "Home" ? T0 : e.key === "End" ? T1 : by === undefined ? null : y.current + by; if (to === null) return; e.preventDefault(); free(); show(to); settle(); };
+  const free = () => { stop(); setPick(null); };
+  const onName = useCallback((id: string) => { hold(id); setPick(null); setOpen((was) => (was === id ? null : id)); }, [hold]);
+  const find = (id: string) => { setPick(null); setOpen(id); requestAnimationFrame(() => main.current?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: still() ? "instant" : "smooth" })); };
 
-  const lastOf = (id: string | undefined) => EVENTS.slice(0, i + 1).filter((e) => e.d.id === id).pop();
-  const ev = (near ? lastOf(near) : undefined) ?? (pick !== null ? EVENTS[pick] : moved ? EVENTS[i] : told(y.current).map((d) => lastOf(d.id)).find(Boolean)), flip = phone && x(y.current) > W - 104, ticks = Array.from({ length: 60 }, (_, k) => 1970 + k).filter((v) => v > T0 && v < T1);
-  const layer = (lit: boolean) => ROWS.map((d, r) => (
-    <g key={d.id} className="lanes" style={{ transitionDelay: `${r * 70}ms` }}>
-      {LANES.map(({ key }, k) => spans(d)[key].map((s) => {
-        const a = x(at(s.from)), w = Math.max(1, x(at(s.to)) - a), cy = lane(r, k);
-        return <g key={key + s.word}>{lit && <rect x={a - 1} y={cy - H / 2 - 3} width={w + 2} height={H + 6} rx={5} fill={hue(s.axis)} opacity={0.16} />}<rect x={a} y={cy - H / 2} width={w} height={H} fill={hue(s.axis)} /></g>;
-      }))}
-      {d.steps.map((s) => {
-        const cx = x(at(s.date)), cy = lane(r, LANES.findIndex((l) => l.key === LANE_OF[s.key]));
-        return <g key={s.id} className={lit ? "dot" : ""} onPointerDown={lit ? (e) => { e.stopPropagation(); toEvent(s.id); } : undefined}>{s.key === "g" ? <path d={`M${cx} ${cy - 5.4}l4.8 5.4-4.8 5.4-4.8-5.4z`} fill="var(--board)" stroke="var(--ink)" strokeWidth={1.4} /> : <circle cx={cx} cy={cy} r={5.2} fill={hue(s.toAxis)} stroke="var(--board)" strokeWidth={1.8} />}{lit && <title>{`${d.brand}, ${lower(s.name)}, ${when(s.date)}`}</title>}</g>;
-      })}
-    </g>
-  ));
+  const fromX = (x: number) => { const r = plot.current!.getBoundingClientRect(); return unpos(Math.max(0, Math.min(1, (x - r.left) / r.width))); };
+  const down = (e: PointerEvent) => {
+    const el = e.target as Element, id = el.closest<HTMLElement>(".row")?.dataset.id ?? null;
+    if (e.button !== 0 || !path || !el.closest(".lane, .plot") || el.closest("a, button")) return;
+    drag.current = { x: e.clientX, y: e.clientY, id, on: false };
+    if (!id) { free(); drag.current.on = true; e.currentTarget.setPointerCapture(e.pointerId); show(fromX(e.clientX)); }
+  };
+  const moveTo = (e: PointerEvent) => {
+    const g = drag.current;
+    if (!g) return;
+    if (!g.on && Math.abs(e.clientX - g.x) > 4 && Math.abs(e.clientX - g.x) > Math.abs(e.clientY - g.y)) { g.on = true; free(); e.currentTarget.setPointerCapture(e.pointerId); }
+    if (g.on) show(fromX(e.clientX));
+  };
+  const up = (e: PointerEvent) => {
+    const g = drag.current; drag.current = null;
+    if (!g) return;
+    if (g.on) return settle();
+    // A click on a row asks what was the case for this drug on this day. Close to a hole it means that receipt.
+    const d = byId(g.id!)!, w = plot.current!.clientWidth, p = pos(fromX(e.clientX)), near = [...d.steps].sort((a, b) => Math.abs(pos(at(a.date)) - p) - Math.abs(pos(at(b.date)) - p))[0];
+    if (Math.abs(pos(at(near.date)) - p) * w < 8) { hold(d.id); return go(d, near, 260); }
+    hold(d.id); free(); setOpen(d.id); glide(fromX(e.clientX), 260, settle);
+  };
+  const keys = (e: KeyboardEvent) => { const by = { ArrowRight: 1 / 12, ArrowUp: 1 / 12, ArrowLeft: -1 / 12, ArrowDown: -1 / 12, PageUp: 1, PageDown: -1 }[e.key], to = e.key === "Home" ? START : e.key === "End" ? END : by === undefined ? null : y.current + by; if (to === null) return; e.preventDefault(); free(); show(to); settle(); };
 
+  const groups = told(y.current), k = W < 420 ? 1.6 : 2.4, sum = (keys: Situation[]) => groups.filter((g) => keys.includes(g.key)).reduce((n, g) => n + g.drugs.length, 0), sold = sum(SURE), gone = sum(["pulled"]);
+  const ticks = Array.from({ length: 8 }, (_, n) => 1950 + n * 10);
   return (
-    <figure id="fig-1" className={`board ${path ? "path" : "state"} ${playing ? "playing" : ""}`}>
+    <figure id="fig-1" ref={box} className={`board ${path ? "path" : "state"} ${playing ? "playing" : ""}`}>
       <div className="tools">
         <div className="switch" role="group" aria-label="How the status is stored">
-          <button type="button" aria-pressed={!path} onClick={() => { stop(); setPath(false); }}><b>State</b> <span>the FDA’s list</span></button>
-          <button type="button" aria-pressed={path} onClick={() => { stop(); setPath(true); }}><b>Path</b> <span>the receipts</span></button>
+          <button type="button" aria-pressed={!path} onClick={() => { stop(); move(); setPath(false); }}><b>State</b> <span>the FDA’s list</span></button>
+          <button type="button" aria-pressed={path} onClick={() => { stop(); move(); setPath(true); }}><b>Path</b> <span>the receipts</span></button>
         </div>
+        <label className="order">Order <select value={order} disabled={!path} onChange={(e) => { move(); setOrder(e.target.value as Order); }}>{ORDERS.map(([key, t]) => <option key={key} value={key}>{t}</option>)}</select></label>
         <div className="keys">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous receipt">‹</button>
-          <button type="button" className="play" onClick={() => { if (playing) { stop(); settle(); } else { stop(); run(y.current > T1 - 0.7 || !path ? T0 : y.current); } }}>{playing ? "Pause" : "Play the years"}</button>
-          <button type="button" onClick={() => step(1)} aria-label="Next receipt">›</button>
+          <button type="button" onClick={() => step(-1)} aria-label={shownDrug ? `Previous receipt of ${shownDrug.brand}` : "Previous receipt"} title={shownDrug ? `Previous receipt of ${shownDrug.brand}` : "Previous receipt"}>‹</button>
+          <button type="button" className="play" onClick={() => { if (playing) { stop(); settle(); } else { stop(); if (!path) move(); run(pos(y.current) > 0.985 || !path ? START : y.current); } }}>{playing ? "Pause" : "Play the years"}</button>
+          <button type="button" onClick={() => step(1)} aria-label={shownDrug ? `Next receipt of ${shownDrug.brand}` : "Next receipt"} title={shownDrug ? `Next receipt of ${shownDrug.brand}` : "Next receipt"}>›</button>
         </div>
       </div>
-      <div className="stage" ref={box}>
-        <svg width={W} height={bottom + 30} viewBox={`0 0 ${W} ${bottom + 30}`} role="group" aria-label={`Four lanes for each of ${N} drugs, from the first published trial to the end of the approval. Table 1 holds the same dates.`}>
-          <defs><clipPath id="lit"><rect ref={clip} x={0} y={0} width={0} height={bottom + 4} /></clipPath></defs>
-          {ROWS.map((d, r) => (
-            <g key={d.id} className={path && ev?.d.id === d.id ? "told" : ""}>
-              <rect className="row" x={-12} y={top + r * block - 7} width={W + 24} height={block - 6} rx={8} />
-              <a href={`#drug-${d.id}`} className="drug-name">{phone ? <text x={0} y={top + r * block + 13} className="brand-name">{d.brand}<tspan className="generic" dx={6}>{d.name}</tspan></text> : <><text x={0} y={lane(r, 0) + 9} className="brand-name">{d.brand}</text><text x={0} y={lane(r, 0) + 25} className="generic">{d.name}</text></>}</a>
-              {!path && (phone ? null : <text x={L + 4} y={lane(r, 0) + 16} className="law">{LAW[d.id]}: All drug products containing {LAW[d.id].toLowerCase()}.</text>)}
-              {!path && phone && <foreignObject x={0} y={top + r * block + 20} width={W} height={52}><p className="law">{LAW[d.id]}: All drug products containing {LAW[d.id].toLowerCase()}.</p></foreignObject>}
-              <g className="lane-names" aria-hidden="true">{LANES.map(({ key, name }, k) => <text key={key} x={L - 9} y={lane(r, k) + 3.6} textAnchor="end">{name}</text>)}</g>
-            </g>
-          ))}
-          <g className="years" aria-hidden="true">{ticks.map((t) => <g key={t}><line x1={x(t)} x2={x(t)} y1={bottom + 2} y2={bottom + (t % 5 ? 5 : 8)} />{t % (phone ? 10 : 5) === 0 && <text x={x(t)} y={bottom + 22} textAnchor="middle">{t}</text>}</g>)}<line x1={x(T0)} x2={X} y1={bottom + 2} y2={bottom + 2} /></g>
-          <g className="later" aria-hidden="true">{layer(false)}</g>
-          <g className="known" clipPath="url(#lit)" aria-hidden="true">{layer(true)}</g>
-          <rect className="grab" x={L - 4} y={0} width={W - L - R + 8} height={bottom + 26} onPointerDown={(e) => { free(); drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); rowAt(e); show(fromX(e)); }} onPointerMove={(e) => { if (playing) return; if (drag.current) show(fromX(e)); rowAt(e); }} onPointerLeave={(e) => { if (e.pointerType === "mouse" && !drag.current) setNear(null); }} onPointerUp={() => { drag.current = false; settle(); }} onPointerCancel={() => { drag.current = false; }} />
-          <g className="known hits" clipPath="url(#lit)" aria-hidden="true">{ROWS.map((d, r) => d.steps.map((s) => <circle key={s.id} cx={x(at(s.date))} cy={lane(r, LANES.findIndex((l) => l.key === LANE_OF[s.key]))} r={8} onPointerDown={(e) => { e.stopPropagation(); toEvent(s.id); }}><title>{`${d.brand}, ${lower(s.name)}, ${when(s.date)}`}</title></circle>))}</g>
-          <g ref={line} className="day" aria-hidden="true">
-            <line x1={0} x2={0} y1={26} y2={bottom + 2} />
-            <rect x={-46} y={2} width={92} height={24} rx={12} /><text ref={pill} x={0} y={18} textAnchor="middle" />
-            {ROWS.map((d, r) => { const a = answers(d, y.current), open = y.current < at(endOf(d)); return LANES.map(({ key }, k) => { const v = a[key]; return v && (open || key === "approval") ? <text key={d.id + key} className="says" x={flip ? -9 : 9} y={lane(r, k) + 3.8} textAnchor={flip ? "end" : "start"}>{v.word}</text> : null; }); })}
-          </g>
-        </svg>
-        <input ref={range} className="range" type="range" min={Math.round(T0 * 1000)} max={Math.round(T1 * 1000)} defaultValue={Math.round(start * 1000)} aria-label="Day" style={{ left: pad + L - 8, width: W - L - R + 16 }} onKeyDown={keys} onChange={(e) => { free(); show(+e.target.value / 1000); }} onPointerUp={settle} />
-      </div>
-      <div className="under">
-        <div className="words">
-          {path ? <><h2 key="day" ref={head} /><ul>{sayDay(y.current).map((s) => <li key={s.say} className={s.say}>{s.text}</li>)}</ul></>
-            : <><h2 key="list">What a list stores</h2><p>The <a href={LIST}>FDA’s list</a> gives each of these drugs one line. It says that the drug was withdrawn, without a date or a document.</p></>}
-        </div>
-        {path && (ev ? (
-          <div className="slip" key={playing ? "run" : ev.s.id}>
-            <p className="slip-top"><span>Receipt {EVENTS.indexOf(ev) + 1} of {EVENTS.length}</span><span>{when(ev.s.date)}</span></p>
-            <p className="slip-what"><b>{ev.d.brand}</b>, {lower(ev.s.name)}</p>
-            <q>{ev.s.quote}</q>
-            <p className="slip-links"><a href={`#receipt-${ev.s.id}`}>Open the receipt</a><a href={ev.s.url}>Open the document</a></p>
+      <div className="stage">
+        <div className="main" ref={main} onPointerDown={down} onPointerMove={moveTo} onPointerUp={up} onPointerCancel={() => { drag.current = null; }}>
+          <div className="ruler">
+            <p className="ruler-name"><span className="when-path"><b>{sold}</b> on sale</span><span className="when-path"><b>{gone}</b> gone, still approved</span><span className="when-state">21 CFR 216.24</span></p>
+            <div className="plot" ref={plot}>
+              <Mass W={W} k={k} />
+              <div className="years" aria-hidden="true"><i className="turn-mark" style={{ left: pct(STRIP) }} />{ticks.map((t) => <span key={t} className={t % 20 ? "odd" : ""} style={{ left: pct(pos(t)) }}>{t}</span>)}<span className="old" style={{ left: 0 }}>1830</span></div>
+              <p className="when-state">Drug products withdrawn or removed from the market for reasons of safety or effectiveness.</p>
+              <span className="veil on-day" /><span className="day-line on-day" /><span className="pill on-day" ref={pill} />
+              <input ref={range} className="range" type="range" min={0} max={10000} defaultValue={Math.round(pos(start) * 1e4)} aria-label="Day" onKeyDown={keys} onChange={(e) => { free(); show(unpos(+e.target.value / 1e4)); }} />
+            </div>
           </div>
-        ) : <div className="slip none"><p className="slip-top"><span>No receipt yet</span></p></div>)}
+          <ol className="rows">{rows.map((d) => <Row key={d.id} d={d} now={situation(d, y.current)} open={path && open === d.id} day={path && open === d.id ? y.current : 0} slip={path && open === d.id ? slip : null} onName={onName} />)}</ol>
+          <span className="veil below on-day" /><span className="day-line below on-day" />
+        </div>
+        <div className="panel">
+          {path ? (
+            <>
+              <h2 key="day" ref={head} />
+              <ul>{groups.map((g) => (
+                <li key={g.key} className={g.key}><p><b>{g.drugs.length}</b> {g.text}</p>
+                  {g.key !== "before" && g.key !== "ended" && <p className="names">{g.drugs.map((d, n) => <span key={d.id}>{n > 0 && ", "}<button type="button" aria-pressed={open === d.id} onClick={() => find(d.id)}>{d.brand}</button></span>)}</p>}
+                </li>
+              ))}</ul>
+              <Slip d={slipDrug} s={slip} />
+            </>
+          ) : <><h2 key="list">What a list stores</h2><p>The <a href={LIST}>FDA’s list</a> gives each of these {N} drugs one line. It says that the drug was withdrawn, without a date or a document. No day can be read from it.</p></>}
+        </div>
       </div>
       <figcaption>
-        <p><b>Fig. 1 | Four answers on any day.</b> Each drug has four lanes: published evidence of its harm, the label, the market and the FDA’s approval. A dot is a dated document. Everything right of the line is dimmed, because it had not happened yet. Diamonds are journal notices about a key paper. Sales are counted from the approval, because the launch is not one of the seven steps.</p>
+        <div>
+          <p className="legend"><span><i className="seg thin recorded" />before approval</span><span><i className="seg settled" />on sale, no doubt on record</span><span><i className="seg contested" />on sale, in doubt</span><span><i className="seg reversed" />gone, still approved</span><span><i className="seg contested open" />end not announced or not found</span><span><i className="hole" />a dated document</span></p>
+          <p><b>Fig. 1 | Fifty-four paths, and any day through them.</b> Each row is one drug, from its first published trial to the end of its approval. Click a row to open the four lanes behind it: the evidence, the label, the market and the approval. The shape on top counts the rows on every day, with the drugs on sale above the line and the drugs that were gone but still approved below it. Everything right of the day is dimmed, because it had not happened yet. The years before 1945 are squeezed.</p>
+        </div>
         <p className="files"><span>This day at print size</span> <button type="button" onClick={() => saveFigure(<BoardPrint day={y.current} />, `fig-1-${iso(y.current)}`, "svg")}>SVG</button> <button type="button" onClick={() => saveFigure(<BoardPrint day={y.current} />, `fig-1-${iso(y.current)}`, "png")}>PNG</button></p>
       </figcaption>
     </figure>

@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "check": "tsc -p tsconfig.json",
+    "import": "node merged/import.mjs",
     "build": "tsc -p tsconfig.json && node build.mjs"
   },
   "dependencies": {
