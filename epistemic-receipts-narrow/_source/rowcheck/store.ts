@@ -4,8 +4,8 @@ import type { Wrong } from "./planted";
 import { FROM, LOOK, ROWS, mistaken, type Row } from "./rows";
 
 export type Say = "yes" | "no" | "unsure" | "cant";
-/** `opened`: the document was opened from the page. `secs`: from seeing the row to the answer, ten minutes at most. */
-export type Answer = { a: Say; wrong: Wrong[]; says: string; at: string; secs: number; opened: boolean; print: string };
+/** `opened`: the document was opened from the page. `pic`: it was not, but the pieces of its page were shown. `secs`: from seeing the row to the answer, ten minutes at most. */
+export type Answer = { a: Say; wrong: Wrong[]; says: string; at: string; secs: number; opened: boolean; pic?: boolean; print: string };
 export type Found = Answer & { caught: boolean };
 /** `again`: rows for a second look, each with the letter of its reason. They come up before the rest. */
 export type Saved = { rows: Record<string, Answer>; planted: Record<string, Found>; again: [string, string][]; mix: boolean; filed: number };
@@ -49,7 +49,7 @@ export function pace(s: Saved): number | null {
 const HEAD = ["kind", "drug", "step", "date", "what changed", "exact words", "link", "answer", "what is wrong", "what the document says", "answered at", "seconds", "document opened", "planted mistake caught", "table"];
 const WORD: Record<Say, string> = { yes: "yes", no: "no", unsure: "not sure", cant: "could not open" };
 function line(kind: "row" | "planted", r: Row, x: Answer | Found) {
-  return [kind, r.d.g, r.key, r.date, r.what, r.words, r.url, WORD[x.a], x.wrong.join("; "), x.says, x.at, String(x.secs), x.opened ? "yes" : "no", kind === "planted" ? ((x as Found).caught ? "yes" : "no") : "", FROM];
+  return [kind, r.d.g, r.key, r.date, r.what, r.words, r.url, WORD[x.a], x.wrong.join("; "), x.says, x.at, String(x.secs), x.opened ? "yes" : x.pic ? "picture" : "no", kind === "planted" ? ((x as Found).caught ? "yes" : "no") : "", FROM];
 }
 export function csv(s: Saved): string {
   const q = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v), out = [HEAD];
@@ -80,7 +80,7 @@ export function take(text: string): number {
       const at = (h: string) => v[head.indexOf(h)] ?? "", kind = at("kind"), r = ROWS.find((x) => x.d.g === at("drug") && x.key === at("step") && x.url === at("link") && (kind === "planted" ? !!x.plant : x.date === at("date") && x.words === at("exact words") && x.what === at("what changed")));
       const a = (Object.keys(WORD) as Say[]).find((k) => WORD[k] === at("answer"));
       if (!r || !a) continue;
-      const x: Answer = { a, wrong: at("what is wrong").split("; ").filter(Boolean) as Wrong[], says: at("what the document says"), at: at("answered at"), secs: Number(at("seconds")) || 0, opened: at("document opened") === "yes", print: r.print };
+      const x: Answer = { a, wrong: at("what is wrong").split("; ").filter(Boolean) as Wrong[], says: at("what the document says"), at: at("answered at"), secs: Number(at("seconds")) || 0, opened: at("document opened") === "yes", pic: at("document opened") === "picture" || undefined, print: r.print };
       if (kind === "row") { n++; if (!rows[r.id] || rows[r.id].at < x.at) rows[r.id] = x; }
       else if (!planted[r.id] || planted[r.id].at < x.at) planted[r.id] = { ...x, caught: at("planted mistake caught") === "yes" };
     }
