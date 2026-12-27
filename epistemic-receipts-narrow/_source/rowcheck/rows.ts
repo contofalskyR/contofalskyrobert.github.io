@@ -3,6 +3,7 @@
 import { DRUGS, clean, curl, type Drug, type Step, type StepKey } from "../merged/data";
 import raw from "../merged/rows.json";
 import { LINE, SCAN } from "./jump";
+import { PICS } from "./pics";
 import { PLANTED, type Plant } from "./planted";
 
 export type Row = {
@@ -40,18 +41,20 @@ export function mistaken(r: Row): Row {
 export const PLANTS = ROWS.filter((r) => r.plant).length;
 if (PLANTS !== Object.values(PLANTED).reduce((n, v) => n + Object.keys(v).length, 0)) throw new Error("a planted mistake has no row");
 for (const r of ROWS) if (r.plant) mistaken(r);
+for (const id of Object.keys(PICS)) if (!ROWS.some((r) => r.id === id)) throw new Error(`${id}: pictures without a row`);
 
 // ── Opening the document at the right place ──
-const isPdf = (u: string) => /\.pdf($|[#/?])|download\?attachment/i.test(u);
+const isPdf = (u: string) => /\.pdf($|[#/?])/i.test(u);
 const parts = (words: string) => words.split("[…]").map((p) => p.trim()).filter(Boolean);
 /** A comma and a hyphen mean something in such an address, so they are written as codes. */
 const code = (s: string) => encodeURIComponent(s).replace(/[-!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 const bare = (s: string) => s.replace(/^[^\p{L}\p{N}(“"]+|[^\p{L}\p{N}).”"%]+$/gu, "");
 /** Long passages are named by their first and their last four words. */
 const target = (p: string) => { const w = bare(p).split(/\s+/); return w.length > 9 ? `${code(w.slice(0, 4).join(" "))},${code(w.slice(-4).join(" "))}` : code(w.join(" ")); };
-type Kind = "marked" | "scan" | "found" | "fda" | "frame" | "pdf" | "still" | "image";
+type Kind = "marked" | "scan" | "found" | "fda" | "frame" | "pdf" | "still" | "image" | "file";
 export function kindOf(r: Row): Kind {
   const u = r.url;
+  if (/\.zip$|download\?attachment/.test(u)) return "file";
   if (/babel\.hathitrust|pmc\.ncbi/.test(u)) return "image";
   if (/archive\.org\/details/.test(u)) return SCAN[r.d.g]?.[r.key] || /[?&]q=/.test(u) ? "found" : "scan";
   if (/accessdata\.fda\.gov\/scripts/.test(u)) return "fda";
@@ -60,9 +63,13 @@ export function kindOf(r: Row): Kind {
 }
 /** The page of a PDF: in the link, or where the words are said to be. */
 const pageOf = (r: Row) => (/#page=(\d+)/.exec(r.url) ?? (isPdf(r.url) ? /page (\d+) of the PDF/.exec(r.where) : null))?.[1];
+/** A word of the quoted passage that hardly any other line of the page has. HathiTrust marks the word that stands in the link. */
+const RARE: Record<string, string> = { "azaribine-d": "thromboembolic", "azaribine-e": "Parke", "flosequinan-d": "incidence", "sulfadimethoxine-b": "Madribon", "suprofen-d": "flank", "tetrachlorosalicylanilide-b": "Coleo", "ticrynafen-b": "Ticrynafen", "ticrynafen-e": "suspend", "tribromsalan-b": "Spice", "zomepirac-b": "1980" };
 /** The link of the row. Where the browser can jump to words on the page, they are added behind it; the document stays the same. */
 export function address(r: Row): string {
-  const kind = kindOf(r), u = r.url;
+  const kind = kindOf(r), u = r.url, seen = PICS[r.id]?.words[0].at, rare = RARE[r.id];
+  if (seen) return seen;
+  if (rare) return `${u}&q1=${rare}`;
   if (kind === "found") { const w = SCAN[r.d.g]?.[r.key]; return w ? `${u.replace(/\?.*$/, "")}?q=${encodeURIComponent(`"${w[0]}"`)}` : u; }
   if (isPdf(u) && !u.includes("#") && pageOf(r)) return `${u}#page=${pageOf(r)}`;
   if (kind !== "marked") return u;
@@ -75,13 +82,15 @@ export const first = (r: Row) => bare(parts(r.words)[0]).replace(/^["“(]+/, ""
 const TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches, MAC = /Mac/.test(navigator.platform);
 const SEARCH = TOUCH ? "paste them into “Find on page”" : MAC ? "press ⌘F, then ⌘V" : "press Ctrl+F, then Ctrl+V";
 export function tip(r: Row): string {
-  const page = pageOf(r), look = "look where the receipt says";
+  const page = pageOf(r), look = "look where the receipt says", rare = RARE[r.id];
+  if (PICS[r.id]) return "It opens the whole page, if you want to see more of it.";
   switch (kindOf(r)) {
     case "marked": return `It opens at the words and marks them. If nothing is marked, ${SEARCH}. The first words are copied.`;
     case "found": return "A scan. The viewer turns to the page with the words and marks them, which can take a few seconds.";
     case "scan": return "A scan, so it can’t be searched. The note below gives the pages.";
-    case "image": return /hathitrust/.test(r.url) ? `A scan that opens at the right page: ${look}. To search it, press View at the bottom and choose Plain Text. The first words are copied: ${SEARCH}. The site may first ask whether you’re human.` : `A scan, so it can’t be searched: ${look}.`;
+    case "image": return /hathitrust/.test(r.url) ? `A scan that opens at the right page: ${look}.${rare ? ` The word “${rare}” may be marked on it.` : ""} To search it, press View at the bottom and choose Plain Text. The first words are copied: ${SEARCH}. The site may first ask whether you’re human.` : `A scan, so it can’t be searched: ${look}.`;
     case "still": return `A scan, so it can’t be searched. ${page ? `Go to page ${page} and ${look}` : `Open it and ${look}`}.`;
+    case "file": return `${/\.zip$/.test(r.url) ? "A ZIP file. It downloads, so unpack it" : "An Excel file. It downloads, so open it"} and ${look}.`;
     case "fda": return "On the page, open the blue bar “Approval Date(s) and History” and look for the line ORIG-1.";
     case "frame": return `The first words are copied: ${SEARCH}.`;
     default: return `A PDF${page ? ` that opens at page ${page}` : ""}. The first words are copied: ${SEARCH}. If nothing is found, search for one rare word.`;
@@ -98,6 +107,8 @@ export const DAY: Record<StepKey, string> = {
   f: "The date is the day the Federal Register printed the notice, which stands at the top. The approval can end on a later day.",
   g: "The date is the day the notice came out, online or in print, whichever was first. PubMed gives the online date after “Epub”.",
 };
+/** The same for one row. A label that the drug was approved with has the date of the approval, which the label itself may not show. */
+export const dayOf = (r: Row) => (r.key === "d" && ROWS.some((x) => x.d === r.d && x.key === "b" && x.date === r.date) ? "The drug was approved with this label, so the date is the day of the approval. The label itself may not show it." : DAY[r.key]);
 /** The question about the date, as the words before and after it. It names the day that is meant, because the document often has another one too. */
 export function asking(r: Row): [string, string] {
   if (r.flags.includes("latest")) return ["Does the document show that it had happened by", "?"];
@@ -129,6 +140,10 @@ export const LOOK: Record<string, string> = {
   p: "It’s the same document on purpose: this is the row without the planted mistake.",
   t: "It’s the same notice on purpose: it proves two steps.",
   w: "Only the words this time.",
+  v: "You don’t have to search this time: the place on the page is shown below.",
+  h: "HathiTrust’s pages can’t be shown here, so please open this one. It opens at the right page, and the receipt says where to look.",
+  i: "Only the words this time. HathiTrust’s pages can’t be shown here, so please open this one. It opens at the right page, and the receipt says where to look.",
+  m: "The row only says the month. For an old monthly issue the journal’s site fills in the first day.",
 };
 /** The rules of the table for each step, in a few words. */
 export const COUNTS: Record<StepKey, string> = {
