@@ -1,15 +1,16 @@
 # Epistemic Receipts: the source of the hidden sections
 
-Four hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
+Five hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
 
 | Address | What it is | Its source |
 |---|---|---|
 | `/epistemic-receipts/` | The whole of Epistemic Receipts, first version: the curated claims of the database (history, medicine, law and three smaller fields), each with its settling curve and receipts. It has the look of the drug pages and opens on a board that shows, for any day, what had settled by then and has been overturned since. Plain files, no server. | `whole/` |
 | `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, gives every drug its own settling curve as the original does, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
+| `/epistemic-receipts-check/` | The row check: the 300 rows of the drug table that have a date, one at a time, for the person who opens each document and says whether the row is right. The settling curve of a drug fills with color as its rows are checked. | `rowcheck/` |
 | `/epistemic-receipts-narrow/` | The main design, with the first five drugs. | `drugs/`, `site/`, `main.tsx` |
 | `/epistemic-receipts-journal/` | The journal layout, with the first five drugs. | `journal/` |
 
-This folder's name starts with an underscore, so the website does not serve it. One build makes all four.
+This folder's name starts with an underscore, so the website does not serve it. One build makes all five.
 
 ## When the export of the big database changes
 
@@ -52,6 +53,21 @@ The table lives in the private repository `epistemic-receipts-narrow` (`data/` a
 The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, quoted words that neither a program nor a model has seen again, or a blind check, a search for older papers or a comparison with the list made by people whose lines do not give the numbers of its own report. Dates that a later search moved are read from the report too, so the blind check keeps the date it was made with. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
 
 A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
+
+## The row check
+
+The page takes its rows from `merged/rows.json`, so a new import changes it too. An answer belongs to one version of a row: if the date, the wording, the quoted words or the link of a row change, the page asks for it again.
+
+- **Answers** are kept in the browser (`localStorage`, `er-row-check`) and leave it only as a file, `row-check-DATE.csv`. Each line has the row as it was shown, the answer (yes, no, could not open), what is wrong, the time, how many seconds it took and whether the document was opened from the page. The file can be loaded again, also in another browser.
+- **Opening a document.** `rows.ts` adds the quoted words behind the link where a browser can jump to them, and a search for them where the Internet Archive has the scan. `jump.ts` holds the words for pages on which the quotation as a whole can't be found. The first words are copied too.
+- **Planted mistakes.** Thirty rows first show up with a wrong date or a wrong word (`planted.ts`), and the page says so right after the answer. One person makes the whole check, so this shows how much it catches. The rows were drawn at random with a fixed seed, five for each step from a to f, at most one per drug, among the rows with an exact date and without the first drug. A language model wrote the mistakes. In the file they are lines of their own, marked `planted`, with the wrong date or words as they were shown.
+
+| File | What it holds |
+|---|---|
+| `rowcheck/rows.ts` | The rows, their links, the hints, and what counts for each step. |
+| `rowcheck/planted.ts`, `rowcheck/jump.ts` | The planted mistakes; the words by which a document opens at the right place. |
+| `rowcheck/store.ts` | The answers: saving, the file, loading it again. |
+| `rowcheck/main.tsx`, `rowcheck/rowcheck.css` | The page. The style comes after `merged/merged.css`. |
 
 ## Where the drug pages are
 

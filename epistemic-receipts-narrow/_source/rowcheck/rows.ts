@@ -1,0 +1,98 @@
+// The rows of the table that have a date, one by one and in its own words (merged/rows.json), with what a person needs to
+// check them: where the document opens, what to search for, and what counts for the step.
+import { DRUGS, clean, curl, type Drug, type Step, type StepKey } from "../merged/data";
+import raw from "../merged/rows.json";
+import { LINE, SCAN } from "./jump";
+import { PLANTED, type Plant } from "./planted";
+
+export type Row = {
+  id: string; n: number; d: Drug; s: Step; key: StepKey; date: string; flags: string[];
+  /** As the table has them, with straight quotes: "what changed" and the quoted words. */
+  what: string; words: string; title: string; kind: string; url: string; note: string; where: string;
+  /** Another one if the row changes, so that an old answer never stands for a new row. */
+  print: string;
+  plant?: Plant;
+};
+
+/** A short sign for a text (FNV-1a). */
+const sign = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
+const all = new Map<string, Omit<Row, "n">>();
+for (const x of raw.drugs) {
+  const d = DRUGS.find((y) => y.g === x.g)!, seen: Record<string, number> = {};
+  for (const [k, date, flags, what, words, title, kind, url, note, , , where] of x.s as string[][]) {
+    if (!date) continue;
+    const key = k as StepKey, nth = (seen[k] = (seen[k] ?? 0) + 1), id = `${d.id}-${k}${nth > 1 ? nth : ""}`, s = d.steps.find((y) => y.id === id);
+    if (!s) throw new Error(`no step ${id}`);
+    all.set(id, { id, d, s, key, date, flags: flags.split(" ").filter(Boolean), what, words, title: curl(title), kind: curl(kind), url, note: clean(curl(note)), where: curl(where), print: sign([date, what, words, url].join("|")), plant: nth === 1 ? PLANTED[x.g]?.[key] : undefined });
+  }
+}
+/** Drug by drug, and within a drug in the order in which things happened. */
+export const ROWS: Row[] = DRUGS.flatMap((d) => d.steps.map((s) => all.get(s.id)!)).map((r, i) => ({ ...r, n: i + 1 }));
+export const FROM = raw.from;
+
+/** The row as it looks with its mistake. */
+export function mistaken(r: Row): Row {
+  const p = r.plant!, put = (s: string, v?: [string, string]) => { if (!v) return s; if (!s.includes(v[0])) throw new Error(`${r.id}: "${v[0]}" is not in the row`); return s.replace(v[0], v[1]); };
+  return { ...r, date: p.date ?? r.date, words: put(r.words, p.words), what: put(r.what, p.what), note: put(r.note, p.note) };
+}
+export const PLANTS = ROWS.filter((r) => r.plant).length;
+if (PLANTS !== Object.values(PLANTED).reduce((n, v) => n + Object.keys(v).length, 0)) throw new Error("a planted mistake has no row");
+for (const r of ROWS) if (r.plant) mistaken(r);
+
+// ── Opening the document at the right place ──
+const isPdf = (u: string) => /\.pdf($|[#/?])|download\?attachment/i.test(u);
+const parts = (words: string) => words.split("[…]").map((p) => p.trim()).filter(Boolean);
+/** A comma and a hyphen mean something in such an address, so they are written as codes. */
+const code = (s: string) => encodeURIComponent(s).replace(/[-!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+const bare = (s: string) => s.replace(/^[^\p{L}\p{N}(“"]+|[^\p{L}\p{N}).”"%]+$/gu, "");
+/** Long passages are named by their first and their last four words. */
+const target = (p: string) => { const w = bare(p).split(/\s+/); return w.length > 9 ? `${code(w.slice(0, 4).join(" "))},${code(w.slice(-4).join(" "))}` : code(w.join(" ")); };
+type Kind = "marked" | "scan" | "found" | "fda" | "frame" | "pdf" | "image";
+export function kindOf(r: Row): Kind {
+  const u = r.url;
+  if (/babel\.hathitrust|pmc\.ncbi/.test(u)) return "image";
+  if (/archive\.org\/details/.test(u)) return SCAN[r.d.g]?.[r.key] || /[?&]q=/.test(u) ? "found" : "scan";
+  if (/accessdata\.fda\.gov\/scripts/.test(u)) return "fda";
+  return isPdf(u) ? "pdf" : /webarchive\.library\.unt\.edu/.test(u) ? "frame" : "marked";
+}
+/** The link of the row. Where the browser can jump to words on the page, they are added behind it; the document stays the same. */
+export function address(r: Row): string {
+  const kind = kindOf(r), u = r.url;
+  if (kind === "found") { const w = SCAN[r.d.g]?.[r.key]; return w ? `${u.replace(/\?.*$/, "")}?q=${encodeURIComponent(`"${w[0]}"`)}` : u; }
+  if (kind !== "marked") return u;
+  const line = LINE[r.d.g]?.[r.key], v = line ? line.map(code) : parts(r.words).filter((p) => bare(p).split(/\s+/).length > 1).map(target);
+  return v.length ? `${u}${u.includes("#") ? "" : "#"}:~:${v.map((t) => `text=${t}`).join("&")}` : u;
+}
+/** What to paste into the search of the browser: the first words, because a line may break after them. */
+export const first = (r: Row) => bare(parts(r.words)[0]).replace(/^["“(]+/, "").split(/\s+/).slice(0, 5).join(" ");
+
+const TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches, MAC = /Mac/.test(navigator.platform);
+const SEARCH = TOUCH ? "paste them into “Find on page”" : MAC ? "press ⌘F, then ⌘V" : "press Ctrl+F, then Ctrl+V";
+export function tip(r: Row): string {
+  const page = /#page=(\d+)/.exec(r.url)?.[1];
+  switch (kindOf(r)) {
+    case "marked": return `It opens at the words and marks them. If nothing is marked, ${SEARCH}. The first words are copied.`;
+    case "found": return "A scan. The viewer turns to the page with the words and marks them, which can take a few seconds.";
+    case "scan": return "A scan. The note below says on which page the words are.";
+    case "image": return /hathitrust/.test(r.url) ? "A scan that opens at the page. The site may first ask whether you’re human." : "A scan of the printed page.";
+    case "fda": return "On the page, open the blue bar “Approval Date(s) and History” and look for the line ORIG-1.";
+    case "frame": return `The first words are copied: ${SEARCH}.`;
+    default: return `A PDF${page ? ` that opens at page ${page}` : ""}. The first words are copied: ${SEARCH}.`;
+  }
+}
+
+/** The rules of the table for each step, in a few words. */
+export const COUNTS: Record<StepKey, string> = {
+  a: "A published study in which people were given the drug, healthy people included. The date is the day it came out. You don’t have to check that it was the first.",
+  b: "The day the FDA first approved a product with the drug. Before October 1962 an application “became effective” instead.",
+  c: "A paper, or a safety notice from the FDA or the company, that reports this harm from the drug. A label doesn’t count. You don’t have to check that it was the first.",
+  d: "The day a label with a warning about this harm was approved or announced. The warning stands under boxed warning, contraindications, warnings or precautions.",
+  e: "The day the company or the FDA made public that the US sale would stop.",
+  f: "The day the Federal Register printed the notice that withdraws the approval. The day it took effect is often a later one.",
+  g: "A notice by the journal about one of the papers of this drug, on the day it came out.",
+};
+export const SIGN: Record<string, string> = {
+  latest: "“By” means that nobody recorded the day itself. The document only has to show that it had happened by then.",
+  partly: "The document covers only some of the products. The note says which were left.",
+  animals: "The first evidence came from animals.",
+};
