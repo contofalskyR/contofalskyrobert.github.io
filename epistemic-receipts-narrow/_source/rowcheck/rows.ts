@@ -81,18 +81,28 @@ export function tip(r: Row): string {
   }
 }
 
+/** Which day the date of a row means. It stands right under the date, because a document often has another date at its top. */
+export const DAY: Record<StepKey, string> = {
+  a: "The date is the day the paper came out, online or in print, whichever was first.",
+  b: "The date is the day the FDA approved the drug, not the day of the document, which is often from much later. Look for it in the text.",
+  c: "The date is the day the paper or the notice came out, online or in print, whichever was first.",
+  d: "The date is the day the new label was approved or announced. If the document has another date at its top, look in the text or in the note.",
+  e: "The date is the day it became public that the sale would stop. If the document has another date at its top, look in the text or in the note.",
+  f: "The date is the day the Federal Register printed the notice, which stands at the top. The approval can end on a later day.",
+  g: "The date is the day the notice came out, online or in print, whichever was first. PubMed gives the online date after “Epub”.",
+};
 /** The rules of the table for each step, in a few words. */
 export const COUNTS: Record<StepKey, string> = {
-  a: "A published study in which people were given the drug, healthy people included. The date is the day it came out. You don’t have to check that it was the first.",
-  b: "The day the FDA first approved a product with the drug. Before October 1962 an application “became effective” instead.",
+  a: "A published study in which people were given the drug, healthy people included. You don’t have to check that it was the first.",
+  b: "The first approval of a product with the drug. Before October 1962 an application “became effective” instead.",
   c: "A paper, or a safety notice from the FDA or the company, that reports this harm from the drug. A label doesn’t count. You don’t have to check that it was the first.",
-  d: "The day a label with a warning about this harm was approved or announced. The warning stands under boxed warning, contraindications, warnings or precautions.",
-  e: "The day the company or the FDA made public that the US sale would stop.",
-  f: "The day the Federal Register printed the notice that withdraws the approval. The day it took effect is often a later one.",
-  g: "A notice by the journal about one of the papers of this drug, on the day it came out.",
+  d: "A label with a warning about this harm. The warning stands under boxed warning, contraindications, warnings or precautions.",
+  e: "The company or the FDA says that the US sale stops.",
+  f: "The notice that withdraws the approval.",
+  g: "A notice by the journal about one of the papers of this drug.",
 };
 export const SIGN: Record<string, string> = {
-  latest: "“By” means that nobody recorded the day itself. The document only has to show that it had happened by then.",
+  latest: "“By” means that nobody recorded the day itself. The document only has to show that it had happened by then. The date is that of the document, or one that it gives.",
   partly: "The document covers only some of the products. The note says which were left.",
   animals: "The first evidence came from animals.",
 };
