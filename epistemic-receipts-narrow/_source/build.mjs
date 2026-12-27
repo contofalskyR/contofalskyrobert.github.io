@@ -102,6 +102,35 @@ fs.writeFileSync(`${M}/index.html`, `<!DOCTYPE html>
 `);
 for (const n of ["index.html", "app.css", "app.js"]) console.log("merged", n, (fs.statSync(`${M}/${n}`).size / 1024).toFixed(0) + " KB");
 
+// The page on which a person checks the rows of the table, one by one. At /epistemic-receipts-check/.
+if (!artifact) {
+  const C = "../../epistemic-receipts-check";
+  fs.mkdirSync(C, { recursive: true });
+  await build({ entryPoints: ["rowcheck/main.tsx"], bundle: true, minify: true, outfile: `${C}/app.js`, format: "iife", target: "es2020", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, tsconfig: "tsconfig.json", charset: "utf8", logLevel: "warning", legalComments: "inline" });
+  fs.writeFileSync(`${C}/app.css`, fs.readFileSync("merged/merged.css", "utf8") + "\n" + fs.readFileSync("rowcheck/rowcheck.css", "utf8"));
+  const cv = (f) => `${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(`${C}/${f}`)).digest("hex").slice(0, 8)}`;
+  fs.writeFileSync(`${C}/index.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Row check | Epistemic Receipts for drugs</title>
+<script>(function(d){var l;try{l=localStorage.getItem("er-drugs-look")}catch(e){}d.dataset.look=l==="paper"?"paper":"dark"})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap">
+<link rel="stylesheet" href="${cv("app.css")}">
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:Helvetica,Arial,sans-serif;color:#9ca3af">Loading the rows…</p></div>
+<script src="${cv("app.js")}"></script>
+</body>
+</html>
+`);
+  for (const n of ["index.html", "app.css", "app.js"]) console.log("check", n, (fs.statSync(`${C}/${n}`).size / 1024).toFixed(0) + " KB");
+}
+
 // The whole of Epistemic Receipts with the same look, from the curated claims of an export: at /epistemic-receipts/. Its data are
 // written by whole/import.mjs into the same folder and are not part of the build.
 if (!artifact) {

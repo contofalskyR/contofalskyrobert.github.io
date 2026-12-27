@@ -36,7 +36,7 @@ const mover = (key: StepKey, kind: string): Community => (key === "c" ? (/compan
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), stop = (s: string) => (/[.!?”]$/.test(s) ? s : `${s}.`);
 /** Straight quotes and apostrophes become curly ones, except inside links. */
-const curl = (s: string) => s.split(/(https?:\/\/\S+)/).map((p, i) => (i % 2 ? p : p.replace(/(^|[\s([—-])"/g, "$1“").replace(/"/g, "”").replace(/(^|[\s([“])'(?=\w)/g, "$1‘").replace(/'/g, "’"))).join("");
+export const curl = (s: string) => s.split(/(https?:\/\/\S+)/).map((p, i) => (i % 2 ? p : p.replace(/(^|[\s([—-])"/g, "$1“").replace(/"/g, "”").replace(/(^|[\s([“])'(?=\w)/g, "$1‘").replace(/'/g, "’"))).join("");
 /** The notes name rules by number and files of the private repository. Here they would lead nowhere. */
 export const clean = (s: string) => s.replace(/ \((?:rule change[^)]*|rules 3\.\d, number \d+|docs\/paper\/[^)]*|data\/[^)]*)\)/g, "").replace(/\bthe checker\b/g, "a program");
 const kindOf = (s: string) => cap(curl(s).replace(/ \((PubMed record|PubMed abstract|full text at the Internet Archive|journal’s page|scan|PubMed Central scan|Crossref record|abstract|first page on the journal site|abstract on the journal site|FDA|FDA MedWatch|MedWatch|CourtListener|proposed rule)\)$/, "").replace(/^case report$/, "journal article"));

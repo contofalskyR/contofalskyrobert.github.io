@@ -1,0 +1,217 @@
+// The row check. The 300 rows of the drug table that have a date come up one at a time. A person opens the document and says
+// whether the row is right. The settling curve of each drug fills with color as its rows are checked.
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { DRUGS, curl, type Drug, type Step } from "../merged/data";
+import { Dot, Line, even, trace } from "../merged/curve";
+import { when } from "../merged/dates";
+import { Linked } from "../merged/parts";
+import type { Wrong } from "./planted";
+import { COUNTS, PLANTS, ROWS, SIGN, address, first, mistaken, tip, type Row } from "./rows";
+import { change, count, download, keeps, next, pace, take, useSaved, type Answer, type Saved, type Say } from "./store";
+
+const N = ROWS.length;
+const go = (id: string) => { window.location.hash = id; };
+const useHash = () => useSyncExternalStore((f) => { window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, () => window.location.hash.slice(1));
+const rows = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
+const dated = (r: Row) => `${r.flags.includes("latest") ? "By " : ""}${when(r.date)}`;
+
+// ── The curve of a drug, in color as far as it has been checked ──
+/** Not checked yet: hollow. Yes: the mark of the drug pages. No: a cross. Couldn't be opened: a broken ring. */
+function Mark({ s, x, y, a }: { s: Step; x: number; y: number; a?: Say }) {
+  if (a === "yes") return <Dot s={s} x={x} y={y} r={4.2} w={1.5} />;
+  if (a === "no") return <g><circle cx={x} cy={y} r={5} fill="var(--board)" stroke="var(--reversed)" strokeWidth={1.6} /><path d={`M${x - 2} ${y - 2}L${x + 2} ${y + 2}M${x + 2} ${y - 2}L${x - 2} ${y + 2}`} stroke="var(--reversed)" strokeWidth={1.6} strokeLinecap="round" /></g>;
+  return <circle cx={x} cy={y} r={a ? 4.6 : 3.9} fill="var(--board)" stroke={a ? "var(--ink)" : "var(--line)"} strokeWidth={1.6} strokeDasharray={a ? "2.2 2.2" : undefined} />;
+}
+function CheckCurve({ d, saved, here }: { d: Drug; saved: Saved; here?: string }) {
+  const id = useId().replace(/\W/g, ""), t = trace(d, even(d, 14, 272), 8, 66), said = (s: Step) => saved.rows[s.id]?.a, n = d.steps.filter(said).length, at = here ? t.points.find((p) => p.s.id === here) : undefined;
+  let lead = 0; while (lead < t.main.length && said(t.main[lead].s)) lead++;
+  const to = n === d.steps.length ? 300 : lead ? t.main[lead - 1].x : 0;
+  return (
+    <svg className="curve filling" viewBox="0 0 300 82" role="img" aria-label={`Settling curve of ${d.brand}: ${n} of ${rows(d.steps.length)} checked`}>
+      <path d={t.line} fill="none" stroke="var(--line)" strokeOpacity={0.65} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+      {t.tail && <path d={t.tail} fill="none" stroke="var(--line)" strokeOpacity={0.65} strokeWidth={1.7} strokeDasharray="3 4" />}
+      <defs><clipPath id={`${id}c`}><rect className="reach" x={0} y={-10} width={300} height={104} style={{ transform: `scaleX(${to / 300})` }} /></clipPath></defs>
+      <g clipPath={`url(#${id}c)`}><Line id={id} t={t} w={2.2} /></g>
+      {t.points.map((p) => <Mark key={p.s.id} s={p.s} x={p.x} y={p.y} a={said(p.s)} />)}
+      {at && <circle cx={at.x} cy={at.y} r={8.5} fill="none" stroke="var(--accent)" strokeWidth={2} />}
+    </svg>
+  );
+}
+
+const WORD: Record<Say, string> = { yes: "right", no: "wrong", cant: "not opened" };
+const State = ({ a }: { a?: Say }) => <span className={`state ${a ?? "todo"}`}><span aria-hidden="true">{a === "yes" ? "✓" : a === "no" ? "✕" : a ? "–" : ""}</span><span className="said">{a ? WORD[a] : "not checked yet"}</span></span>;
+
+// ── The first page ──
+function Files({ saved }: { saved: Saved }) {
+  const pick = useRef<HTMLInputElement>(null), [note, setNote] = useState(""), n = count(saved);
+  const load = async (f?: File) => { if (!f) return; try { setNote(`${rows(take(await f.text()))} loaded.`); } catch { setNote("This file doesn’t come from this page."); } };
+  return (
+    <section className="files-box">
+      <h2>Your answers</h2>
+      <p>They are saved in this browser only. Download a copy when you stop, and drop the last one into the chat when you’re done.{!keeps && <b> This browser keeps nothing after the page is closed, so download them before you leave.</b>}</p>
+      <p className="acts"><button type="button" className="quiet" disabled={!n} onClick={() => download(saved)}>Download my answers</button><button type="button" className="quiet" onClick={() => pick.current!.click()}>Load a copy</button><input ref={pick} type="file" accept=".csv,text/csv" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ""; }} /></p>
+      <p className="soft" role="status">{note || (n && n === saved.filed ? "Your last copy has all of them." : n ? `${rows(n - Math.min(n, saved.filed))} answered since your last copy.` : "")}</p>
+    </section>
+  );
+}
+function Back({ title, list }: { title: string; list: Row[] }) {
+  return list.length ? <section className="again"><h2>{title}</h2><ul>{list.map((r) => <li key={r.id}><a href={`#${r.id}`}>{r.d.brand}, {r.s.name.charAt(0).toLowerCase() === "f" && r.s.name.startsWith("FDA") ? r.s.name : r.s.name.charAt(0).toLowerCase() + r.s.name.slice(1)}</a></li>)}</ul></section> : null;
+}
+function Start({ saved }: { saved: Saved }) {
+  const n = count(saved), left = N - n, to = next(saved), each = pace(saved), hours = each ? (each * left) / 3600 : 0, no = ROWS.filter((r) => saved.rows[r.id]?.a === "no"), cant = ROWS.filter((r) => saved.rows[r.id]?.a === "cant"), found = Object.values(saved.planted);
+  useEffect(() => { document.title = "Row check | Epistemic Receipts for drugs"; window.scrollTo({ top: 0, behavior: "instant" }); }, []);
+  return (
+    <main className="start">
+      <div className="head">
+        <h1>{n === 0 ? `Check the ${N} rows` : left ? `${left} of ${N} rows to go` : `All ${N} rows have an answer`}</h1>
+        <p className="lead">{left ? "Each row says that something happened to a drug on a certain day, and quotes the document that shows it. Open the document and say whether the row is right." : "Download your answers and drop the file into the chat."}</p>
+        <p className="acts">{to ? <a className="go" href={`#${to.id}`}>{n ? `Go on with ${to.d.brand}` : `Start with ${to.d.brand}`}</a> : <button type="button" className="go" onClick={() => download(saved)}>Download my answers</button>}{each && left > 0 && <span className="soft">About {hours < 0.75 ? `${Math.max(5, Math.round((hours * 60) / 5) * 5)} minutes` : hours < 1.25 ? "an hour" : `${Math.round(hours)} hours`} left at your pace.</span>}</p>
+      </div>
+      {n === 0 && <ol className="how">
+        <li><b>Open the document.</b> Where the site allows it, the quoted words are marked on the page. Everywhere else they’re copied, ready to paste into the search.</li>
+        <li><b>Compare three things:</b> the date, the quoted words, and whether they show what the row says.</li>
+        <li><b>Answer.</b> Press <kbd>Y</kbd> for yes, <kbd>N</kbd> for no, or <kbd>C</kbd> if you can’t open it. The next row comes up by itself.</li>
+      </ol>}
+      <div className="mix">
+        <div><h2>Planted mistakes</h2><p>{PLANTS} rows first show up with a wrong date or a wrong word that was put there on purpose. You’re told right after your answer, and then the real row comes up. Since you check alone, this shows a reader how much your check catches.{found.length > 0 && <b> So far you caught {found.filter((x) => x.caught).length} of {found.length}.</b>}</p></div>
+        <div className="switch" role="group" aria-label="Planted mistakes">{([[true, "On"], [false, "Off"]] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={saved.mix === v} onClick={() => change((s) => ({ ...s, mix: v }))}>{t}</button>)}</div>
+      </div>
+      <Back title="Couldn’t be opened" list={cant} /><Back title="Answered with no" list={no} />
+      <Files saved={saved} />
+      <section>
+        <h2>The {DRUGS.length} drugs</h2>
+        <div className="claims">{DRUGS.map((d) => {
+          const mine = ROWS.filter((r) => r.d === d), k = mine.filter((r) => saved.rows[r.id]).length;
+          return <a key={d.id} className={`claim${k === mine.length ? " done" : ""}`} href={`#${(mine.find((r) => !saved.rows[r.id]) ?? mine[0]).id}`}><span className="claim-top"><span><b>{d.brand}</b> {d.name}</span><span>{k} of {mine.length}</span></span><CheckCurve d={d} saved={saved} /></a>;
+        })}</div>
+      </section>
+    </main>
+  );
+}
+
+// ── One row ──
+const WHICH: [Wrong, string][] = [["date", "The date"], ["words", "The words"], ["step", "It doesn’t show this step"]];
+/** Documents opened since the page was loaded. A second row from the same document needs no second look at the button. */
+const opened = new Set<string>();
+
+function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string }) {
+  const hides = !!row.plant && saved.mix && !saved.planted[row.id] && !saved.rows[row.id], r = hides ? mistaken(row) : row, before: Answer | undefined = saved.rows[row.id], found = saved.planted[row.id], doc = row.url.replace(/#.*$/, "");
+  const [no, setNo] = useState(false), [wrong, setWrong] = useState<Wrong[]>(before?.wrong ?? []), [says, setSays] = useState(before?.says ?? ""), [sure, setSure] = useState(false);
+  const since = useRef(Date.now()), link = useRef<HTMLAnchorElement>(null), top = useRef<HTMLHeadingElement>(null), field = useRef<HTMLInputElement>(null);
+  const mine = ROWS.filter((x) => x.d === row.d), prev = ROWS[row.n - 2], after = ROWS[row.n];
+  useLayoutEffect(() => { document.title = `${row.d.brand}, row ${row.n} of ${N} | Row check`; window.scrollTo({ top: 0, behavior: "instant" }); top.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (no) field.current?.focus({ preventScroll: true }); }, [no]);
+
+  const file = (a: Say) => {
+    const x: Answer = { a, wrong: a === "no" ? wrong : [], says: a === "no" ? says.trim() : "", at: new Date().toISOString(), secs: Math.min(600, Math.round((Date.now() - since.current) / 1000)), opened: opened.has(doc), print: row.print };
+    if (hides && a !== "cant") return change((s) => ({ ...s, planted: { ...s.planted, [row.id]: { ...x, caught: a === "no" && wrong.some((w) => row.plant!.is.includes(w)) } } }));
+    const to = next(saved, row.n);
+    change((s) => ({ ...s, rows: { ...s.rows, [row.id]: x } }));
+    go(to ? to.id : "");
+  };
+  const say = (a: Say) => {
+    if (Date.now() - since.current < 500) return; // a key held too long must not answer the next row as well
+    if (a === "no") return setNo(true);
+    if (a === "yes" && !opened.has(doc) && !sure) return setSure(true);
+    file(a);
+  };
+  const flip = (w: Wrong) => setWrong((v) => (v.includes(w) ? v.filter((x) => x !== w) : [...v, w]));
+  const open = () => { opened.add(doc); setSure(false); copy(first(r)); link.current?.focus({ preventScroll: true }); };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.key === "Escape") return setNo(false);
+      const el = e.target as Element, k = e.key.toLowerCase();
+      if (el.closest?.("input, textarea, select") || no) return;
+      if (k === "y") say("yes"); else if (k === "n") { e.preventDefault(); say("no"); } else if (k === "c") say("cant"); else if (k === "o") link.current?.click();
+      else if (e.key === "ArrowLeft" && prev) go(prev.id); else if (e.key === "ArrowRight" && after) go(after.id);
+    };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  });
+
+  const harm = "cd".includes(row.key), same = /^First published/i.test(r.what) || r.what.toLowerCase() === row.s.name.toLowerCase();
+  return (
+    <main className="row-page">
+      <article>
+        {done && <p className="done-note"><b>{done}</b> is done.</p>}
+        {found && !before && <div className={`told ${found.caught ? "caught" : "missed"}`} role="status"><p><b>{found.caught ? "That was a planted mistake, and you caught it." : "That was a planted mistake, and it got past you."}</b> {told(row)}</p><p>Now the real row. Is it right?</p></div>}
+        <p className="which"><b>{row.d.brand}</b> <span>{row.d.name}</span></p>
+        <h1 ref={top} tabIndex={-1}><span className="day">{dated(r)}</span> <span className="what">{curl(r.what)}</span></h1>
+        {(same ? row.flags.length > 0 : true) && <p className="step-name">{!same && `${row.s.name}${row.flags.length ? ". " : ""}`}{row.flags.map((f) => <span key={f}>{SIGN[f]} </span>)}</p>}
+        <div className="slip">
+          <p className="slip-top"><span>{r.kind.charAt(0).toUpperCase() + r.kind.slice(1)}</span><span>{new URL(r.url).hostname.replace(/^www\./, "")}</span></p>
+          <q>{curl(r.words)}</q>
+          <p className="slip-title">{r.title}{r.where && <> <b>Where: {r.where}</b></>}</p>
+        </div>
+        <p className="open"><a ref={link} className="go" href={address(r)} target="_blank" rel="noopener noreferrer" onClick={open} onAuxClick={open}>Open the document <kbd>O</kbd></a><span>{tip(r)}</span></p>
+        <dl className="help">
+          <div><dt>What counts</dt><dd>{COUNTS[row.key]}</dd></div>
+          {harm && <div><dt>The harm</dt><dd>{row.d.harm}</dd></div>}
+          {r.note && <div><dt>Note in the table</dt><dd><Linked>{r.note}</Linked></dd></div>}
+        </dl>
+      </article>
+      <aside>
+        <CheckCurve d={row.d} saved={saved} here={row.id} />
+        <ol className="steps">{mine.map((x) => <li key={x.id}><a href={`#${x.id}`} aria-current={x.id === row.id ? "step" : undefined}><State a={saved.rows[x.id]?.a} />{x.s.name}</a></li>)}</ol>
+        <p className="to-all"><a href="#">All {DRUGS.length} drugs</a></p>
+      </aside>
+      <div className="answer">
+        <div className="answer-in">
+          {no ? (
+            <form className="why" onSubmit={(e) => { e.preventDefault(); if (wrong.length) file("no"); }}>
+              <fieldset><legend>What is wrong?</legend>{WHICH.map(([w, t]) => <button key={w} type="button" aria-pressed={wrong.includes(w)} onClick={() => flip(w)}>{t}</button>)}</fieldset>
+              <input ref={field} type="text" value={says} onChange={(e) => setSays(e.target.value)} placeholder="What does the document say? (optional)" aria-label="What does the document say?" />
+              <p><button type="submit" className="go" disabled={!wrong.length}>Save and go on</button><button type="button" className="quiet" onClick={() => setNo(false)}>Cancel</button></p>
+            </form>
+          ) : (
+            <>
+              <p className="ask" role="status">{sure ? <><b>You haven’t opened this document yet.</b> Press yes again if you’ve seen it.</> : <>Are the date, the words and the step right?</>}</p>
+              <div className="says-row">
+                {([["yes", "Yes", "Y"], ["no", "No", "N"], ["cant", "Can’t open it", "C"]] as [Say, string, string][]).map(([a, t, k]) => <button key={a} type="button" className={`say ${a}`} aria-pressed={before?.a === a} onClick={() => say(a)}>{t} <kbd>{k}</kbd></button>)}
+              </div>
+              <p className="turns">{prev ? <a href={`#${prev.id}`}>Back</a> : <span />}{after ? <a href={`#${after.id}`}>Skip</a> : <a href="#">All drugs</a>}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
+/** Copies at once, because the new tab takes the focus away before the newer way of copying is done. */
+function copy(text: string) {
+  const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch { /* the newer way may still work */ }
+  t.remove(); if (!ok) navigator.clipboard?.writeText(text).catch(() => {});
+}
+/** What the mistake was. */
+function told(row: Row): ReactNode {
+  const bad = mistaken(row), w = row.plant!.words;
+  return row.plant!.date ? <>The page said {when(bad.date)}, and the table says {when(row.date)}.</> : <>The page said “{curl(w![1])}”, and the table says “{curl(w![0])}”.</>;
+}
+
+// ── The frame ──
+function Look() {
+  const root = document.documentElement, [look, setLook] = useState(root.dataset.look ?? "dark");
+  const choose = (v: string) => { root.dataset.look = v; setLook(v); try { localStorage.setItem("er-drugs-look", v); } catch { /* the choice lasts for this visit */ } };
+  return <div className="look" role="group" aria-label="Look">{[["dark", "Dark"], ["paper", "Paper"]].map(([v, t]) => <button key={v} type="button" aria-pressed={look === v} onClick={() => choose(v)}>{t}</button>)}</div>;
+}
+function App() {
+  const saved = useSaved(), id = useHash(), row = ROWS.find((r) => r.id === id) ?? null, was = useRef<Row | null>(null), n = count(saved);
+  // The drug that the last answer finished, named once at the top of the next row.
+  const last = was.current, done = row && last && last.d !== row.d && ROWS.every((r) => r.d !== last.d || saved.rows[r.id]) ? last.d.brand : "";
+  useEffect(() => { was.current = row; }, [row]);
+  return (
+    <>
+      <header className="bar">
+        <a className="brand" href="#">Epistemic Receipts <span>row check</span></a>
+        <p className="tally"><b>{n}</b> of {N}</p>
+        <Look />
+        <p className="gauge" aria-hidden="true">{(["yes", "no", "cant"] as Say[]).map((a) => <i key={a} className={a} style={{ width: `${(count(saved, a) / N) * 100}%` }} />)}</p>
+      </header>
+      {row ? <RowPage key={`${row.id}${saved.planted[row.id] ? "+" : ""}`} row={row} saved={saved} done={done} /> : <Start saved={saved} />}
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<App />);
