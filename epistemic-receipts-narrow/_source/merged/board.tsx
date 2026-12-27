@@ -19,6 +19,9 @@ const clamp = (y: number) => Math.max(START, Math.min(END, y)), pct = (p: number
 const last = (y: number) => EVENTS.reduce((n, e, i) => (at(e.s.date) <= y + 1e-6 ? i : n), -1);
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let shown = false, kept: string | null = FIRST;
+/** While a row opens, the browser would keep what stands below the board in its place, and so push the row itself away. */
+let anchor = 0;
+const freeze = () => { const { style } = document.documentElement; style.setProperty("overflow-anchor", "none"); clearTimeout(anchor); anchor = window.setTimeout(() => style.removeProperty("overflow-anchor"), 800); };
 
 /** The numbers beside the shape leave out the striped part, whose end nobody announced or nobody found. */
 const SURE = SOLD.filter((s) => s !== "loose");
@@ -135,7 +138,7 @@ export function Board({ day }: { day: string }) {
   // The drug that is open stays open when the reader comes back from another page.
   useEffect(() => { kept = open; }, [open]);
   /** The row that the reader pressed stays under the finger, although another row above it closes. */
-  const hold = useCallback((id: string) => { const el = main.current?.querySelector(`[data-id="${id}"]`); held.current = el ? { id, top: el.getBoundingClientRect().top } : null; requestAnimationFrame(() => { held.current = null; }); }, []);
+  const hold = useCallback((id: string) => { const el = main.current?.querySelector(`[data-id="${id}"]`); held.current = el ? { id, top: el.getBoundingClientRect().top } : null; freeze(); requestAnimationFrame(() => { held.current = null; }); }, []);
   useLayoutEffect(() => { const was = held.current, el = was && main.current?.querySelector(`[data-id="${was.id}"]`); held.current = null; if (el) { const by = el.getBoundingClientRect().top - was!.top; if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: "instant" }); } }, [open]);
   const shownDrug = path && open ? byId(open) : null;
   const lastOf = (d: Drug) => d.steps.filter((s) => at(s.date) <= y.current + 1e-6).pop() ?? null;

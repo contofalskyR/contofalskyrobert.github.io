@@ -101,3 +101,35 @@ fs.writeFileSync(`${M}/index.html`, `<!DOCTYPE html>
 </html>
 `);
 for (const n of ["index.html", "app.css", "app.js"]) console.log("merged", n, (fs.statSync(`${M}/${n}`).size / 1024).toFixed(0) + " KB");
+
+// The whole of Epistemic Receipts with the same look, from the curated claims of an export: at /epistemic-receipts/. Its data are
+// written by whole/import.mjs into the same folder and are not part of the build.
+if (!artifact) {
+  const E = "../../epistemic-receipts", hash = crypto.createHash("sha256");
+  for (const f of fs.readdirSync(`${E}/data`, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => `${d.parentPath}/${d.name}`).sort()) hash.update(fs.readFileSync(f));
+  const data = hash.digest("hex").slice(0, 8);
+  await build({ entryPoints: ["whole/main.tsx"], bundle: true, minify: true, outfile: `${E}/app.js`, format: "iife", target: "es2020", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"', __DATA__: JSON.stringify(data) }, tsconfig: "tsconfig.json", charset: "utf8", logLevel: "warning", legalComments: "inline" });
+  fs.copyFileSync("whole/whole.css", `${E}/app.css`);
+  const ev = (f) => `${f}?v=${crypto.createHash("sha256").update(fs.readFileSync(`${E}/${f}`)).digest("hex").slice(0, 8)}`;
+  fs.writeFileSync(`${E}/index.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Epistemic Receipts</title>
+<script>(function(d){var l;try{l=localStorage.getItem("er-look")}catch(e){}d.dataset.look=l==="paper"?"paper":"dark"})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Newsreader:opsz,wght@6..72,400..700&display=swap">
+<link rel="stylesheet" href="${ev("app.css")}">
+<link rel="preload" href="data/index.json?v=${data}" as="fetch" crossorigin>
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:Helvetica,Arial,sans-serif;color:#9ca3af">Loading the claims…</p></div>
+<script src="${ev("app.js")}"></script>
+</body>
+</html>
+`);
+  for (const n of ["index.html", "app.css", "app.js"]) console.log("whole", n, (fs.statSync(`${E}/${n}`).size / 1024).toFixed(0) + " KB");
+}
