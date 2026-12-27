@@ -13,7 +13,7 @@ const NAV: [string, string, View[]][] = [["#home", "Day by day", ["home"]], ["#d
 const drugOf = (r: Route) => (r.view === "drug" ? byId(r.id) : r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.d ?? null : null);
 function nameOf(r: Route) {
   const d = drugOf(r), s = r.view === "receipt" ? ALL_STEPS.find((x) => x.s.id === r.id)?.s : null;
-  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "Settling curves", dates: "All dates", search: "Search", report: "Research Report", second: "Second search", lists: "Two lists", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
+  return d ? (s ? `${d.brand}, ${lower(s.name)}` : d.brand) : ({ drugs: "Settling curves", dates: "All dates", search: "Search", report: "Research Report", second: "Older papers", lists: "Two lists", methods: "Methods", references: "References" } as Record<string, string>)[r.view] ?? null;
 }
 
 function Look() {

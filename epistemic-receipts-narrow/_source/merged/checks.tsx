@@ -1,59 +1,77 @@
-// The two checks after the blind one, each on its own page: a second search for older papers, and the years of a list that
+// The two checks after the blind one, each on its own page: three searches for older papers, and the years of a list that
 // people made. Every number in the text is counted from the rows.
-import { useState, type ReactNode } from "react";
-import { LIBRARY, MOVED, SEARCH, stepOf, type Paper } from "./data";
+import { useState } from "react";
+import { DRUGS, LIBRARY, MOVED, SEARCH, UNREAD, median, stepOf, type Paper, type StepKey } from "./data";
 import { Apart, Figure } from "./figures";
 import { BOTH, ONLY_HERE, ONLY_THERE, PAIRS, older, same, younger, type Pair } from "./lists";
-import { Checks, Row, Table, dated } from "./parts";
+import { Checks, Linked, Row, Table, dated } from "./parts";
 import { N, at, lasted, list, num, when } from "./path";
 
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ",");
 const Byline = () => <p className="byline">Research Report, 26 December 2026</p>;
 
-// ── The second search ──
-/** The papers by how far they could move a date back. Those that would put it later come last. */
-const PAPERS = LIBRARY.map((p) => { const now = stepOf(p.d, p.key)?.date ?? ""; return { ...p, now, back: now ? at(now) - at(p.would) : Infinity }; }).sort((a, b) => b.back - a.back);
+// ── The searches for older papers ──
+type Open = Paper & { now: string; back: number; late: boolean };
+/** Older by the part of the date that both give: June 1956 is not older than 30 June 1956, and not younger either. */
+const compare = (a: string, b: string) => { const n = Math.min(a.length, b.length), x = a.slice(0, n), y = b.slice(0, n); return x < y ? -1 : x > y ? 1 : 0; };
+/** The papers by how far they could move a date back. Then the one that would put it later, and last those that can no longer
+ *  move it, because an older paper was found since. */
+const PAPERS: Open[] = UNREAD.map((p) => { const now = stepOf(p.d, p.key)?.date ?? ""; return { ...p, now, back: now ? at(now) - at(p.would) : Infinity, late: p.answer === "yes" && !!now && compare(p.would, now) > 0 }; }).sort((a, b) => Number(a.late) - Number(b.late) || b.back - a.back);
+const READ = LIBRARY.filter((p) => !UNREAD.includes(p));
 /** Where the paper itself is nowhere on the web, its link opens one that cites it. */
 const VIA = / \((the link opens a paper that cites it|cited at the link)\)$/;
-/** What the web shows about a paper that nobody here has read, by a piece of its link. Take a hint out once the paper is read. */
-const HINTS: Record<string, ReactNode> = {
-  "0003-4819-73-4-575": <>Probably a no: the journal’s own <a href="https://www.acpjournals.org/doi/10.7326/0003-4819-73-4-575">abstract</a>, open to all, says that five patients were treated without untoward effects.</>,
-  "nlm.nih.gov/6970895": <>Probably a yes: a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2213249/">later article</a> says that this letter reported anaphylactic shock.</>,
-  "nlm.nih.gov/2900995": <>Probably a no: a <a href="https://www.mayoclinicproceedings.org/article/S0025-6196(12)62252-6/fulltext">later review</a> lists her among the overdoses, with the dose unknown.</>,
-  "978-3-642-68023-6_80": <>The publisher’s page shows one patient, a woman of 19 who took the drug for 140 days. It does not show how the pregnancy ended.</>,
-  "S0140-6736(95)90595-2": <>A letter that only counts reports sent to the FDA would not count.</>,
-};
-const hint = (link: string) => Object.entries(HINTS).find(([k]) => link.includes(k))?.[1];
-const shift = ({ now, would, back }: Paper & { now: string; back: number }) => (!now ? "No date was found so far" : back > 0 ? `${lasted(would, now)} earlier` : `${lasted(now, would)} later`);
+/** The list counts its papers as "one of the first 38"; here that says nothing. */
+const known = (s: string) => s.replace(/ ?Not one of the first 38 papers(?:; found on 26 December 2026)?\./, "").trim();
+const shift = ({ now, would, back, late, answer }: Open) => (!now ? "No date was found so far" : late ? "Too late: an older paper was found since" : answer === "no" ? `${lasted(now, would)} later` : compare(would, now) === 0 ? "The same month or year, so it may be older" : `${lasted(would, now)} earlier`);
+const SAID: Record<Paper["result"], string> = { yes: "Yes.", no: "No.", "likely yes": "Likely yes.", "likely no": "Likely no.", unread: "Not known." };
+
+/** The papers that could move a date the furthest come first; the others open on demand, and stand in print. */
+const FIRST = 10;
+
+/** The median time between two steps with exact dates, as it is and if every paper that nobody has read counted. */
+function reach(a: StepKey, b: StepKey) {
+  const v = (d: Paper["d"], k: StepKey, most: boolean) => { const s = stepOf(d, k); return !s || s.latest ? null : Math.min(at(s.date), ...(most ? PAPERS.filter((p) => p.d === d && p.key === k && p.answer === "yes").map((p) => at(p.would)) : [])); };
+  return [false, true].map((most) => median(DRUGS.flatMap((d) => { const x = v(d, a, most), y = v(d, b, most); return x === null || y === null ? [] : [y - x]; })).toFixed(1));
+}
 export function Second() {
-  const all = SEARCH.a[0] + SEARCH.c[0], opened = SEARCH.a[1] + SEARCH.c[1], rows = new Set(LIBRARY.map((p) => p.d.id + p.key)).size;
+  const rows = new Set(PAPERS.map((p) => p.d.id + p.key)).size, by = (n: number) => MOVED.filter((m) => m[5] === n), [all, abstracts, marked, read] = SEARCH.last, [half, most] = reach("c", "e"), [wait, longest] = reach("a", "b"), [whole, setWhole] = useState(false);
   return (
     <>
       <div className="head plain">
         <Checks here="second-search" />
         <h1>Looking for older papers</h1>
         <Byline />
-        <p className="lead">“First” is the easiest word to get wrong. Most papers here were found through PubMed, and PubMed does not have everything. So the first trial and the first evidence of harm of all {N} drugs were searched for a second time. {MOVED.length ? `${MOVED.length === 1 ? "One date" : `${MOVED.length} dates`} moved.` : "No date moved."} {LIBRARY.length} papers that could still move one wait for a library.</p>
+        <p className="lead">“First” is the easiest word to get wrong. The papers were looked up in PubMed first, and PubMed does not have everything. So the first trial and the first evidence of harm of all {N} drugs were searched for three more times. The second search moved {num(by(2).length)} dates, the third moved {num(by(3).length)}, and the last one moved none. {PAPERS.length} papers that were found on the way have not been read.</p>
       </div>
       <section className="text">
-        <h2>What was searched</h2>
-        <div className="cols">
-          <p>An AI model collected {SEARCH.names} names of the {N} drugs: generic names, brands, research codes, and older and foreign names. It asked Crossref for titles with any of these names that are older than the date here. It also went through the reference lists of later papers about the drug and the harm.</p>
-          <p>That gave {thousands(all)} works, repeats included: {thousands(SEARCH.a[0])} for the first trial and {thousands(SEARCH.c[0])} for the first evidence of harm. {opened} of them were opened and turned out not to count. Titles were sorted by rules on words first, so a harm that no title names can have been missed.</p>
+        <h2>Three more searches</h2>
+        <div className="cols three small">
+          <p><b>Titles and reference lists.</b> An AI model collected {SEARCH.names} names of the {N} drugs: generic names, brands, research codes, and older and foreign names. It asked Crossref for older titles with any of these names, and went through the reference lists of later papers. That gave {thousands(SEARCH.a[0] + SEARCH.c[0])} works, repeats included: {thousands(SEARCH.a[0])} for the first trial and {thousands(SEARCH.c[0])} for the first evidence of harm.</p>
+          <p><b>Inside old journals.</b> A title can leave out the drug or the harm. So the names were also searched for inside the journals that the Internet Archive has scanned, for the {SEARCH.third[0]} first trials and {SEARCH.third[1]} first reports of harm that had a date before 1962.</p>
+          <p><b>Abstracts.</b> Then the works that had been set aside by their titles were taken up again. {thousands(abstracts)} of {thousands(all)} have an abstract that can be found, and {marked} of these name the drug together with a harm, or with people who were given it. {read} of those were read. After that the search was closed. A paper that turns up later waits for the next version of the table.</p>
         </div>
       </section>
-      <Table n={5} title={`${LIBRARY.length} papers for the library`} className="papers" note={<>These papers belong to {rows} rows. A yes would move the date, unless the line says otherwise.</>}>
-        <thead><tr><th scope="col">Row</th><th scope="col">Paper</th><th scope="col">Date now</th><th scope="col">Could become</th><th scope="col">What the paper has to show</th></tr></thead>
-        <tbody>{PAPERS.map((p) => (
-          <tr key={p.link + p.key + p.d.id}>
+      <section className="text" id="moved">
+        <h2>The {num(MOVED.length)} dates that moved</h2>
+        <ul className="cols points">{MOVED.map(([g, k, before, now, why, n]) => { const d = DRUGS.find((x) => x.g === g)!; return <li key={g + k}><b><Row d={d} k={k as StepKey} />.</b> {before ? when(before) : "Not found"} became {when(now)}. {why.replace(/'/g, "’")} <span className="soft">{n === 2 ? "Second" : "Third"} search.</span></li>; })}</ul>
+      </section>
+      <Table n={5} title={`${PAPERS.length} papers that have not been read`} className={`papers ${whole ? "" : "short"}`} note={<>{!whole && <span className="acts more-rows"><button type="button" onClick={() => setWhole(true)}>Show all {PAPERS.length} papers</button></span>}These papers belong to {rows} rows. No copy was found that opens without a login. A yes would move the date, unless the line says otherwise. If every one of them counted, the median time from the first evidence of harm to the end of sale would go from {half} to {most} years, and the one from the first trial to the approval {wait === longest ? `would stay at ${wait}` : `from ${wait} to ${longest}`}.</>}>
+        <thead><tr><th scope="col">Row</th><th scope="col">Paper</th><th scope="col">Date now</th><th scope="col">Could become</th><th scope="col">What the paper has to show, and what is known</th></tr></thead>
+        <tbody>{PAPERS.map((p, i) => (
+          <tr key={p.link + p.paper + p.key + p.d.id} className={i < FIRST ? undefined : "later"}>
             <th scope="row"><Row d={p.d} k={p.key} /></th>
-            <td><a href={p.link}>{p.paper.replace(VIA, "")}</a>{VIA.test(p.paper) && <small>No copy was found. The link opens a paper that cites it.</small>}</td>
+            <td><a href={p.link}>{p.paper.replace(VIA, "")}</a>{VIA.test(p.paper) && <small>The link opens a paper that cites it.</small>}</td>
             <td>{p.now ? when(p.now) : "not found"}</td>
-            <td>{when(p.would)}<small>{shift(p)}</small></td>
-            <td>{p.question}{p.answer === "no" && <small>Here a no would move the date.</small>}{hint(p.link) && <small>{hint(p.link)}</small>}</td>
+            <td>{when(p.would)}<small className={p.late || compare(p.would, p.now) === 0 ? "keep" : undefined}>{shift(p)}</small></td>
+            <td>{p.question}{p.answer === "no" && <small>Here a no would move the date.</small>}<small className="known"><b>{SAID[p.result]}</b> {known(p.known)}{p.shown !== p.link && <> <a href={p.shown}>Source</a></>}</small></td>
           </tr>
         ))}</tbody>
       </Table>
+      <section className="text">
+        <h2>{num(READ.length).replace(/^./, (v) => v.toUpperCase())} that could be read after all</h2>
+        <p className="intro">These papers stood on the same list until an open copy or the paper’s own abstract was found.</p>
+        <ul className="cols points">{READ.map((p) => <li key={p.link + p.key}><b><Row d={p.d} k={p.key} />.</b> <a href={p.link}>{p.paper.replace(VIA, "")}</a>. {p.question} <b>{SAID[p.result]}</b> <Linked>{known(p.known)}</Linked></li>)}</ul>
+      </section>
     </>
   );
 }
@@ -99,7 +117,7 @@ export function TwoLists() {
           <li><b>Which harm.</b> Their first report can be of another harm, of a milder case or of an overdose. This record counts only the harm that the FDA gave as its reason, and a first case has to be as bad as the FDA’s words.</li>
           <li><b>Where.</b> Theirs is the first withdrawal anywhere in the world. Here a removal is the end of sale in the United States, which came later for {late.length} drugs.</li>
           <li><b>Quiet endings.</b> For {num(quiet)} of those {late.length} drugs nobody announced the end of sale, so this record only has a day by which it had happened.</li>
-          <li><b>Still unread.</b> Some of the papers that would settle a difference <a href="#second-search">wait for a library</a>.</li>
+          <li><b>Still unread.</b> Some of the papers that could settle a difference <a href="#second-search">have not been read</a>.</li>
         </ul>
         <Differences />
         <p className="table-note">Their years are from the corrected table of 2019 (<a href="https://doi.org/10.1186/s12916-019-1294-9">BMC Medicine 17:56</a>, CC BY 4.0) to the <a href="https://doi.org/10.1186/s12916-016-0553-2">review of 2016</a>. {list(ONLY_HERE.map((d) => d.brand))} {ONLY_HERE.length === 1 ? "is" : "are"} not on their list.{ONLY_THERE.map(({ d, theirs }) => <span key={d.id}> For {d.brand} they give {theirs} as the first report, and no paper was found here.</span>)}</p>

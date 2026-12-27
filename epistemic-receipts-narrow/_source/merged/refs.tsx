@@ -1,5 +1,5 @@
 // The reference list, in the order of the table: one document per dated step. Authors, volumes and pages come from PubMed,
-// Crossref and the Federal Register's own records, read on 25 and 26 December 2026. The first five drugs keep the list of
+// Crossref and the Federal Register's own records, read on 25 and 26 December 2026, or from the first page of the paper. The first five drugs keep the list of
 // the journal layout. A document that is not named here falls back to its title and kind from the table.
 import { type ReactNode } from "react";
 import { REFS as FIVE } from "../journal/refs";
@@ -15,9 +15,9 @@ const PAPER: Record<string, [string, string, string, string, number]> = {
   "162665": ["Lambert, J. R. & Wright, V.", "Curr. Med. Res. Opin.", "5", "269–272", 1977],
   "303114": ["Chatfield, D. H., Tarrant, M. E., Smith, G. L. & Speirs, C. F.", "Br. J. Clin. Pharmacol.", "4", "579–583", 1977],
   "6462187": ["Taggart, H. M. & Alderdice, J. M.", "Br. Med. J. (Clin. Res. Ed.)", "284", "1372", 1982],
-  "ajhp/article-abstract/10/3/199": ["Hopper, S. H., Beck, A. V. R. & Wood, K. M.", "Am. J. Health Syst. Pharm.", "10", "199–202", 1953],
+  "sim_soap-cosmetics-chemical-specialties_1953-01": ["Shumard, R. S., Beaver, D. J. & Hunter, M. C.", "Soap Sanit. Chem.", "29 (1)", "34", 1953],
   "jamadermatology/article-abstract/528232": ["Jillson, O. F. & Baughman, R. D.", "Arch. Dermatol.", "88", "409–418", 1963],
-  "18148050": ["Hamilton, C. F. & Albert, A.", "J. Clin. Endocrinol. Metab.", "9", "828–840", 1949],
+  "sim_journal-of-dairy-science_1944-09": ["Reineke, E. P. & Turner, C. W.", "J. Dairy Sci.", "27", "793–805", 1944],
   "13877846": ["Chagoya, L., Nurko, B., Santos, E. & Rivera, A.", "J. Clin. Endocrinol. Metab.", "21", "1364–1375", 1961],
   "PMC1699380": ["Daniel, G. R.", "Br. Med. J.", "1", "303", 1970],
   "american-journal-of-science_1832-01_21": ["Ives.", "Am. J. Sci. Arts", "21", "405", 1832],
@@ -41,10 +41,10 @@ const PAPER: Record<string, [string, string, string, string, number]> = {
   "14055452": ["Recordier, A. M., Wahl, M., Jouve, G. & Inglesakis, A.", "Gaz. Med. Fr.", "70", "2585–2588", 1963],
   "6599715": ["Cowley, A. J., Wynne, R. D. & Hampton, J. R.", "J. Hypertens. Suppl.", "2", "S547–S549", 1984],
   "1331205": ["Gu, J. W., Fang, W. & Neu, H. C.", "J. Clin. Pharmacol.", "32", "804–807", 1992],
-  "13207741": ["Horatz, K.", "Anaesthesist", "3", "193–195", 1954],
-  "13377680": ["Biezanek, A. & Gore, C. P.", "Lancet", "271", "1081", 1956],
+  "muenchener-medizinische-wochenschrift_1954-04-16": ["Horatz, K.", "Münch. Med. Wochenschr.", "96", "426–429", 1954],
+  "american-journal-of-psychiatry_1955-07": ["Kline, N. S. & Jacob, G. M.", "Am. J. Psychiatry", "112", "63", 1955],
   "journalofindiana4011indi": ["Peirce, J. D. & Mothersill, M. H.", "J. Indiana State Med. Assoc.", "40", "739–743", 1947],
-  "13745300": ["Sadove, M. S., Schiffrin, M. J. & Ali, S. M.", "Am. J. Med. Sci.", "241", "103–108", 1961],
+  "illinois-medical-journal_1960-06": ["Sadove, M. S. et al.", "Ill. Med. J.", "117", "425", 1960],
   "14434597": ["Van Poznak, A., Ray, B. S. & Artusio, J. F. Jr", "J. Neurosurg.", "17", "477–479", 1960],
   "5894708": ["Kataoka, Y.", "Masui", "14", "1158–1162", 1965],
   "1723772": ["Portegies, M. C. et al.", "J. Cardiovasc. Pharmacol.", "18", "746–751", 1991],
@@ -53,7 +53,7 @@ const PAPER: Record<string, [string, string, string, string, number]> = {
   "s0025-6196(26)01767-2": ["Martin, W. J. et al.", "Proc. Staff Meet. Mayo Clin.", "30", "540–551", 1955],
   "13333130": ["Barnard, R. D.", "Lancet", "270", "1068", 1956],
   "14378540": ["McLaren, J. W., King, J. B. & Copland, W. A.", "Br. J. Radiol.", "28", "285–294", 1955],
-  "10.1007/bf01715164": ["Fuld, E.", "Klin. Wochenschr.", "4", "2182–2183", 1925],
+  "archive.org/details/smw-6": ["Katzenelbogen, S. & Güder, R.", "Schweiz. Med. Wochenschr.", "", "18–19", 1925],
   "5466895": ["McHardy, G. & Balart, L. A.", "JAMA", "211", "83–85", 1970],
   "13459794": ["Lienert, G. A. & Janke, W.", "Arzneimittelforschung", "7", "436–439", 1957],
   "2303976": ["Pratt, D. S. & Dubois, R. S.", "J. Pediatr. Gastroenterol. Nutr.", "10", "239–241", 1990],
@@ -72,13 +72,13 @@ const PAPER: Record<string, [string, string, string, string, number]> = {
   "10472218": ["Sparr, H. J., Mellinghoff, H., Blobner, M. & Nöldge-Schomburg, G.", "Br. J. Anaesth.", "82", "537–541", 1999],
   "academie-des-sciences_1885-11-23": ["Sée, G.", "C. R. Acad. Sci.", "101", "1046", 1885],
   "13970224": ["Bedrosian, L. & Gamble, J. J.", "Obstet. Gynecol.", "21", "400–402", 1963],
-  "13637709": ["Townsend, E. H. Jr & Borgstedt, A.", "Antibiot. Annu.", "6", "64–68", 1959],
+  "journalofmedical56unse": ["Brandman, O. et al.", "J. Med. Soc. N. J.", "56", "24–26", 1959],
   "american-journal-of-the-medical-sciences_1961-07_242": ["Kinlaw, W. B. & McCune, W. G.", "Am. J. Med. Sci.", "242", "30–31", 1961],
   "6783576": ["Markus, A. F. & Gough, D.", "Int. J. Oral Surg.", "9", "477–479", 1980],
   "9089425": ["Appel, S., Kumle, A., Hubert, M. & Duvauchelle, T.", "J. Clin. Pharmacol.", "37", "229–237", 1997],
   "15098809": ["Busti, A. J., Murillo, J. R. Jr & Cryer, B.", "Pharmacotherapy", "24", "526–531", 2004],
   "2808194": ["Nye, K. et al.", "J. Antimicrob. Chemother.", "24", "415–424", 1989],
-  "CA11208AD5745A58F0": ["Hurst, A., Stuttard, L. W. & Woodroffe, R. C.", "J. Hyg. (Lond.)", "58", "159–176", 1960],
+  "sim_soap-cosmetics-chemical-specialties_1960-03": ["Lennon, W. J. et al.", "Soap Chem. Spec.", "36 (3)", "51", 1960],
   "13785319": ["Wilkinson, D. S.", "Br. J. Dermatol.", "73", "213–219", 1961],
   "937359": ["Reese, O. G. Jr & Steele, T. H.", "Am. J. Med.", "60", "973–979", 1976],
   "534028": ["Groussin, P. et al.", "Med. Chir. Dig.", "8", "463–465", 1979],
@@ -99,7 +99,7 @@ const PAGE: Record<string, string> = {
 const stop = (t: string) => (/[.?!]$/.test(t) ? t : `${t}.`);
 
 function text(s: Step): ReactNode {
-  const five = FIVE.find((r) => r.id === s.id && r.url === s.url);
+  const five = s.known && FIVE.find((r) => r.id === s.id);
   if (five) return five.text;
   const pm = /pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/.exec(s.url)?.[1], paper = pm ? PAPER[pm] : PAPER[Object.keys(PAPER).find((k) => !/^\d+$/.test(k) && s.url.includes(k)) ?? ""];
   if (paper) { const [by, journal, vol, pages, y] = paper; return <>{by && `${stop(by)} `}{stop(s.title)} <i>{journal}</i> {vol && <><b>{vol}</b>, </>}{pages} ({y}).</>; }

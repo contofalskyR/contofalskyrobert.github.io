@@ -20,7 +20,7 @@ const SHORT: Record<StepKey, string> = { a: "first trial", b: "FDA approval", c:
 export const Row = ({ d, k }: { d: Drug; k: StepKey }) => { const s = stepOf(d, k); return s ? <><Receipt s={s}>{d.brand}, {SHORT[k]}</Receipt><Cite s={s} /></> : <a href={`#drug-${d.id}`}>{d.brand}, {SHORT[k]}</a>; };
 
 /** The three checks of the table, each on its own page. */
-const CHECKS = [["research-report", "Blind check"], ["second-search", "Second search"], ["two-lists", "A list made by people"]] as const;
+const CHECKS = [["research-report", "Blind check"], ["second-search", "Older papers"], ["two-lists", "A list made by people"]] as const;
 export const Checks = ({ here }: { here: (typeof CHECKS)[number][0] }) => <nav className="checks" aria-label="The three checks">{CHECKS.map(([id, text]) => <a key={id} href={`#${id}`} aria-current={id === here ? "page" : undefined}>{text}</a>)}</nav>;
 
 /** One receipt, printed: the day, the step, the exact words and the way to the document. */
@@ -50,10 +50,10 @@ export const Table = ({ n, title, note, children, className = "" }: { n: number;
 
 export function csv() {
   const q = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  const rows = [["drug", "name here", "step", "date", "by this date", "status after it", "what changed", "exact words", "document", "kind of record", "link", "notes", "why a person has to open it"]];
+  const rows = [["drug", "name here", "step", "date", "by this date", "status after it", "what changed", "exact words", "document", "kind of record", "link", "notes", "who found the quoted words again", "why a program could not", "where the words stand"]];
   for (const d of DRUGS) {
-    for (const s of d.steps) rows.push([d.g, d.brand, s.name, s.date, s.latest ? "yes" : "", s.key === "g" ? "no change" : AXIS_WORD[s.toAxis].toLowerCase(), s.reason, s.quote, s.title, s.kind, s.url, s.note, s.hand]);
-    for (const m of d.missing) rows.push([d.g, d.brand, m.name, "not found", "", "", "", "", "", "", "", m.note, ""]);
+    for (const s of d.steps) rows.push([d.g, d.brand, s.name, s.date, s.latest ? "yes" : "", s.key === "g" ? "no change" : AXIS_WORD[s.toAxis].toLowerCase(), s.reason, s.quote, s.title, s.kind, s.url, s.note, { program: "a program", scan: "a program, in the machine-read text of a scan", model: "an AI model" }[s.seen.by], s.seen.why, s.seen.where]);
+    for (const m of d.missing) rows.push([d.g, d.brand, m.name, "not found", "", "", "", "", "", "", "", m.note, "", "", ""]);
   }
   const url = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(q).join(",")).join("\n") + "\n"], { type: "text/csv" })), a = document.createElement("a");
   a.href = url; a.download = "epistemic-receipts-drugs.csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
