@@ -126,9 +126,11 @@ function nameOf(c) {
     if (parts[i] === "us" && run === 1) best = "US";
     out.push(best); i += run;
   }
-  const n = out.join(" ").replace(/\s+/g, " ").replace(/ [–—] /g, " ").replace(/'/g, "’").replace(OF, "$1 of ").replace(/ v (?=\p{L})/u, " v. ");
+  const n = out.join(" ").replace(/\s+/g, " ").replace(/ [–—] /g, " ").replace(/'/g, "’").replace(OF, "$1 of ").replace(/ v (?=\p{L})/u, " v. ").replace(FATE, (_, who, how = "", what) => `${(how + what).toLowerCase()} of ${who}`);
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
+/** What happened to somebody stands last in an address: pompey-death. */
+const FATE = /^(.+?)(?:’s)? (imperial )?(death|assassination|execution|coronation|abdication|accession|independence)$/iu;
 /** Addresses often leave the "of" out: battle-kleidion. */
 const OF = /^((?:First |Second |Third |Fourth )?(?:Battles?|Siege|Sack|Fall|Assassination|Execution|Death|Defenestration|Council|Synod|Peace|Treaty|Founding|Foundation|Invasion|Abdication|Deposition|Coronation|Partition|Edict|Congress)) (?=\p{Lu})/u;
 
