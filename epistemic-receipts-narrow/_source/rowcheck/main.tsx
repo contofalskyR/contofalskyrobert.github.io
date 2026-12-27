@@ -7,7 +7,7 @@ import { Dot, Line, even, trace } from "../merged/curve";
 import { when } from "../merged/dates";
 import { Linked } from "../merged/parts";
 import type { Wrong } from "./planted";
-import { COUNTS, DAY, LOOK, PLANTS, ROWS, SIGN, address, asking, first, mistaken, tip, type Row } from "./rows";
+import { COUNTS, DAY, ENGLISH, LOOK, PLANTS, ROWS, SIGN, address, asking, first, mistaken, tip, type Row } from "./rows";
 import { asked, change, count, download, keeps, next, pace, take, useSaved, type Answer, type Saved, type Say } from "./store";
 
 const N = ROWS.length;
@@ -148,7 +148,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   });
 
-  const harm = "cd".includes(row.key), same = /^First published/i.test(r.what) || r.what.toLowerCase() === row.s.name.toLowerCase(), [head, tail] = asking(r);
+  const harm = "cd".includes(row.key), english = ENGLISH[row.d.g]?.[row.key], same = /^First published/i.test(r.what) || r.what.toLowerCase() === row.s.name.toLowerCase(), [head, tail] = asking(r);
   /** The answer that this question had before. */
   const was: Say | undefined = before && before.a !== "no" ? before.a : before && (before.wrong.some((w) => (w === "date") === (part === "date")) ? "no" : "yes");
   return (
@@ -163,6 +163,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
         <div className="slip">
           <p className="slip-top"><span>{r.kind.charAt(0).toUpperCase() + r.kind.slice(1)}</span><span>{new URL(r.url).hostname.replace(/^www\./, "")}</span></p>
           <q><span className="pen">{curl(r.words)}</span></q>
+          {english && <p className="in-english"><b>{english[0]}.</b> In English, translated by Claude: “{english[1]}”</p>}
           <p className="slip-title">{r.title}{r.where && <> <b>Where: {r.where}</b></>}</p>
         </div>
         <p className="open"><a ref={link} className="go" href={address(r)} target="_blank" rel="noopener noreferrer" onClick={open} onAuxClick={open}>Open the document <kbd>O</kbd></a><span>{twins.length > 0 && <b>It also proves the {twins.length > 1 ? "steps" : "step"} {twins.map((x) => `“${lower(x.s.name)}”`).join(" and ")}, so it comes up more than once. </b>}{tip(r)}</span></p>

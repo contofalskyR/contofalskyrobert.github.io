@@ -93,8 +93,8 @@ export const DAY: Record<StepKey, string> = {
   a: "The date is the day the paper came out, online or in print, whichever was first.",
   b: "The date is the day the FDA approved the drug, not the day of the document, which is often from much later. Look for it in the text.",
   c: "The date is the day the paper or the notice came out, online or in print, whichever was first.",
-  d: "The date is the day the new label was approved or announced. If the document has another date at its top, look in the text or in the note.",
-  e: "The date is the day it became public that the sale would stop. If the document has another date at its top, look in the text or in the note.",
+  d: "The date is the day the label warning was approved, ordered or announced. If the document has another date at its top, look in the text or in the note.",
+  e: "The date is the day the end of the sale was announced, or the day it ended if no announcement was found. If the document has another date at its top, look in the text or in the note.",
   f: "The date is the day the Federal Register printed the notice, which stands at the top. The approval can end on a later day.",
   g: "The date is the day the notice came out, online or in print, whichever was first. PubMed gives the online date after “Epub”.",
 };
@@ -104,12 +104,22 @@ export function asking(r: Row): [string, string] {
   const on = r.date.length === 10 ? "on" : "in";
   switch (r.key) {
     case "b": return [`Did the FDA approve the drug ${on}`, "?"];
-    case "d": return [`Was the new label approved or announced ${on}`, "?"];
-    case "e": return [`Did it become public ${on}`, "that the sale was ending?"];
+    case "d": return [`Was the label warning approved, ordered or announced ${on}`, "?"];
+    case "e": return [`Did the sale end, or was its end announced, ${on}`, "?"];
     case "f": return ["Did the Federal Register print the notice on", "?"];
     default: return [`Did the ${r.key === "g" || /^(company|letter|FDA|Federal)/i.test(r.kind) ? "notice" : "paper"} come out ${on}`, "?"];
   }
 }
+/** What the quoted words mean, where they are not in English. A language model translated them. None of these rows has a planted mistake in its words. */
+export const ENGLISH: Record<string, Partial<Record<StepKey, [string, string]>>> = {
+  dipyrone: { a: ["German", "a new drug against fever and pain"] },
+  mepazine: { a: ["German", "after clinical experience with more than 400 patients, preferred P 391 (made by Promonta)"] },
+  "oxyphenisatin acetate": { a: ["French", "The 300 cases observed are divided by dose as follows"] },
+  phenacetin: { a: ["German", "Acetphenetidin is an effective drug against fever, which in patients with tuberculosis […] lowers the temperature by 2° on average"], c: ["German", "The examination of the blood showed methemoglobin in both cases"] },
+  sparteine: { a: ["French", "in fourteen patients"] },
+  urethane: { a: ["German", "My experiments are based on 20 cases"] },
+};
+for (const [g, v] of Object.entries(ENGLISH)) for (const k of Object.keys(v) as StepKey[]) { const r = ROWS.find((x) => x.d.g === g && x.key === k); if (!r || r.plant?.words) throw new Error(`${g} ${k}: no row for the translation, or one with a planted mistake`); }
 /** Why a row comes up for a second look. */
 export const LOOK: Record<string, string> = {
   d: "Only the date this time.",
