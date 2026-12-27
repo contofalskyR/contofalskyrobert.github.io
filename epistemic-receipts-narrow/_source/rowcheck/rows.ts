@@ -80,7 +80,7 @@ export function tip(r: Row): string {
     case "marked": return `It opens at the words and marks them. If nothing is marked, ${SEARCH}. The first words are copied.`;
     case "found": return "A scan. The viewer turns to the page with the words and marks them, which can take a few seconds.";
     case "scan": return "A scan, so it can’t be searched. The note below gives the pages.";
-    case "image": return /hathitrust/.test(r.url) ? `A scan, so it can’t be searched. It opens at the right page: ${look}. The site may first ask whether you’re human.` : `A scan, so it can’t be searched: ${look}.`;
+    case "image": return /hathitrust/.test(r.url) ? `A scan that opens at the right page: ${look}. To search it, press View at the bottom and choose Plain Text. The first words are copied: ${SEARCH}. The site may first ask whether you’re human.` : `A scan, so it can’t be searched: ${look}.`;
     case "still": return `A scan, so it can’t be searched. ${page ? `Go to page ${page} and ${look}` : `Open it and ${look}`}.`;
     case "fda": return "On the page, open the blue bar “Approval Date(s) and History” and look for the line ORIG-1.";
     case "frame": return `The first words are copied: ${SEARCH}.`;
@@ -97,6 +97,28 @@ export const DAY: Record<StepKey, string> = {
   e: "The date is the day it became public that the sale would stop. If the document has another date at its top, look in the text or in the note.",
   f: "The date is the day the Federal Register printed the notice, which stands at the top. The approval can end on a later day.",
   g: "The date is the day the notice came out, online or in print, whichever was first. PubMed gives the online date after “Epub”.",
+};
+/** The question about the date, as the words before and after it. It names the day that is meant, because the document often has another one too. */
+export function asking(r: Row): [string, string] {
+  if (r.flags.includes("latest")) return ["Does the document show that it had happened by", "?"];
+  const on = r.date.length === 10 ? "on" : "in";
+  switch (r.key) {
+    case "b": return [`Did the FDA approve the drug ${on}`, "?"];
+    case "d": return [`Was the new label approved or announced ${on}`, "?"];
+    case "e": return [`Did it become public ${on}`, "that the sale was ending?"];
+    case "f": return ["Did the Federal Register print the notice on", "?"];
+    default: return [`Did the ${r.key === "g" || /^(company|letter|FDA|Federal)/i.test(r.kind) ? "notice" : "paper"} come out ${on}`, "?"];
+  }
+}
+/** Why a row comes up for a second look. */
+export const LOOK: Record<string, string> = {
+  d: "Only the date this time.",
+  o: "The document wasn’t opened from this page.",
+  r: "The question at the bottom now says which day is meant. The day the document came out doesn’t matter here.",
+  s: "It’s a scan. The line by the button says how to search it.",
+  p: "It’s the same document on purpose: this is the row without the planted mistake.",
+  t: "It’s the same notice on purpose: it proves two steps.",
+  w: "Only the words this time.",
 };
 /** The rules of the table for each step, in a few words. */
 export const COUNTS: Record<StepKey, string> = {
