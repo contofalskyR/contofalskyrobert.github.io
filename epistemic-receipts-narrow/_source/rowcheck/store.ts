@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type { Wrong } from "./planted";
 import { FROM, ROWS, mistaken, type Row } from "./rows";
 
-export type Say = "yes" | "no" | "cant";
+export type Say = "yes" | "no" | "unsure" | "cant";
 /** `opened`: the document was opened from the page. `secs`: from seeing the row to the answer, ten minutes at most. */
 export type Answer = { a: Say; wrong: Wrong[]; says: string; at: string; secs: number; opened: boolean; print: string };
 export type Found = Answer & { caught: boolean };
@@ -38,7 +38,7 @@ export function pace(s: Saved): number | null {
 
 // ── The file ──
 const HEAD = ["kind", "drug", "step", "date", "what changed", "exact words", "link", "answer", "what is wrong", "what the document says", "answered at", "seconds", "document opened", "planted mistake caught", "table"];
-const WORD: Record<Say, string> = { yes: "yes", no: "no", cant: "could not open" };
+const WORD: Record<Say, string> = { yes: "yes", no: "no", unsure: "not sure", cant: "could not open" };
 function line(kind: "row" | "planted", r: Row, x: Answer | Found) {
   return [kind, r.d.g, r.key, r.date, r.what, r.words, r.url, WORD[x.a], x.wrong.join("; "), x.says, x.at, String(x.secs), x.opened ? "yes" : "no", kind === "planted" ? ((x as Found).caught ? "yes" : "no") : "", FROM];
 }
