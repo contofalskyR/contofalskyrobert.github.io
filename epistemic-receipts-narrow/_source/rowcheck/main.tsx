@@ -118,8 +118,9 @@ function Cuts({ list, part, whole, box }: { list: Pic[]; part: Part; whole: () =
       {list.map((p) => { const [x, y, w, h] = p.cut; return (
         <div key={p.src}>
           <div className="cut" style={{ aspectRatio: `${w} / ${h}` }}>
-            <img src={p.src} alt={`The place on the page with ${part === "date" ? "the date" : "the quoted words"}`} style={p.whole && { width: pc(p.whole[0], w), height: pc(p.whole[1], h), left: pc(-x, w), top: pc(-y, h) }} onLoad={() => setGot((v) => ({ ...v, [p.src]: true }))} onError={() => setGot((v) => ({ ...v, [p.src]: false }))} />
-            {got[p.src] ? p.marks.map(([a, b, c, d]) => <i key={`${a} ${b}`} style={{ left: pc(a - x, w), top: pc(b - y, h), width: pc(c, w), height: pc(d, h) }} />) : <span role="status">{p.src in got ? "The picture didn’t load. Please open the document." : "Loading the page…"}</span>}
+            {!got[p.src] && <span role="status">{p.src in got ? "The picture didn’t load. Please open the document." : "Loading the page…"}</span>}
+            <img src={p.src} alt={`The place on the page with ${part === "date" ? "the date" : "the quoted words"}`} style={got[p.src] === false ? { visibility: "hidden" } : undefined} onLoad={() => setGot((v) => ({ ...v, [p.src]: true }))} onError={() => setGot((v) => ({ ...v, [p.src]: false }))} />
+            {got[p.src] && p.marks.map(([a, b, c, d]) => <i key={`${a} ${b}`} style={{ left: pc(a - x, w), top: pc(b - y, h), width: pc(c, w), height: pc(d, h) }} />)}
           </div>
           <figcaption>{p.says} <a href={p.at} target="_blank" rel="noopener noreferrer">Whole page</a></figcaption>
         </div>
