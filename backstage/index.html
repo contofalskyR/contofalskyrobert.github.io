@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!--
+  Backstage: every page of this website that the home page does not link to.
+
+  It needs no upkeep. The page asks GitHub for the list of files in this (public) repository, once per visit:
+  - a page that is not described below shows up under "New", with the title it gives itself;
+  - a page that is gone disappears;
+  - each entry gets the day of its last change.
+  To describe a new page, copy one of the entries and set data-path to its folder. The pictures are 800 by 500.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Backstage</title>
+<script>(function(d){var l;try{l=localStorage.getItem("er-look")}catch(e){}d.dataset.look=l==="paper"?"paper":"dark"})(document.documentElement)</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030712'/%3E%3Cpath d='M5 9L15 20L20 24' fill='none' stroke='%2334d399' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='24' r='3.4' fill='%23ef4444'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Newsreader:opsz,wght@6..72,400..700&display=swap">
+<style>
+/* The colors and the type of Epistemic Receipts */
+:root { color-scheme: dark; --ground: #030712; --board: #070d1a; --ink: #f3f4f6; --text: #cdd3dc; --soft: #929cab; --rule: #1f2937; --line: #465164; --accent: #fbbf24; --serif: "Newsreader", Georgia, "Times New Roman", serif; --sans: "Geist", ui-sans-serif, system-ui, Helvetica, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root[data-look="paper"] { color-scheme: light; --ground: #fff; --board: #fff; --ink: #000; --text: #23272d; --soft: #5b6368; --rule: #d3d8db; --line: #9aa2a6; --accent: #9a5b00; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul { margin: 0; } ul { list-style: none; padding: 0; } a { color: inherit; } [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
+header { padding: 16px 28px; border-bottom: 1px solid var(--rule); font-size: 14px; } header a { text-decoration: none; color: var(--soft); } header a:hover { color: var(--ink); }
+main { max-width: 1096px; margin: 0 auto; padding: 38px 28px 60px; }
+h1 { font: 500 clamp(34px, 4.6vw, 52px)/1.1 var(--serif); letter-spacing: -.012em; color: var(--ink); margin-bottom: 16px; } .lead { font-size: 17.5px; max-width: 38em; }
+section { margin-top: 58px; } h2 { font: 500 27px/1.2 var(--serif); letter-spacing: -.008em; color: var(--ink); margin-bottom: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tiles a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--rule); border-radius: 14px; background: var(--board); overflow: hidden; text-decoration: none; transition: border-color .15s; } .tiles a:hover { border-color: var(--accent); }
+.tiles img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--rule); background: #030712; }
+.words { display: flex; flex-direction: column; flex: 1; padding: 16px 20px 15px; } .words b { font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--ink); } .what { margin-top: 4px; font-size: 14.5px; line-height: 1.5; } .words .what { flex: 1; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-top: 12px; font: 400 11.5px/1.5 var(--mono); color: var(--soft); }
+.rows { border-top: 1px solid var(--rule); } .tiles + .rows { margin-top: 22px; } .rows a { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) auto; gap: 2px 24px; align-items: baseline; padding: 11px 0 12px; border-bottom: 1px solid var(--rule); text-decoration: none; font-size: 14.5px; line-height: 1.5; } .rows b { font-weight: 500; color: var(--ink); } .rows a:hover b { text-decoration: underline; text-underline-offset: 3px; } .rows .what { margin: 0; color: var(--soft); } .day { font: 400 11.5px/1.5 var(--mono); color: var(--soft); white-space: nowrap; min-width: 6.9em; text-align: right; }
+.note { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--soft); max-width: none; }
+@media (max-width: 700px) { header { padding-inline: 20px; } main { padding: 26px 20px 44px; } section { margin-top: 44px; } .tiles { grid-template-columns: minmax(0, 1fr); } .rows a { grid-template-columns: minmax(0, 1fr) auto; } .rows .what { grid-row: 2; grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header><a href="/">robertcontofalsky.com</a></header>
+<main>
+  <h1>Backstage</h1>
+  <p class="lead">Every part of this website that the home page doesn’t link to. New parts show up here by themselves.</p>
+
+  <section id="new" hidden>
+    <h2>New</h2>
+    <ul class="rows"></ul>
+  </section>
+
+  <section>
+    <h2>Epistemic Receipts</h2>
+    <ul class="tiles">
+      <li data-path="epistemic-receipts"><a href="/epistemic-receipts/"><img src="img/whole.webp" width="800" height="500" alt=""><span class="words"><b>The whole of Epistemic Receipts</b><span class="what">All 4,816 curated claims on a board that shows any day, each with its settling curve and receipts.</span><span class="foot"><span>/epistemic-receipts</span><span class="day"></span></span></span></a></li>
+      <li data-path="epistemic-receipts-drugs"><a href="/epistemic-receipts-drugs/"><img src="img/drugs.webp" width="800" height="500" alt=""><span class="words"><b>54 drugs</b><span class="what">The site of the drug paper: a curve for every drug, the research report, and the two other checks.</span><span class="foot"><span>/epistemic-receipts-drugs</span><span class="day"></span></span></span></a></li>
+    </ul>
+    <ul class="rows">
+      <li data-path="epistemic-receipts-narrow" data-file="epistemic-receipts-narrow/index.html"><a href="/epistemic-receipts-narrow/"><b>Five drugs, original look</b><span class="what">The first version. The 54 drugs have replaced it.</span><span class="day"></span></a></li>
+      <li data-path="epistemic-receipts-journal"><a href="/epistemic-receipts-journal/"><b>Five drugs, journal look</b><span class="what">The experiment in the style of Nature. The 54 drugs have its best parts.</span><span class="day"></span></a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Told or shown</h2>
+    <ul class="tiles">
+      <li data-path="told-or-shown/start"><a href="/told-or-shown/start/"><img src="img/start.webp" width="800" height="500" alt="" loading="lazy"><span class="words"><b>Start here</b><span class="what">What each of the three builds is, with the briefing as a video and as slides.</span><span class="foot"><span>/told-or-shown/start</span><span class="day"></span></span></span></a></li>
+      <li data-path="told-or-shown" data-file="told-or-shown/index.html"><a href="/told-or-shown/"><img src="img/plan.webp" width="800" height="500" alt="" loading="lazy"><span class="words"><b>The proposal</b><span class="what">The plan, short forms of the tasks to try, and every version of the study side by side.</span><span class="foot"><span>/told-or-shown</span><span class="day"></span></span></span></a></li>
+    </ul>
+    <ul class="rows">
+      <li data-path="told-or-shown/study"><a href="/told-or-shown/study/"><b>The study as built</b><span class="what">The pilots and the main study to click through, with the made-up drawings.</span><span class="day"></span></a></li>
+      <li data-path="told-or-shown/molecules"><a href="/told-or-shown/molecules/"><b>On real molecules</b><span class="what">The same question with drawings of real molecules, to click through.</span><span class="day"></span></a></li>
+      <li data-path="told-or-shown/gohr"><a href="/told-or-shown/gohr/"><b>GOHR as it runs</b><span class="what">A copy of the sorting game of the December study.</span><span class="day"></span></a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Elsewhere</h2>
+    <ul class="rows">
+      <li><a href="https://epistemic-receipts.vercel.app/"><b>Epistemic Receipts, the original</b><span class="what">The live site with the full database, on Vercel.</span><span class="day"></span></a></li>
+    </ul>
+  </section>
+
+  <p class="note">Hidden, not locked: anyone who has an address can open the page behind it.</p>
+</main>
+<script>
+(async () => {
+  const API = "https://api.github.com/repos/contofalskyR/contofalskyrobert.github.io", STORE = "backstage-days";
+  const ask = async (path) => { const r = await fetch(API + path, { headers: { Accept: "application/vnd.github+json" } }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const say = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  let files; try { files = (await ask("/git/trees/main?recursive=1")).tree; } catch { return; } // no answer: the list above still stands
+  const known = [...document.querySelectorAll("[data-path]")], sha = new Map(files.map((f) => [f.path, f.sha]));
+
+  // Gone
+  for (const li of known) if (!sha.has(`${li.dataset.path}/index.html`)) li.remove();
+
+  // New: any other page, except the home page, this one, and files that the website does not serve
+  const here = new Set(known.map((li) => `${li.dataset.path}/index.html`));
+  const fresh = files.map((f) => f.path).filter((p) => /\.html?$/i.test(p) && p !== "index.html" && !here.has(p) && !/^(backstage|assets|images)\//.test(p) && !/(^|\/)[_.]/.test(p));
+  const list = document.querySelector("#new .rows"), entries = [];
+  for (const p of fresh) {
+    const url = `/${p.replace(/(^|\/)index\.html?$/i, "$1")}`, dir = p.replace(/\/?[^/]*$/, "");
+    let title = ""; try { const r = await fetch(url); if (r.ok) title = new DOMParser().parseFromString(await r.text(), "text/html").title.trim(); } catch { /* its address will do */ }
+    const li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("b"), what = document.createElement("span"), day = document.createElement("span");
+    li.dataset.path = dir || p; if (!/(^|\/)index\.html?$/i.test(p)) li.dataset.file = p;
+    a.href = encodeURI(url); b.textContent = title || url; what.className = "what"; what.textContent = url; day.className = "day"; a.append(b, what, day); li.append(a); list.append(li); entries.push(li);
+  }
+  if (entries.length) document.getElementById("new").hidden = false;
+
+  // The day of the last change. GitHub is asked again only for a folder whose contents have changed.
+  let days = {}; try { days = JSON.parse(localStorage.getItem(STORE)) ?? {}; } catch { /* asked anew */ }
+  await Promise.all([...known.filter((li) => li.isConnected), ...entries].map(async (li) => {
+    const path = li.dataset.file ?? li.dataset.path, mark = sha.get(path);
+    if (days[path]?.[0] !== mark) try { days[path] = [mark, (await ask(`/commits?per_page=1&path=${encodeURIComponent(path)}`))[0].commit.committer.date]; } catch { return; }
+    li.querySelector(".day").textContent = say(days[path][1]);
+  }));
+  try { localStorage.setItem(STORE, JSON.stringify(days)); } catch { /* asked anew next time */ }
+})();
+</script>
+</body>
+</html>
