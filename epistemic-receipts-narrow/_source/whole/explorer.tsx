@@ -92,7 +92,7 @@ export function Explorer({ c, children }: { c: Claim; children: ReactNode }) {
   return (
     <figure id="fig-2" ref={box} className={`explorer${small ? " small" : ""}`}>
       <div className="sheet">
-        <dl className="three" style={{ "--k": n } as CSSProperties}>{c.steps.map((s, i) => { const to = c.steps[i + 1], long = lasted(s, to ?? today()); return <div key={i} className={`span ${s.axis.toLowerCase()}`}><dt>{wordOf(c, i)}{to ? "" : ", until today"}</dt><dd className={long.length > 12 ? "small" : undefined}>{long}</dd><dd>{to ? `${when(s.date, true)} to ${when(to.date, true)}` : `since ${when(s.date, true)}`}</dd></div>; })}</dl>
+        <dl className="three" style={{ "--k": n } as CSSProperties}>{c.steps.map((s, i) => { const to = c.steps[i + 1], long = lasted(s, to ?? today()); return <div key={i} className={`span ${s.axis.toLowerCase()}`}><dt>{wordOf(c, i)}</dt><dd className={long.length > 12 ? "small" : undefined}>{long}</dd><dd>{to ? `${when(s.date, true)} to ${when(to.date, true)}` : `since ${when(s.date, true)}`}</dd></div>; })}</dl>
         <div className="field draw">
           <Chart c={c} W={W} small={small} on={on} shown={shown} aim={aim} setAim={setAim} pick={setOn} />
           {small ? <p className="day-note" aria-hidden="true">{read ?? "Touch the years to read any day, or a point to read its receipt."}</p> : aim && <p className={`aim${right ? " right" : ""}`} aria-hidden="true" style={right ? { right: W - aim.x } : { left: aim.x }}>{read}</p>}
