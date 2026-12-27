@@ -23,14 +23,15 @@ function stretches(d: Drug): Stretch[] {
 }
 
 // ── The drawing ──
-/** Below this width the receipts stand in a list under the slip, and not in columns under the lanes. */
-const NARROW = 700;
+/** Below this width of the figure the receipts stand in a list under the slip, and not in columns under the lanes. The sheet has 46 px
+ * of padding and border on a wide screen and none on a narrow one, so its own width can't decide this: it would change with the answer. */
+const NARROW = 746, EDGES = 46;
 /** Marks closer than this lie on one another and count as one. */
 const SPOT = 2.5;
 /** Where the pointer is: a day, and the receipt whose mark it is on. */
 type Aim = { day: number; x: number; mouse: boolean; hit: { id: string; x: number; y: number } | null };
-function Chart({ d, W, parts, columns, on, shown, setAim, aim, pick }: { d: Drug; W: number; parts: Stretch[]; columns: number; on: string; shown: string; aim: Aim | null; setAim: (a: Aim | null) => void; pick: (id: string) => void }) {
-  const id = `c${useId().replace(/\W/g, "")}`, small = W < NARROW, L = small ? 70 : 86, R = small ? 6 : 14, lead = small ? 6 : 30, top = lead + (small ? 12 : 18), tall = small ? 150 : Math.round(Math.max(178, Math.min(226, W * 0.215)));
+function Chart({ d, W, small, parts, columns, on, shown, setAim, aim, pick }: { d: Drug; W: number; small: boolean; parts: Stretch[]; columns: number; on: string; shown: string; aim: Aim | null; setAim: (a: Aim | null) => void; pick: (id: string) => void }) {
+  const id = `c${useId().replace(/\W/g, "")}`, L = small ? 70 : 86, R = small ? 6 : 14, lead = small ? 6 : 30, top = lead + (small ? 12 : 18), tall = small ? 150 : Math.round(Math.max(178, Math.min(226, W * 0.215)));
   const time = even(d, L + 10, W - L - R - 20), t = { ...time, ...trace(d, time, top, tall) }, names = L - 6, end = W - R, axis = t.base + 1, gap = small ? 21 : 23, lane = (k: number) => axis + 44 + k * gap, laneOf = (s: Step) => lane(LANES.findIndex((l) => l.key === LANE_OF[s.key])), low = lane(3) + 12, H = small ? low + 4 : low + 46, col = (i: number) => (i * W) / columns + 0.5;
   const per = (t.right - t.x(t.from)) / (t.to - t.from), every = [1, 2, 5, 10, 20, 25, 50].find((k) => k * per >= (small ? 46 : 64)) ?? 50, ticks = range(Math.ceil(t.from / every) * every, t.to, every);
   // Steps of one day with one status share a point. It says how many they are, and each has its own mark in its lane.
@@ -87,18 +88,18 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** `children` stand beside the slip. */
 export function Explorer({ d, children }: { d: Drug; children: ReactNode }) {
-  const [on, setOn] = useState(stepOf(d, "e")!.id), [over, setOver] = useState<string | null>(null), [aim, setAim] = useState<Aim | null>(null), [W, setW] = useState(960), box = useRef<HTMLDivElement>(null), slip = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { const el = box.current!, fit = () => setW(Math.max(280, el.clientWidth)), o = new ResizeObserver(fit); fit(); o.observe(el); return () => o.disconnect(); }, []);
+  const [on, setOn] = useState(stepOf(d, "e")!.id), [over, setOver] = useState<string | null>(null), [aim, setAim] = useState<Aim | null>(null), [room, setRoom] = useState(1000), box = useRef<HTMLElement>(null), slip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const el = box.current!, fit = () => setRoom(el.clientWidth), o = new ResizeObserver(fit); fit(); o.observe(el); return () => o.disconnect(); }, []);
   const parts = stretches(d), hit = aim?.hit ?? null, shown = over ?? hit?.id ?? on, find = (id: string) => d.steps.find((x) => x.id === id), s = find(on), gaps = d.missing.filter((m) => m.key !== "g"), lost = gaps.find((m) => m.key === on), all = [...d.steps.map((x) => x.id), ...gaps.map((m) => m.key as string)], i = all.indexOf(on);
   /** On a narrow screen the list stands below the slip, which can be out of sight when a receipt is chosen from it. */
   const take = (id: string) => { setOn(id); requestAnimationFrame(() => { const r = slip.current!.getBoundingClientRect(); if (r.top < 90 && small) slip.current!.scrollIntoView({ block: "start" }); }); };
-  const small = W < NARROW, right = aim !== null && aim.x > W * 0.5, half = Math.min(155, W / 2), read = aim && <><b>{when(iso(aim.day), true)}</b><span>{sayDay(situation(d, aim.day))}</span></>;
+  const small = room < NARROW, W = Math.max(280, small ? room : room - EDGES), right = aim !== null && aim.x > W * 0.5, half = Math.min(155, W / 2), read = aim && <><b>{when(iso(aim.day), true)}</b><span>{sayDay(situation(d, aim.day))}</span></>;
   return (
-    <figure id="fig-3" className={`explorer${small ? " small" : ""}`}>
+    <figure id="fig-3" ref={box} className={`explorer${small ? " small" : ""}`}>
       <div className="sheet">
         <dl className="three">{parts.map((p) => <div key={p.title} className={`span ${p.axis.toLowerCase()}${p.from === undefined ? " bare" : ""}`}><dt>{p.title}</dt><dd className={p.text.length > 12 ? "small" : undefined}>{p.text}</dd><dd>{p.sub}</dd></div>)}</dl>
-        <div className="field draw" ref={box}>
-          <Chart d={d} W={W} parts={parts} columns={all.length} on={on} shown={shown} aim={aim} setAim={setAim} pick={setOn} />
+        <div className="field draw">
+          <Chart d={d} W={W} small={small} parts={parts} columns={all.length} on={on} shown={shown} aim={aim} setAim={setAim} pick={setOn} />
           {small ? <p className="day-note" aria-hidden="true">{read ?? "Touch the years to read any day, or a point to read its receipt."}</p> : aim && !(hit && aim.mouse) && <p className={`aim${right ? " right" : ""}`} aria-hidden="true" style={right ? { right: W - aim.x } : { left: aim.x }}>{read}</p>}
           {hit && aim!.mouse && <div className="card" aria-hidden="true" style={{ left: Math.max(half, Math.min(W - half, hit.x)), top: hit.y - 16 }}><p className="card-date">{cap(dated(find(hit.id)!))}</p><p>{find(hit.id)!.name}</p><p className="card-quote">“{find(hit.id)!.quote}”</p></div>}
         </div>

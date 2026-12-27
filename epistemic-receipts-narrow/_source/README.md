@@ -1,14 +1,44 @@
-# Epistemic Receipts for drugs: the source
+# Epistemic Receipts: the source of the hidden sections
 
-Three hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
+Four hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
 
 | Address | What it is | Its source |
 |---|---|---|
+| `/epistemic-receipts/` | The whole of Epistemic Receipts, first version: the curated claims of the database (history, medicine, law and three smaller fields), each with its settling curve and receipts. It has the look of the drug pages and opens on a board that shows, for any day, what had settled by then and has been overturned since. Plain files, no server. | `whole/` |
 | `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, gives every drug its own settling curve as the original does, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
 | `/epistemic-receipts-narrow/` | The main design, with the first five drugs. | `drugs/`, `site/`, `main.tsx` |
 | `/epistemic-receipts-journal/` | The journal layout, with the first five drugs. | `journal/` |
 
-This folder's name starts with an underscore, so the website does not serve it. One build makes all three.
+This folder's name starts with an underscore, so the website does not serve it. One build makes all four.
+
+## When the export of the big database changes
+
+The section `/epistemic-receipts/` reads an export folder such as `release-2026-12-25b` (`claims.csv.gz`, `status-history.csv.gz` and so on).
+
+1. `npm run import-whole -- <export folder>`
+2. `npm run build`
+3. Commit and push.
+
+The import writes three kinds of files into `/epistemic-receipts/data/`: an index with every step (enough for the board and the curves), the texts of the claims, and the receipts in 64 parts that load when a page needs them. It changes no date, text or link. It does four things that the export leaves open, and stops when one of its lists does not fit the export:
+
+- **Years before Christ** get their sign back where the claim, the step or its source names the year as BCE. Six cases were read (`ERA` in `import.mjs`).
+- **Order.** Steps stand by date. Where a month or a year could stand before or after another step, recorded comes first, then open, contested, settled, reversed, abandoned.
+- **The same story told twice** is joined: by the rule of the paper (same first date and 60% of the words), and by the groups in `same.json`, which a language model found by reading. The version that a person reviewed is shown, or else the one with the most steps.
+- **Words.** `names.json` holds names that the address of a claim does not give well. `held.json` has one sentence for each claim that had settled and fell later: what was held at the time. `after.json` says for each claim that settles after a reversal whether the claim came back or the reversal is beyond dispute. `first.json` lists the best known curves, which come first. A language model wrote these words from the claims and their receipts.
+
+| File | What it holds |
+|---|---|
+| `whole/import.mjs` | The import. |
+| `whole/time.ts` | Dates, spans, and the scale of the board, on which the years before 1800 are squeezed. |
+| `whole/data.ts` | The claims with everything that is counted from them: what became of each, which had settled and fell, how many stood on a day. |
+| `whole/board.tsx` | The board (Fig. 1). |
+| `whole/curve.tsx`, `whole/explorer.tsx` | The small settling curve, and the large one with its lanes and receipts (Fig. 2). |
+| `whole/patterns.tsx` | Figs. 3 to 5 and Tables 3 and 4. |
+| `whole/lists.tsx` | All curves with their filters, the list beside a curve, the search. |
+| `whole/pages.tsx`, `whole/parts.tsx`, `whole/figure.tsx`, `whole/whole.css` | The pages, small shared pieces, the frame of a figure and its print version, the two looks. |
+| `whole/main.tsx`, `whole/route.ts` | The frame and the names of the pages. The page names of the live site work too. |
+
+Not in it yet: retracted papers, votes, court opinions and the other records of the full database.
 
 ## When the table of the paper changes
 
@@ -23,7 +53,7 @@ The import changes no date, quote or link. It writes `merged/rows.json` and stop
 
 A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
 
-## Where things are
+## Where the drug pages are
 
 | File | What it holds |
 |---|---|

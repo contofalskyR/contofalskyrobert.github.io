@@ -6,6 +6,7 @@
   "scripts": {
     "check": "tsc -p tsconfig.json",
     "import": "node merged/import.mjs",
+    "import-whole": "node whole/import.mjs",
     "build": "tsc -p tsconfig.json && node build.mjs"
   },
   "dependencies": {
