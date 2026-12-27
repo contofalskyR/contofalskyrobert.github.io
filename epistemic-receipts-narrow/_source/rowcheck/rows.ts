@@ -9,6 +9,8 @@ export type Row = {
   id: string; n: number; d: Drug; s: Step; key: StepKey; date: string; flags: string[];
   /** As the table has them, with straight quotes: "what changed" and the quoted words. */
   what: string; words: string; title: string; kind: string; url: string; note: string; where: string;
+  /** No program could read the document, so a search finds nothing in it. `where` says where the words are. */
+  still: boolean;
   /** Another one if the row changes, so that an old answer never stands for a new row. */
   print: string;
   plant?: Plant;
@@ -19,11 +21,11 @@ const sign = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; 
 const all = new Map<string, Omit<Row, "n">>();
 for (const x of raw.drugs) {
   const d = DRUGS.find((y) => y.g === x.g)!, seen: Record<string, number> = {};
-  for (const [k, date, flags, what, words, title, kind, url, note, , , where] of x.s as string[][]) {
+  for (const [k, date, flags, what, words, title, kind, url, note, by, , where] of x.s as string[][]) {
     if (!date) continue;
     const key = k as StepKey, nth = (seen[k] = (seen[k] ?? 0) + 1), id = `${d.id}-${k}${nth > 1 ? nth : ""}`, s = d.steps.find((y) => y.id === id);
     if (!s) throw new Error(`no step ${id}`);
-    all.set(id, { id, d, s, key, date, flags: flags.split(" ").filter(Boolean), what, words, title: curl(title), kind: curl(kind), url, note: clean(curl(note)), where: curl(where), print: sign([date, what, words, url].join("|")), plant: nth === 1 ? PLANTED[x.g]?.[key] : undefined });
+    all.set(id, { id, d, s, key, date, flags: flags.split(" ").filter(Boolean), what, words, title: curl(title), kind: curl(kind), url, note: clean(curl(note)), where: curl(where), still: by === "m", print: sign([date, what, words, url].join("|")), plant: nth === 1 ? PLANTED[x.g]?.[key] : undefined });
   }
 }
 /** Drug by drug, and within a drug in the order in which things happened. */
@@ -47,18 +49,22 @@ const code = (s: string) => encodeURIComponent(s).replace(/[-!'()*]/g, (c) => `%
 const bare = (s: string) => s.replace(/^[^\p{L}\p{N}(“"]+|[^\p{L}\p{N}).”"%]+$/gu, "");
 /** Long passages are named by their first and their last four words. */
 const target = (p: string) => { const w = bare(p).split(/\s+/); return w.length > 9 ? `${code(w.slice(0, 4).join(" "))},${code(w.slice(-4).join(" "))}` : code(w.join(" ")); };
-type Kind = "marked" | "scan" | "found" | "fda" | "frame" | "pdf" | "image";
+type Kind = "marked" | "scan" | "found" | "fda" | "frame" | "pdf" | "still" | "image";
 export function kindOf(r: Row): Kind {
   const u = r.url;
   if (/babel\.hathitrust|pmc\.ncbi/.test(u)) return "image";
   if (/archive\.org\/details/.test(u)) return SCAN[r.d.g]?.[r.key] || /[?&]q=/.test(u) ? "found" : "scan";
   if (/accessdata\.fda\.gov\/scripts/.test(u)) return "fda";
-  return isPdf(u) ? "pdf" : /webarchive\.library\.unt\.edu/.test(u) ? "frame" : "marked";
+  if (isPdf(u)) return r.still ? "still" : "pdf";
+  return /webarchive\.library\.unt\.edu/.test(u) ? "frame" : "marked";
 }
+/** The page of a PDF: in the link, or where the words are said to be. */
+const pageOf = (r: Row) => (/#page=(\d+)/.exec(r.url) ?? (isPdf(r.url) ? /page (\d+) of the PDF/.exec(r.where) : null))?.[1];
 /** The link of the row. Where the browser can jump to words on the page, they are added behind it; the document stays the same. */
 export function address(r: Row): string {
   const kind = kindOf(r), u = r.url;
   if (kind === "found") { const w = SCAN[r.d.g]?.[r.key]; return w ? `${u.replace(/\?.*$/, "")}?q=${encodeURIComponent(`"${w[0]}"`)}` : u; }
+  if (isPdf(u) && !u.includes("#") && pageOf(r)) return `${u}#page=${pageOf(r)}`;
   if (kind !== "marked") return u;
   const line = LINE[r.d.g]?.[r.key], v = line ? line.map(code) : parts(r.words).filter((p) => bare(p).split(/\s+/).length > 1).map(target);
   return v.length ? `${u}${u.includes("#") ? "" : "#"}:~:${v.map((t) => `text=${t}`).join("&")}` : u;
@@ -69,15 +75,16 @@ export const first = (r: Row) => bare(parts(r.words)[0]).replace(/^["“(]+/, ""
 const TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches, MAC = /Mac/.test(navigator.platform);
 const SEARCH = TOUCH ? "paste them into “Find on page”" : MAC ? "press ⌘F, then ⌘V" : "press Ctrl+F, then Ctrl+V";
 export function tip(r: Row): string {
-  const page = /#page=(\d+)/.exec(r.url)?.[1];
+  const page = pageOf(r), look = "look where the receipt says";
   switch (kindOf(r)) {
     case "marked": return `It opens at the words and marks them. If nothing is marked, ${SEARCH}. The first words are copied.`;
     case "found": return "A scan. The viewer turns to the page with the words and marks them, which can take a few seconds.";
-    case "scan": return "A scan. The note below says on which page the words are.";
-    case "image": return /hathitrust/.test(r.url) ? "A scan that opens at the page. The site may first ask whether you’re human." : "A scan of the printed page.";
+    case "scan": return "A scan, so it can’t be searched. The note below gives the pages.";
+    case "image": return /hathitrust/.test(r.url) ? `A scan, so it can’t be searched. It opens at the right page: ${look}. The site may first ask whether you’re human.` : `A scan, so it can’t be searched: ${look}.`;
+    case "still": return `A scan, so it can’t be searched. ${page ? `Go to page ${page} and ${look}` : `Open it and ${look}`}.`;
     case "fda": return "On the page, open the blue bar “Approval Date(s) and History” and look for the line ORIG-1.";
     case "frame": return `The first words are copied: ${SEARCH}.`;
-    default: return `A PDF${page ? ` that opens at page ${page}` : ""}. The first words are copied: ${SEARCH}.`;
+    default: return `A PDF${page ? ` that opens at page ${page}` : ""}. The first words are copied: ${SEARCH}. If nothing is found, search for one rare word.`;
   }
 }
 
