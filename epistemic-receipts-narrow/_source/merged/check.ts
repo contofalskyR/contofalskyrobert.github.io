@@ -7,8 +7,9 @@ import { at } from "./dates";
 
 export const GROUPS = ["First five", "Next ten", "The other 39"] as const;
 export type Outcome = "same" | "corrected" | "third" | "kept" | "open" | "decided";
-/** `decided`: why the author settled the row later, where the rules had left it open or could be read in two ways. */
-export type Cell = { id: string; d: Drug; key: StepKey; group: number; before: string; helper: string; now: string; same: boolean; reason: string; decided: string };
+/** `decided`: why the author settled the row later, where the rules had left it open or could be read in two ways. `now` is
+ *  the date after the check was settled; `later` is the date that a search for older papers gave the row since then. */
+export type Cell = { id: string; d: Drug; key: StepKey; group: number; before: string; helper: string; now: string; later: string; same: boolean; reason: string; decided: string };
 /** Two rows changed later although both models had agreed: another row's settlement turned up a better document. */
 const LATER: Record<string, string> = { "alatrofloxacin-e": "2006-06-16", "methoxyflurane-e": "2001-08-16" };
 const WHY: Record<string, string> = {
@@ -20,12 +21,12 @@ const WHY: Record<string, string> = {
 const said = (s: string) => s.replace(/^Helper (is )?right/, "The second model is right").replace(/\bThe helper/g, "The second model").replace(/\bthe helper/g, "the second model").replace(/\bhelper’?s? (right|found|took)/gi, "second model $1").replace(/"([^"]*)"/g, "“$1”").replace(/'/g, "’").replace("This undoes the correction in the table above.", "This undoes an earlier correction.").replace(/ \(rules 3\.\d, number \d+\)/g, "");
 const KEYS = Object.keys(STEP_NAME) as StepKey[];
 export const CELLS: Cell[] = DRUGS.flatMap((d, i) => KEYS.map((key) => {
-  const id = `${d.id}-${key}`, now = d.steps.find((s) => s.key === key)?.date ?? "", group = i < 5 ? 0 : i < 15 ? 1 : 2, decided = said(DECIDED.find(([g, s]) => g === d.g && s === key)?.[2] ?? ""), old = group === 0 ? FIVE.flatMap((r) => r.cells).find((c) => c.id === id) : undefined;
-  if (old) return { id, d, key, group, before: old.table, helper: old.blind, now, same: old.same, reason: WHY[id] ?? "", decided };
+  const id = `${d.id}-${key}`, today = d.steps.find((s) => s.key === key)?.date ?? "", move = MOVED.find(([g, s]) => g === d.g && s === key), now = move ? move[2] : today, later = move ? today : "", group = i < 5 ? 0 : i < 15 ? 1 : 2, decided = said(DECIDED.find(([g, s]) => g === d.g && s === key)?.[2] ?? ""), old = group === 0 ? FIVE.flatMap((r) => r.cells).find((c) => c.id === id) : undefined;
+  if (old) return { id, d, key, group, before: old.table, helper: old.blind, now, later, same: old.same, reason: WHY[id] ?? "", decided };
   const row = CHECK_ROWS.find(([g, s]) => g === d.g && s === key);
-  if (row) return { id, d, key, group, before: row[2], helper: row[3], now, same: false, reason: said(row[5]), decided };
-  const then = LATER[id] ?? MOVED.find(([g, s]) => g === d.g && s === key)?.[2] ?? now;
-  return { id, d, key, group, before: then, helper: then, now, same: true, reason: "", decided };
+  if (row) return { id, d, key, group, before: row[2], helper: row[3], now, later, same: false, reason: said(row[5]), decided };
+  const then = LATER[id] ?? now;
+  return { id, d, key, group, before: then, helper: then, now, later, same: true, reason: "", decided };
 }));
 
 /** What became of a difference. `third`: the settlement found a date that neither had. */

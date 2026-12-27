@@ -1,6 +1,6 @@
-// The 54 paths, made from rows.json (see import.mjs). Nothing here adds a date, a quote or a link. For the first five
-// drugs the shorter wording of the main design is used wherever its row still has the same date. The words that show the
-// harm always come from the table.
+// The 54 paths, made from rows.json (see import.mjs). Nothing here adds a date, a quote or a link: they come from the table.
+// For the first five drugs the shorter wording of the main design says what changed, wherever its row still has the same
+// date. Its title and its note are used only where it also has the same link.
 import { DRUGS as FIVE, STEP_NAME, type Axis, type Community, type StepKey } from "../drugs/data";
 import { NAMES } from "./names";
 import { at, onDay, when } from "./dates";
@@ -8,15 +8,18 @@ import raw from "./rows.json";
 
 export { STEP_NAME, COMMUNITY_LABEL, type Axis, type Community, type StepKey } from "../drugs/data";
 
-export type Flag = "latest" | "animals" | "partly" | "reformulated" | "rule" | "hand";
+export type Flag = "latest" | "animals" | "partly" | "reformulated" | "rule";
 export type Step = {
   id: string; key: StepKey; name: string; date: string; flags: Set<Flag>; latest: boolean;
   fromAxis: Axis | null; toAxis: Axis; community: Community;
   reason: string; quote: string; title: string; kind: string; url: string; note: string;
-  /** Why a program could not read the page, where it could not. */
-  hand: string;
+  /** Who found the quoted words again: a program, a program in the machine-read text of a scan, or an AI model on a page
+   *  that no program can read. Then `why` says what stopped the program, and `where` in the document the words stand. */
+  seen: { by: "program" | "scan" | "model"; why: string; where: string };
   /** "yes" or "no" from the author and from a second person, once they have checked the row. */
   signed: { me: string; second: string };
+  /** The main design has this step with the same date, so its reference fits too. */
+  known: boolean;
 };
 export type Missing = { key: StepKey; name: string; note: string };
 export type Drug = {
@@ -34,23 +37,25 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1), stop = (s: string) => (/[.!?”]$/.test(s) ? s : `${s}.`);
 /** Straight quotes and apostrophes become curly ones, except inside links. */
 const curl = (s: string) => s.split(/(https?:\/\/\S+)/).map((p, i) => (i % 2 ? p : p.replace(/(^|[\s([—-])"/g, "$1“").replace(/"/g, "”").replace(/(^|[\s([“])'(?=\w)/g, "$1‘").replace(/'/g, "’"))).join("");
-const kindOf = (s: string) => cap(curl(s).replace(/ \((PubMed record|PubMed abstract|journal’s page|scan|PubMed Central scan|Crossref record|abstract|first page on the journal site|abstract on the journal site|FDA|FDA MedWatch|MedWatch|CourtListener|proposed rule)\)$/, "").replace(/^case report$/, "journal article"));
+/** The notes name rules by number and files of the private repository. Here they would lead nowhere. */
+export const clean = (s: string) => s.replace(/ \((?:rule change[^)]*|rules 3\.\d, number \d+|docs\/paper\/[^)]*|data\/[^)]*)\)/g, "").replace(/\bthe checker\b/g, "a program");
+const kindOf = (s: string) => cap(curl(s).replace(/ \((PubMed record|PubMed abstract|full text at the Internet Archive|journal’s page|scan|PubMed Central scan|Crossref record|abstract|first page on the journal site|abstract on the journal site|FDA|FDA MedWatch|MedWatch|CourtListener|proposed rule)\)$/, "").replace(/^case report$/, "journal article"));
 const many = (s: string) => { const v = s.split(/;\s*/).filter(Boolean); return v.length < 2 ? s : `${v.slice(0, -1).join(", ")} and ${v[v.length - 1]}`; };
 /** "First published study in people" says no more than the name of the step, so the title of the paper stands in for it. */
-const plain = (what: string, key: StepKey, title: string) => (key === "a" && /^First published/i.test(what) ? `“${curl(title).replace(/[.“”]+$/g, "")}”` : stop(curl(what).replace(/\bFDA\b(?!’s| (?:list|table|rule|report|record|data))/g, "the FDA").replace(/^the FDA/, "The FDA")));
+const plain = (what: string, key: StepKey, title: string) => (key === "a" && /^First published/i.test(what) ? `“${curl(title).replace(/“/g, "‘").replace(/”/g, "’").replace(/\.+$/, "")}”` : stop(curl(what).replace(/\bFDA\b(?!’s| (?:list|table|rule|report|record|data))/g, "the FDA").replace(/^the FDA/, "The FDA")));
 
 export const DRUGS: Drug[] = raw.drugs.map((d) => {
   const n = NAMES[d.g];
   if (!n) throw new Error(`names.ts has no entry for ${d.g}`);
   const id = n.id ?? slug(d.g), five = FIVE.find((x) => x.id === id), steps: Step[] = [], missing: Missing[] = [], seen: Record<string, number> = {};
-  for (const [k, date, flags, what, quote, title, kind, url, note, hand, me = "", second = ""] of d.s as string[][]) {
+  for (const [k, date, flags, what, quote, title, kind, url, note, by, why, where, me = "", second = ""] of d.s as string[][]) {
     const key = k as StepKey;
-    if (!date) { missing.push({ key, name: STEP_NAME[key], note: curl(note) }); continue; }
+    if (!date) { missing.push({ key, name: STEP_NAME[key], note: clean(curl(note)) }); continue; }
     seen[k] = (seen[k] ?? 0) + 1;
-    const sid = `${id}-${k}${seen[k] > 1 ? seen[k] : ""}`, old = five?.steps.find((s) => s.id === sid && s.date === date), set = new Set(flags.split(" ").filter(Boolean) as Flag[]);
+    const sid = `${id}-${k}${seen[k] > 1 ? seen[k] : ""}`, old = five?.steps.find((s) => s.id === sid && s.date === date), twin = old?.url === url ? old : undefined, set = new Set(flags.split(" ").filter(Boolean) as Flag[]);
     steps.push({
       id: sid, key, name: STEP_NAME[key], date, flags: set, latest: set.has("latest"), fromAxis: null, toAxis: AXIS_OF[key], community: old?.community ?? mover(key, kind),
-      reason: old?.reason ?? plain(what, key, title), quote: old && !"cd".includes(k) ? old.quote : curl(quote), title: old?.title ?? curl(title), kind: old?.kind ?? kindOf(kind), url: old?.url ?? url, note: old && !set.has("partly") ? old.note : curl(note).replace(/ \(rule change[^)]*\)/g, ""), hand: curl(hand), signed: { me, second },
+      reason: old?.reason ?? plain(what, key, title), quote: curl(quote), title: twin?.title ?? curl(title), kind: old?.kind ?? kindOf(kind), url, note: twin && !set.has("partly") ? twin.note : clean(curl(note)), known: !!old, seen: { by: by === "p" ? "program" : by === "s" ? "scan" : "model", why, where: curl(where) }, signed: { me, second },
     });
   }
   // Steps of the same moment keep the order of the table. Then one chain: each step starts from the status the drug had,
@@ -79,11 +84,16 @@ export const LEFT = raw.left as [string, string, string][];
 export const FROM = raw.from;
 export const DECIDED = raw.decided as [string, string, string][];
 export const CHECK_ROWS = raw.check as [string, string, string, string, string, string][];
-/** The second search for the first papers: how many names were used, and for each step the works listed and the ones opened. */
-export const SEARCH = raw.search as { names: number; a: [number, number]; c: [number, number] };
-/** Dates that the second search moved: drug, step, before, now, why. */
-export const MOVED = raw.moved as [string, string, string, string, string][];
-/** Papers that nobody could read on the web and that could still move a date. */
-export type Paper = { d: Drug; key: StepKey; paper: string; link: string; would: string; question: string; answer: string };
-export const LIBRARY: Paper[] = (raw.library as [string, string, string, string, string, string, string][]).map(([g, key, paper, link, would, question, answer]) => ({ d: DRUGS.find((d) => d.g === g)!, key: key as StepKey, paper: curl(paper), link, would, question: curl(question), answer }));
+/** The three searches for older papers. Second: how many names were used, and for each step the works listed and the ones
+ *  opened that don't count. Third, inside old journals: the rows searched. Last: lines, lines with an abstract, abstracts that
+ *  a program marked, abstracts read. */
+export const SEARCH = raw.search as { names: number; a: [number, number]; c: [number, number]; third: [number, number]; last: [number, number, number, number] };
+/** Dates that a search moved: drug, step, before, now, what was found, and whether the second or the third search found it. */
+export const MOVED = raw.moved as [string, string, string, string, string, 2 | 3][];
+/** Papers that could move a date and were not open to all at first. "yes" and "no" come from the paper itself; "likely" from a
+ *  later text; `known` says how we know. */
+export type Paper = { d: Drug; key: StepKey; paper: string; link: string; would: string; question: string; answer: string; result: "yes" | "no" | "likely yes" | "likely no" | "unread"; known: string; shown: string };
+export const LIBRARY = (raw.library as string[][]).map(([g, key, paper, link, would, question, answer, result, known, shown]) => ({ d: DRUGS.find((d) => d.g === g)!, key: key as StepKey, paper: curl(paper), link, would, question: curl(question), answer, result, known: clean(curl(known)), shown }) as Paper);
+/** Still unread, as far as the list knows. */
+export const UNREAD = LIBRARY.filter((p) => p.result !== "yes" && p.result !== "no");
 export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

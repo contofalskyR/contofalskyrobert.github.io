@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { Board } from "./board";
 import { CELLS, CHECK, GROUPS, count, outcome, share, type Cell, type Outcome } from "./check";
 import { Drawn, SmallCurve } from "./curve";
-import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, LIBRARY, STEP_NAME, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
+import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, UNREAD, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
 import { Explorer } from "./explorer";
 import { Check, CurvesPrint, Figure, STAGES, Stages, mid, saveFigure } from "./figures";
 import { hue } from "./lanes";
@@ -271,7 +271,7 @@ export function DrugPage({ id }: { id: string }) {
 
 // ── One receipt ──
 const COUNTS_AS: Record<StepKey, [string, Axis | null, Community]> = {
-  a: ["The earliest paper found about a study in which several people were given the drug, with or without a comparison group. A report on one patient or on a lab method does not count.", "RECORDED", "EXPERT_LITERATURE"],
+  a: ["The earliest paper found about a study in which several people were given the drug, with or without a comparison group. Healthy people count too. A report on one patient or on a lab method does not.", "RECORDED", "EXPERT_LITERATURE"],
   b: ["The day the FDA first approved a product with the drug. Before October 1962 an application took effect instead of being approved, and that day counts.", "SETTLED", "INSTITUTIONAL"],
   c: ["The earliest paper, trial report or safety notice found whose authors tie the harm to the drug. The drug itself must have harmed somebody, as badly as the FDA’s own words say. A label does not count, nor does a text that only counts reports sent to a regulator. Where the FDA’s words are about animals, an animal study counts.", "CONTESTED", "EXPERT_LITERATURE"],
   d: ["The day the FDA approved the first label that warns of the harm, or the day the FDA or the company announced that label change, whichever came first. The words must stand under warnings, precautions or contraindications. A line in a list of side effects does not count.", "CONTESTED", "INSTITUTIONAL"],
@@ -279,6 +279,9 @@ const COUNTS_AS: Record<StepKey, [string, Axis | null, Community]> = {
   f: ["The Federal Register notice that withdraws the approval. Where it covers only some of the products, the record says so.", "REVERSED", "INSTITUTIONAL"],
   g: ["The journal’s notice on a key paper. It flags the paper and leaves the status of the drug as it is.", null, "EXPERT_LITERATURE"],
 };
+const stop = (s: string) => (/[.!?”]$/.test(s) ? s : `${s}.`);
+/** What stopped the program, in a few words. */
+const because = (why: string) => (/refuses/.test(why) ? "the site refuses automated readers" : /picture/.test(why) ? "it is a picture of the page" : /scan/.test(why) ? "the words are missing in the text of the scan" : "the file holds no text that it can read");
 /** What the signs at the start of a note mean. */
 function Firm({ s }: { s: Step }) {
   const v: ReactNode[] = [];
@@ -286,7 +289,8 @@ function Firm({ s }: { s: Step }) {
   if (s.flags.has("animals")) v.push("The harm was shown in animals, which counts because the FDA’s own words are about animals.");
   if (s.flags.has("partly")) v.push("The document covers only some of the products.");
   if (s.flags.has("rule")) v.push("How the rules apply here was still open when this draft was made.");
-  v.push(s.hand ? `A program could not read the page, so a person has to open it: ${lower(s.hand)}.` : "A program found the quoted words in the document.");
+  const { by, why, where } = s.seen;
+  v.push(by === "model" ? `A program could not read the page (${because(why)}). An AI model opened it and found the quoted words there: ${stop(where)}` : by === "scan" ? "A program found the quoted words in the text that a machine had read from the scan." : "A program found the quoted words in the document.");
   return <>{v.map((t, i) => <span key={i}>{i > 0 && " "}{t}</span>)}</>;
 }
 const signed = ({ signed: { me, second } }: Step) => (me === "no" || second === "no" ? "No one. A person found something wrong with this row" : me && second ? "The author and a second person" : me ? "The author" : second ? "A second person" : "No one yet");
@@ -295,9 +299,9 @@ function BlindCheck({ s }: { s: Step }) {
   const c = CELLS.find((x) => x.id === s.id);
   if (!c) return <>Not compared. The check gave one date for each kind of step.</>;
   if (c.decided) return <>{c.same ? <>Both models gave {say(c.before)}.</> : <>{c.helper ? <>The second model gave {say(c.helper)}</> : <>The second model found nothing</>}, and the table had {say(c.before)}.</>} The author decided the row later. {c.decided} {!c.same && <a href="#table-4">See all differences</a>}</>;
-  if (c.same) return c.now === c.before ? <>The second model gave the same date.</> : <>Both gave {say(c.before)} at first. The date was changed when a better document turned up.</>;
+  if (c.same) return c.later ? <>Both models gave {say(c.before)}. A <a href="#second-search">later search</a> found an older paper.</> : c.now === c.before ? <>The second model gave the same date.</> : <>Both gave {say(c.before)} at first. The date was changed when a better document turned up.</>;
   const o = outcome(c), gave = c.helper ? <>The second model gave {say(c.helper)}.</> : <>The second model found nothing.</>;
-  return <>{gave} {o === "kept" ? "The date in the table was kept." : o === "open" ? "The rules did not decide between the two, so the table was left as it was." : o === "corrected" ? `The table had ${say(c.before)} and was corrected.` : `The table had ${say(c.before)}. A third date was found.`} {c.reason && o !== "open" && c.reason} <a href="#table-4">See all differences</a></>;
+  return <>{gave} {o === "kept" ? "The date in the table was kept." : o === "open" ? "The rules did not decide between the two, so the table was left as it was." : o === "corrected" ? `The table had ${say(c.before)} and was corrected.` : `The table had ${say(c.before)}. A third date was found.`} {c.reason && o !== "open" && c.reason} {c.later && <>A <a href="#second-search">later search</a> found a still older paper. </>}<a href="#table-4">See all differences</a></>;
 }
 export function ReceiptPage({ id }: { id: string }) {
   const hit = ALL_STEPS.find((x) => x.s.id === id);
@@ -379,7 +383,7 @@ const FLAGGED = [
   ["baycol", "d", "The date is the day the FDA approved the new label. The maker had filed it in July 1998 as a change it could use at once, so the label may have been in use earlier."],
   ["meridia", "c", "A one-page item in Prescrire International from August 2002 has not been read. It counts only if it describes a patient of its own."],
 ] as const;
-/** Versions 3.1 and 3.2 of the rules: what the author decided after the check. */
+/** Versions 3.1 to 3.3 of the rules: what the author decided after the check. */
 const AFTER: [string, string][] = [
   ["Reports to the FDA.", "A company’s report that it no longer sells the drug counts once the FDA has published its date."],
   ["Older drugs as a group.", "A statement about all of them does not prove an approval, unless the FDA names the application."],
@@ -390,6 +394,8 @@ const AFTER: [string, string][] = [
   ["Some of the products.", "Where an order about a drug leaves some of its products out, its date counts and the record says so."],
   ["No dose on the label.", "If the US label gives no dose for a patient, such as a baby, the usual dose of the time counts as the recommended one."],
   ["A label quoted in court.", "A label that only a court decision quotes is at least as old as the year in which the suit began."],
+  ["Healthy people.", "A first study can be in healthy people, and the drug can have been put on the skin."],
+  ["No dose in the paper.", "A case counts if its dose is not given. Only a case that is known to be an overdose is left out."],
 ];
 const CHANGED: [string, string][] = [
   ["Latest days.", "An old approval may have no date, and a sale can end without a word. The table then has the earliest day by which the step had happened, marked “by”."],
@@ -408,13 +414,13 @@ function Differences() {
       <div className="sort tabs" role="group" aria-label="Which differences to show"><span>Show</span>{tabs.map(([v, t]) => { const n = all.filter((c) => tabOf(c) === v).length; return n > 0 && <button key={v} type="button" aria-pressed={show === v} onClick={() => setShow(v)}>{t} ({n})</button>; })}</div>
       <Table n={4} title="The differences and how they were settled" className="disputes">
         <thead><tr><th scope="col">Row</th><th scope="col">Table</th><th scope="col">Blind check</th><th scope="col">Now</th><th scope="col">Reason</th></tr></thead>
-        <tbody>{all.filter((c) => tabOf(c) === show).map((c) => <tr key={c.id}><th scope="row"><Row d={c.d} k={c.key} /></th><td>{say(c.before)}</td><td>{say(c.helper)}</td><td>{say(c.now)}</td><td>{outcome(c) === "third" && "Corrected to a third date. "}{c.decided || c.reason}</td></tr>)}</tbody>
+        <tbody>{all.filter((c) => tabOf(c) === show).map((c) => <tr key={c.id}><th scope="row"><Row d={c.d} k={c.key} /></th><td>{say(c.before)}</td><td>{say(c.helper)}</td><td>{say(c.later || c.now)}{c.later && <small>{say(c.now)} after this check</small>}</td><td>{outcome(c) === "third" && "Corrected to a third date. "}{c.decided || c.reason}{c.later && <> A <a href="#second-search">later search</a> found a still older paper.</>}</td></tr>)}</tbody>
       </Table>
     </>
   );
 }
 export function Report() {
-  const all = CELLS.filter((c) => !c.same), n = (o: Outcome) => all.filter((c) => outcome(c) === o).length, of = [5, 10, 39], hand = ALL_STEPS.filter(({ s }) => s.hand).length, first = (k: StepKey) => count((c) => c.group === 2 && c.key === k && c.same);
+  const all = CELLS.filter((c) => !c.same), n = (o: Outcome) => all.filter((c) => outcome(c) === o).length, of = [5, 10, 39], hand = ALL_STEPS.filter(({ s }) => s.seen.by === "model").length, first = (k: StepKey) => count((c) => c.group === 2 && c.key === k && c.same);
   const cell = (g: number, k?: StepKey) => count((c) => c.group === g && c.same && (!k || c.key === k)), size = (g: number, k?: StepKey) => of[g] * (k ? 1 : 7);
   return (
     <>
@@ -449,7 +455,7 @@ export function Report() {
       </section>
       <section className="text">
         <h2>What a person should look at</h2>
-        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page, so a person has to read the words there. Another {LIBRARY.length} papers <a href="#second-search">wait for a library</a>, because they could not be read on the web and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
+        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page. An AI model opened each of these pages and found the quoted words, but it is the model that had filled in the table, so a person should start with them. Another {UNREAD.length} papers have <a href="#second-search">not been read at all</a> and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
         <ul className="cols points">{FLAGGED.map(([id, k, t]) => <li key={id + k}><b><Row d={byId(id)!} k={k} />.</b> {t}</li>)}</ul>
       </section>
       <section className="text">
@@ -492,7 +498,7 @@ export function Methods() {
           <p><b>State and path.</b> A state says what holds now. A path says what was held on each day, by whom, and which document changed it. The seven steps change four things: the published evidence, the label, the market and the approval. Each keeps its answer until a step changes it, so the days between two steps have an answer too. Sales are counted from the approval, because the launch is not one of the steps.</p>
           <p><b>Settling curve.</b> The height of a point is the status after its step: settled at the top, then recorded, contested and reversed. The heights only put the four in an order and measure nothing. The line joins the points, and the status changes at each point and not on the way.</p>
           <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. Only a person can sign off a row.</p>
-          <p><b>Checks.</b> Every drug was dated a second time by a model that had not seen the table. The first trial and the first evidence of harm were <a href="#second-search">searched for again</a>, and the years were put next to <a href="#two-lists">a list made by people</a>. A program opened every link and looked for the quoted words.</p>
+          <p><b>Checks.</b> Every drug was dated a second time by a model that had not seen the table. The first trial and the first evidence of harm were <a href="#second-search">searched for three more times</a>, and the years were put next to <a href="#two-lists">a list made by people</a>. A program opened every link and looked for the quoted words, and an AI model did so where a program cannot read the page.</p>
           <p><b>Limits.</b> Most papers were read only as abstracts. Both models come from the same company and can share a blind spot. The dataset covers the United States, and a drug can have left other markets earlier.</p>
           <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. This is a draft, and the table is still being checked.</p>
         </div>
