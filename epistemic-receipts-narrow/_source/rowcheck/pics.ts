@@ -1,13 +1,12 @@
 // Pieces of the page itself for rows whose document is hard to search: a scan, a PDF with broken words, print that is hard to
 // read. They stand under the receipt, with the place marked. Pages from the Internet Archive come straight from its server. The
-// others were cut from PDFs on government sites and lie in epistemic-receipts-check/pics/. Boxes: left, top, width, height.
+// others lie in epistemic-receipts-check/pics/: they were cut from PDFs on government sites, and from one volume of 1888 whose
+// pages the Archive only sends whole, which takes too long. Boxes: left, top, width, height.
 type Box = [number, number, number, number];
 export type Pic = {
   src: string;
   /** The part that is shown, in pixels of the page (or of the file), and the places marked in it. */
   cut: Box; marks: Box[];
-  /** The size of the picture, where it is a whole page and only the part above is to be seen. */
-  whole?: [number, number];
   /** Where on the page it stands, and a link to the page. */
   says: string; at: string;
 };
@@ -17,14 +16,10 @@ export type Pics = { date: Pic[]; words: Pic[] };
 const ia = (id: string) => (leaf: number, cut: Box, marks: Box[], says: string, less = 1): Pic => ({
   src: `https://archive.org/download/${id}/page/n${leaf}_x${cut[0]}_y${cut[1]}_w${cut[2]}_h${cut[3]}_s${less}.jpg`, cut, marks, says, at: `https://archive.org/details/${id}/page/n${leaf}/mode/1up`,
 });
-/** Its server can't cut this volume, so the whole page is loaded. */
-const iaWhole = (id: string, whole: [number, number]) => (leaf: number, cut: Box, marks: Box[], says: string): Pic => ({
-  src: `https://archive.org/download/${id}/page/n${leaf}_w1200.jpg`, cut, marks, whole, says, at: `https://archive.org/details/${id}/page/n${leaf}/mode/1up`,
-});
 const file = (at: string) => (name: string, size: [number, number], marks: Box[], says: string): Pic => ({ src: `pics/${name}.webp`, cut: [0, 0, ...size], marks, says, at });
 
 const munich = ia("sim_mmw-muenchener-medizinische-wochenschrift_1954-04-16_96_16"), psychiatry = ia("sim_american-journal-of-psychiatry_1955-07_112_1"), illinois = ia("sim_illinois-medical-journal_1960-06_117_6");
-const anaesthesia = ia("sim_british-journal-of-anaesthesia_1960-02_32_2"), berlin = ia("CentralblattFuerDieMedicinischenWissenschaften188725"), monthly = iaWhole("therapeutischem13unkngoog", [4246, 5962]);
+const anaesthesia = ia("sim_british-journal-of-anaesthesia_1960-02_32_2"), berlin = ia("CentralblattFuerDieMedicinischenWissenschaften188725"), monthly = file("https://archive.org/details/therapeutischem13unkngoog/page/n367/mode/1up");
 const vienna = ia("wienermedizinischeblatter8.1885"), jersey = ia("journalofmedical56unse_0"), swiss = ia("smw-6");
 const FR = "https://www.govinfo.gov/content/pkg/", rezulin = file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020720a_s001_thru_s007.pdf#page=38"), tegison = file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/019369Orig1s000rev.pdf#page=12");
 const manoplax = file(`${FR}FR-1993-08-23/pdf/FR-1993-08-23.pdf#page=97`), lavema = file(`${FR}FR-1973-03-09/pdf/FR-1973-03-09.pdf#page=62`), urethan = file(`${FR}FR-1976-02-27/pdf/FR-1976-02-27.pdf#page=63`), zomax = file(`${FR}SERIALSET-13546_00_00-027-0584-0000/pdf/SERIALSET-13546_00_00-027-0584-0000.pdf#page=9`);
@@ -68,8 +63,8 @@ export const PICS: Record<string, Pics> = {
     words: [berlin(152, [390, 4320, 2740, 366], [[634, 4423, 2431, 86], [452, 4512, 691, 79], [747, 4602, 1959, 84]], "The next page, near the bottom.", 2)],
   },
   "phenacetin-c": {
-    date: [monthly(367, [280, 190, 1400, 150], [[535, 240, 351, 58]], "Page 355, top left.")],
-    words: [monthly(367, [2130, 5140, 1740, 362], [[2970, 5239, 825, 77], [2195, 5329, 1600, 62], [2196, 5421, 701, 77]], "Page 355, right column.")],
+    date: [monthly("phenacetin-c-date", [844, 96], [[152, 41, 200, 31]], "Page 355, top left.")],
+    words: [monthly("phenacetin-c-words", [1052, 220], [[506, 60, 500, 40], [37, 112, 969, 42], [37, 166, 355, 46]], "Page 355, right column.")],
   },
   "pipamazine-a": {
     date: [anaesthesia(0, [800, 2540, 1420, 160], [[1815, 2593, 311, 48]], "The cover of the issue.")],
