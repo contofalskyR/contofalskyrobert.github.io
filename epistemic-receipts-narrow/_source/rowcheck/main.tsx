@@ -7,7 +7,7 @@ import { Dot, Line, even, trace } from "../merged/curve";
 import { when } from "../merged/dates";
 import { Linked } from "../merged/parts";
 import type { Wrong } from "./planted";
-import { COUNTS, PLANTS, ROWS, SIGN, address, first, mistaken, tip, type Row } from "./rows";
+import { COUNTS, DAY, PLANTS, ROWS, SIGN, address, first, mistaken, tip, type Row } from "./rows";
 import { change, count, download, keeps, next, pace, take, useSaved, type Answer, type Saved, type Say } from "./store";
 
 const N = ROWS.length;
@@ -138,7 +138,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
         {found && !before && <div className={`told ${found.caught ? "caught" : "missed"}`} role="status"><p><b>{found.caught ? "That was a planted mistake, and you caught it." : "That was a planted mistake, and it got past you."}</b> {told(row)}</p><p>Now the real row. Is it right?</p></div>}
         <p className="which"><b>{row.d.brand}</b> <span>{row.d.name}</span></p>
         <h1 ref={top} tabIndex={-1}><span className="day">{dated(r)}</span> <span className="what">{curl(r.what)}</span></h1>
-        {(same ? row.flags.length > 0 : true) && <p className="step-name">{!same && `${row.s.name}${row.flags.length ? ". " : ""}`}{row.flags.map((f) => <span key={f}>{SIGN[f]} </span>)}</p>}
+        <p className="step-name">{!same && <b>{row.s.name}. </b>}{!row.flags.includes("latest") && `${DAY[row.key]} `}{row.flags.map((f) => <span key={f}>{SIGN[f]} </span>)}</p>
         <div className="slip">
           <p className="slip-top"><span>{r.kind.charAt(0).toUpperCase() + r.kind.slice(1)}</span><span>{new URL(r.url).hostname.replace(/^www\./, "")}</span></p>
           <q>{curl(r.words)}</q>
