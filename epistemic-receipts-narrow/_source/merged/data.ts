@@ -16,8 +16,8 @@ export type Step = {
   /** Who found the quoted words again: a program, a program in the machine-read text of a scan, or an AI model on a page
    *  that no program can read. Then `why` says what stopped the program, and `where` in the document the words stand. */
   seen: { by: "program" | "scan" | "model"; why: string; where: string };
-  /** "yes" or "no" from the author and from a second person, once they have checked the row. */
-  signed: { me: string; second: string };
+  /** Did the author find the row right when he opened its document? If not, he did not check it. */
+  checked: boolean;
   /** The main design has this step with the same date, so its reference fits too. */
   known: boolean;
 };
@@ -48,19 +48,20 @@ export const DRUGS: Drug[] = raw.drugs.map((d) => {
   const n = NAMES[d.g];
   if (!n) throw new Error(`names.ts has no entry for ${d.g}`);
   const id = n.id ?? slug(d.g), five = FIVE.find((x) => x.id === id), steps: Step[] = [], missing: Missing[] = [], seen: Record<string, number> = {};
-  for (const [k, date, flags, what, quote, title, kind, url, note, by, why, where, me = "", second = ""] of d.s as string[][]) {
+  for (const [k, date, flags, what, quote, title, kind, url, note, by, why, where, author = ""] of d.s as string[][]) {
     const key = k as StepKey;
     if (!date) { missing.push({ key, name: STEP_NAME[key], note: clean(curl(note)) }); continue; }
     seen[k] = (seen[k] ?? 0) + 1;
     const sid = `${id}-${k}${seen[k] > 1 ? seen[k] : ""}`, old = five?.steps.find((s) => s.id === sid && s.date === date), twin = old?.url === url ? old : undefined, set = new Set(flags.split(" ").filter(Boolean) as Flag[]);
     steps.push({
       id: sid, key, name: STEP_NAME[key], date, flags: set, latest: set.has("latest"), fromAxis: null, toAxis: AXIS_OF[key], community: old?.community ?? mover(key, kind),
-      reason: old?.reason ?? plain(what, key, title), quote: curl(quote), title: twin?.title ?? curl(title), kind: old?.kind ?? kindOf(kind), url, note: twin && !set.has("partly") ? twin.note : clean(curl(note)), known: !!old, seen: { by: by === "p" ? "program" : by === "s" ? "scan" : "model", why, where: curl(where) }, signed: { me, second },
+      reason: old?.reason ?? plain(what, key, title), quote: curl(quote), title: twin?.title ?? curl(title), kind: old?.kind ?? kindOf(kind), url, note: twin && !set.has("partly") ? twin.note : clean(curl(note)), known: !!old, seen: { by: by === "p" ? "program" : by === "s" ? "scan" : "model", why, where: curl(where) }, checked: author === "yes",
     });
   }
   // Steps of the same moment keep the order of the table. Then one chain: each step starts from the status the drug had,
   // and a notice about a paper leaves that status alone. A paper or a warning that comes after the removal confirms it and
-  // doesn't make the drug contested again, unless it was back on sale.
+  // doesn't make the drug contested again, unless it was back on sale. A first trial that was published after the approval
+  // leaves the drug at settled.
   steps.sort((p, q) => at(p.date) - at(q.date) || KEYS.indexOf(p.key) - KEYS.indexOf(q.key));
   const e = steps.find((s) => s.key === "e"), f = steps.find((s) => s.key === "f"), generic = d.g.replace(/ hydrochloride$/, ""), brand = n.sub ? "" : ` (${n.brand})`;
   let status: Axis | null = null;
@@ -68,6 +69,7 @@ export const DRUGS: Drug[] = raw.drugs.map((d) => {
     s.fromAxis = status;
     if (s.key === "g") continue;
     if ("cd".includes(s.key) && e && steps.indexOf(e) < steps.indexOf(s) && !(n.back && s.date >= n.back)) s.toAxis = "REVERSED";
+    if (s.key === "a" && status) s.toAxis = status;
     status = s.toAxis;
   }
   const claim = five?.claim ?? `The claim that ${generic}${brand} was ${n.part ?? `a safe and effective drug for ${curl(d.use)}`} was reversed ${!e ? "" : e.latest ? `by ${when(e.date)}, ` : `${onDay(e.date)}, `}when ${n.how}.`;
@@ -79,7 +81,8 @@ export const byId = (id: string) => DRUGS.find((d) => d.id === id) ?? DRUGS.find
 export const stepOf = (d: Drug, k: StepKey): Step | undefined => d.steps.find((s) => s.key === k);
 export const ALL_STEPS = DRUGS.flatMap((d) => d.steps.map((s) => ({ d, s })));
 export const COUNTS = { drugs: DRUGS.length, steps: ALL_STEPS.length, missing: DRUGS.reduce((n, d) => n + d.missing.length, 0), documents: new Set(ALL_STEPS.map(({ s }) => s.url.replace(/#.*$/, ""))).size, latest: ALL_STEPS.filter(({ s }) => s.latest).length };
-export const SIGNED = ALL_STEPS.filter(({ s }) => s.signed.me === "yes").length;
+/** Rows that the author found right, by hand. The others he did not check. */
+export const CHECKED = ALL_STEPS.filter(({ s }) => s.checked).length;
 export const LEFT = raw.left as [string, string, string][];
 export const FROM = raw.from;
 export const DECIDED = raw.decided as [string, string, string][];
