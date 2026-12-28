@@ -33,6 +33,7 @@ main { max-width: 1096px; margin: 0 auto; padding: 38px 28px 60px; }
 h1 { font: 500 clamp(34px, 4.6vw, 52px)/1.1 var(--serif); letter-spacing: -.012em; color: var(--ink); margin-bottom: 16px; } .lead { font-size: 17.5px; max-width: 38em; }
 section { margin-top: 58px; } h2 { font: 500 27px/1.2 var(--serif); letter-spacing: -.008em; color: var(--ink); margin-bottom: 18px; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } @media (max-width: 900px) { .tiles.three { grid-template-columns: minmax(0, 1fr); } }
 .tiles a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--rule); border-radius: 14px; background: var(--board); overflow: hidden; text-decoration: none; transition: border-color .15s; } .tiles a:hover { border-color: var(--accent); }
 .tiles img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-bottom: 1px solid var(--rule); background: #030712; }
 .words { display: flex; flex-direction: column; flex: 1; padding: 16px 20px 15px; } .words b { font-size: 17px; line-height: 1.35; font-weight: 600; color: var(--ink); } .what { margin-top: 4px; font-size: 14.5px; line-height: 1.5; } .words .what { flex: 1; }
@@ -55,7 +56,8 @@ section { margin-top: 58px; } h2 { font: 500 27px/1.2 var(--serif); letter-spaci
 
   <section>
     <h2>Epistemic Receipts</h2>
-    <ul class="tiles">
+    <ul class="tiles three">
+      <li data-path="epistemic-receipts-tool"><a href="/epistemic-receipts-tool/"><img src="img/tool.webp" width="800" height="500" alt=""><span class="words"><b>The tool for any claim</b><span class="what">Open a table of your own, or type a claim in. It draws the curve with a receipt for every change.</span><span class="foot"><span>/epistemic-receipts-tool</span><span class="day"></span></span></span></a></li>
       <li data-path="epistemic-receipts"><a href="/epistemic-receipts/"><img src="img/whole.webp" width="800" height="500" alt=""><span class="words"><b>The whole of Epistemic Receipts</b><span class="what">All 4,816 curated claims on a board that shows any day, each with its settling curve and receipts.</span><span class="foot"><span>/epistemic-receipts</span><span class="day"></span></span></span></a></li>
       <li data-path="epistemic-receipts-drugs"><a href="/epistemic-receipts-drugs/"><img src="img/drugs.webp" width="800" height="500" alt=""><span class="words"><b>54 drugs</b><span class="what">The site of the drug paper: a curve for every drug, the research report, and the two other checks.</span><span class="foot"><span>/epistemic-receipts-drugs</span><span class="day"></span></span></span></a></li>
     </ul>
