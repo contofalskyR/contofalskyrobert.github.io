@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Epistemic Receipts for any claim</title>
+<script>(function(d){var l;try{l=localStorage.getItem("er-look")}catch(e){}d.dataset.theme=l==="paper"?"light":"dark"})(document.documentElement)</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23030712'/%3E%3Cpath d='M5 9L15 20L20 24' fill='none' stroke='%2334d399' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='24' r='3.4' fill='%23ef4444'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+/* The look of Epistemic Receipts: near black, paper slips, four status colors. The light theme is the paper look. */
+:root{color-scheme:light dark;
+  --ground:light-dark(#ffffff,#030712);--lift:light-dark(#f5f7f8,#0d1424);--ink:light-dark(#0b0d10,#f3f4f6);--text:light-dark(#23272d,#cdd3dc);--soft:light-dark(#59626a,#98a2b1);
+  --rule:light-dark(#d9dee1,#1f2937);--line:light-dark(#9aa2a6,#4a566a);--accent:light-dark(#0b0d10,#fbbf24);--on-accent:light-dark(#ffffff,#1a1204);
+  --slip:light-dark(#fbfbfa,#f3f4f6);--slip-ink:#0b0f19;--slip-soft:#4b5563;--slip-line:light-dark(#bfc5c9,#f3f4f6);
+  --recorded:light-dark(#858c91,#94a3b8);--settled:light-dark(#009e73,#34d399);--contested:light-dark(#e69f00,#f59e0b);--reversed:light-dark(#d55e00,#ef4444);
+  --sans:"Geist",ui-sans-serif,system-ui,Helvetica,Arial,sans-serif;--serif:"Newsreader",Georgia,"Times New Roman",serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--text);font:400 16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,ul,ol{margin:0}h1,h2,b{color:var(--ink)}a{color:inherit;text-underline-offset:.2em;text-decoration-color:var(--line)}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:40px;padding:0 15px;border:1px solid var(--rule);border-radius:9px;background:var(--lift);color:var(--ink);font-size:14.5px;white-space:nowrap}.btn:hover{border-color:var(--line)}.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1360px;margin:0 auto;padding:16px 24px}
+.brand{flex:1 1 210px;font-size:15px;line-height:1.35;color:var(--soft)}.brand strong{font-size:17px;font-weight:600;color:var(--ink);margin-right:12px}@media (max-width:1000px){.brand strong{display:block}}@media (max-width:600px){.brand{flex-basis:100%}}header .btn{min-height:38px}
+.menu{position:relative}.menu>div{position:absolute;right:0;top:44px;z-index:9;display:grid;width:230px;padding:6px;border:1px solid var(--rule);border-radius:11px;background:var(--lift);box-shadow:0 12px 32px rgb(0 0 0/.28)}.menu>div button{padding:10px 12px;border-radius:7px;text-align:left;font-size:14.5px;color:var(--ink)}.menu>div button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wrap{display:grid;grid-template-columns:264px minmax(0,1fr);gap:0 34px;max-width:1360px;margin:0 auto;padding:10px 24px 0;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
+#find{width:100%;min-height:40px;padding:0 13px;border:1px solid var(--rule);border-radius:9px;background:var(--ground);font-size:16px}
+#list{list-style:none;padding:0;overflow-y:auto;display:grid;gap:2px;align-content:start}
+#list button{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:100%;padding:10px 12px 11px;border-radius:10px;text-align:left}#list button:hover{background:var(--lift)}#list button[aria-current=true]{background:var(--lift);box-shadow:inset 0 0 0 1px var(--rule)}
+@media (min-width:901px){#list .more{padding-top:8px}}#list .more button{box-shadow:none;border:1px dashed var(--line)}#list .more small{font-size:13.5px;color:var(--soft)}#list span{font-size:14px;line-height:1.35;color:var(--ink);overflow-wrap:break-word}#list svg{display:block;width:100%;height:34px}
+@media (max-width:900px){header,.wrap{padding-inline:16px}.wrap{grid-template-columns:minmax(0,1fr);gap:16px}aside{position:static;max-height:none;grid-template-rows:auto auto}#list{grid-auto-flow:column;grid-auto-columns:minmax(186px,1fr);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}#list li{scroll-snap-align:start}#list button{height:100%;align-content:space-between;box-shadow:inset 0 0 0 1px var(--rule)}#list button[aria-current=true]{box-shadow:inset 0 0 0 1.5px var(--ink)}}
+</style>
+<header>
+  <p class="brand"><strong>Epistemic Receipts</strong>How a claim changed, with the proof for every change</p>
+  <button class="btn" id="open" type="button">Open a table</button><input class="vh" type="file" id="file" accept=".csv,.tsv,.txt,text/csv" tabindex="-1" aria-label="A table as a CSV file">
+  <button class="btn" id="new" type="button">New claim</button>
+  <div class="menu"><button class="btn" id="save" type="button" aria-expanded="false" aria-controls="saves">Save</button><div id="saves" hidden><button type="button" data-save="png">Figure as a picture (PNG)</button><button type="button" data-save="svg">Figure for a paper (SVG)</button><button type="button" data-save="csv">All receipts (CSV)</button></div></div>
+</header>
+
+<style>
+main{padding-bottom:20px}
+#title{font:500 clamp(28px,3.7vw,44px)/1.1 var(--serif);letter-spacing:-.012em;text-wrap:balance;max-width:24em}
+#said{margin-top:12px;font-size:19px;line-height:1.5;color:var(--text);min-height:1.5em}#said b{font-weight:600}#said i{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin:0 .3em 0 .1em;background:var(--c)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 18px}.tools label{font-size:14px;color:var(--soft)}.tools input{min-height:40px;width:172px;padding:0 12px;border:1px solid var(--rule);border-radius:9px;background:var(--ground);font-size:16px}
+.tools .btn.main{margin-left:auto}
+#fig{position:relative;touch-action:pan-y}#fig svg{display:block;width:100%;height:auto;overflow:visible}#fig a{cursor:pointer}#fig .slip{cursor:pointer}#fig text{user-select:none}
+#fig .grip{cursor:ew-resize}#fig .grip:focus{outline:none}#fig .grip:focus-visible circle{stroke:var(--accent);stroke-width:3}
+.cards{list-style:none;padding:0;margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:18px 14px}
+.card{--z:8px;padding:16px 18px calc(15px + var(--z));background:var(--slip);color:var(--slip-ink);font-size:14.5px;line-height:1.42;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--z)),97.5% 100%,95% calc(100% - var(--z)),92.5% 100%,90% calc(100% - var(--z)),87.5% 100%,85% calc(100% - var(--z)),82.5% 100%,80% calc(100% - var(--z)),77.5% 100%,75% calc(100% - var(--z)),72.5% 100%,70% calc(100% - var(--z)),67.5% 100%,65% calc(100% - var(--z)),62.5% 100%,60% calc(100% - var(--z)),57.5% 100%,55% calc(100% - var(--z)),52.5% 100%,50% calc(100% - var(--z)),47.5% 100%,45% calc(100% - var(--z)),42.5% 100%,40% calc(100% - var(--z)),37.5% 100%,35% calc(100% - var(--z)),32.5% 100%,30% calc(100% - var(--z)),27.5% 100%,25% calc(100% - var(--z)),22.5% 100%,20% calc(100% - var(--z)),17.5% 100%,15% calc(100% - var(--z)),12.5% 100%,10% calc(100% - var(--z)),7.5% 100%,5% calc(100% - var(--z)),2.5% 100%,0 calc(100% - var(--z)))}
+:root[data-theme=light] .card{background:#eef1f2}@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .card{background:#eef1f2}}
+.card.later{opacity:.32}.card h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:9px}.card h3 span{flex:none;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--c);color:#0b0f19}.card h3 .same{background:none;border-radius:0;box-shadow:inset 0 0 0 1.6px #0b0f19;transform:rotate(45deg) scale(.8)}.card h3 .same em{transform:rotate(-45deg);font-style:normal}
+.card p{margin-top:8px}.card .then{margin-top:3px;padding-left:32px;font-size:14px;color:var(--slip-soft)}.card .what{font-weight:600}.card q{font:400 16.5px/1.4 var(--serif);quotes:"“" "”"}.card .from{margin-top:12px;padding-top:10px;border-top:1.4px dashed #9aa3b0;color:var(--slip-soft);font-size:13.5px;overflow-wrap:anywhere}.card .gap{color:#a33a00;font-weight:500}
+.under{margin-top:26px;display:grid;gap:10px;font-size:15px;max-width:76ch}.under:empty{display:none}.under b{font-weight:600}
+details.tab{margin-top:26px;border-top:1px solid var(--rule);padding-top:14px}summary{cursor:pointer;font-size:15px;color:var(--ink);min-height:32px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{padding:9px 14px 9px 0;text-align:left;vertical-align:baseline;border-top:1px solid var(--rule)}th{font-weight:500;color:var(--soft);white-space:nowrap}td:first-child{white-space:nowrap}td button{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.2em;min-height:28px;margin-right:12px}
+.acts{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:14px;font-size:14.5px;color:var(--soft)}.acts button{min-height:40px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.2em}.acts button:hover{color:var(--ink)}
+main.empty :is(.tools,#fig,.tab,#rename,#drop){display:none}
+@media (max-width:900px){#said{font-size:17.5px}.tools .btn.main{margin-left:0}.scroll table{min-width:680px}}
+</style>
+<div class="wrap">
+  <aside aria-label="Claims"><input id="find" type="search" placeholder="Find a claim" aria-label="Find a claim" hidden><ul id="list"></ul></aside>
+  <main>
+    <h1 id="title"></h1>
+    <p id="said" aria-live="polite"></p>
+    <div class="tools"><button class="btn" id="play" type="button">Play</button><label for="day">Any day</label><input id="day" type="text" autocomplete="off" spellcheck="false" placeholder="1 March 2003"><button class="btn" id="today" type="button">Today</button><button class="btn main" id="add" type="button">Add a receipt</button></div>
+    <div id="fig"></div>
+    <ol class="cards" id="cards"></ol>
+    <div class="under" id="under"></div>
+    <details class="tab"><summary id="tabsum">All receipts as a table</summary><div class="scroll"><table id="table"></table></div></details>
+    <p class="acts"><button type="button" id="rename">Rename this claim</button><button type="button" id="drop">Remove this claim</button><button type="button" id="back">Start over with the three examples</button></p>
+  </main>
+</div>
+
+<style>
+.rules{margin-top:44px;border-top:1px solid var(--rule);background:var(--lift)}.rules>div{max-width:1360px;margin:0 auto;padding:34px 24px 40px;display:grid;grid-template-columns:minmax(0,264px) minmax(0,1fr);gap:18px 34px}
+.rules h2{font:500 25px/1.18 var(--serif)}.rules ol{padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 30px}@media (max-width:1180px){.rules ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.rules ol{grid-template-columns:minmax(0,1fr)}}.rules li b{display:block;font-weight:600;margin-bottom:3px}.rules li{font-size:15px}
+.rules p{grid-column:2;font-size:14px;color:var(--soft);max-width:78ch}.rules p button{text-decoration:underline;text-underline-offset:.2em}
+@media (max-width:900px){.rules>div{padding-inline:16px;grid-template-columns:minmax(0,1fr)}.rules p{grid-column:1}}
+dialog{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--rule);border-radius:16px;background:var(--ground);color:var(--text)}dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog form{padding:22px 24px 24px;display:grid;gap:15px}dialog h2{font:500 26px/1.15 var(--serif)}dialog label,dialog legend{display:block;font-size:14.5px;font-weight:500;color:var(--ink);margin-bottom:5px;padding:0}dialog small{font-weight:400;color:var(--soft);font-size:14px}
+dialog input[type=text],dialog input[type=url],dialog textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--ground);font-size:16px;line-height:1.4}dialog textarea{min-height:76px;resize:vertical}
+fieldset{border:0;margin:0;padding:0}.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 11px;border:1px solid var(--rule);border-radius:9px;font-weight:400;cursor:pointer}.pick label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.pick input{accent-color:var(--ink);margin:0}
+.err{color:light-dark(#a33a00,#fca5a5);font-size:14.5px}.err:empty{display:none}.nw{white-space:nowrap}#badl{padding-left:1.2em;display:grid;gap:7px;font-size:15px;max-height:50vh;overflow-y:auto}.end{display:flex;gap:10px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:20;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 18px;border:1px solid var(--line);border-radius:11px;background:var(--lift);color:var(--ink);box-shadow:0 14px 40px rgb(0 0 0/.45);font-size:15px}#toast button{font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+body.drag::after{content:"Drop your table here";position:fixed;inset:12px;z-index:30;display:grid;place-items:center;border:2px dashed var(--accent);border-radius:18px;background:color-mix(in srgb,var(--ground) 88%,transparent);font:500 30px var(--serif);color:var(--ink)}
+</style>
+<section class="rules"><div>
+  <h2>What makes it an Epistemic Receipts program</h2>
+  <ol><li><b>It keeps every change.</b>A new receipt never overwrites an old one.</li><li><b>Each change has its proof.</b>The day, the document and its exact words.</li><li><b>You can ask for any day.</b>Later receipts fade, because nobody had them yet.</li><li><b>It says what is missing.</b>And it never decides what is true. Whoever keeps the table sets the status.</li></ol>
+  <p>Your table needs the columns <b>claim</b>, <b>date</b>, <b>status</b>, <b>what changed</b>, <b>exact words</b>, <b>document</b> and <b>link</b>, with one row for each change. The status is recorded, settled, contested, reversed or no change. A date can be a day, a month or a year, “by 1966” is a latest date, and “not found” keeps a gap visible. <button type="button" id="sample">Save an example table</button>. You can also copy the rows in Excel or Google Sheets and paste them here. What you open or type stays in this browser, so save the table to keep it.</p>
+  <p>The three claims shown at the start are examples. Claude Opus 5.6 looked up their documents on 27 December 2026. The receipts for Vioxx come from the table of 54 drugs, which belongs to a paper in preparation and is still being checked by its author. Nobody has checked the other two by hand.</p>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dlgt"><form method="dialog" id="form" novalidate>
+  <h2 id="dlgt">Add a receipt</h2>
+  <div id="claimbox"><label for="f-claim">The claim <small>as a sentence that can be right or wrong</small></label><input type="text" id="f-claim" autocomplete="off"></div>
+  <div><label for="f-date">The day <small>2010-09-20, or only September 2010, or by 1966</small></label><input type="text" id="f-date" autocomplete="off"></div>
+  <div><label for="f-what">What changed</label><input type="text" id="f-what" autocomplete="off"></div>
+  <fieldset><legend>From that day on, the claim is</legend><div class="pick" id="pick"></div></fieldset>
+  <div><label for="f-words">The exact words <small>copied from the document</small></label><textarea id="f-words"></textarea></div>
+  <div><label for="f-doc">The document</label><input type="text" id="f-doc" autocomplete="off"></div>
+  <div><label for="f-link">Its link</label><input type="url" id="f-link" autocomplete="off" placeholder="https://"></div>
+  <p class="err" id="err" role="alert"></p>
+  <div class="end"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn main" type="submit" id="ok">Add it</button></div>
+</form></dialog>
+<dialog id="nm" aria-labelledby="nmt"><form method="dialog" id="nmf"><h2 id="nmt">Rename this claim</h2><div><label for="n-claim">The claim <small>as a sentence that can be right or wrong</small></label><input type="text" id="n-claim" autocomplete="off" required></div><div class="end"><button class="btn" type="button" id="nmc">Cancel</button><button class="btn main" type="submit">Rename it</button></div></form></dialog>
+<dialog id="bad" aria-labelledby="badt"><form method="dialog"><h2 id="badt"></h2><ul id="badl"></ul><div class="end"><button class="btn main" type="submit">Close</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS=['recorded','settled','contested','reversed'],LEVEL={settled:1,recorded:2/3,contested:1/3,reversed:0},SAME='no change',cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+
+// ── Dates ── kept as exact as they are given: a year, a month or a day.
+const real=(y,m=1,d=1)=>{const t=new Date(Date.UTC(2000,m-1,d));t.setUTCFullYear(y);return m>=1&&m<=12&&d>=1&&t.getUTCMonth()===m-1&&t.getUTCDate()===d};
+const pad=n=>String(n).padStart(2,'0'),now=new Date(),TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+function readDate(raw){
+  let s=String(raw??'').trim().replace(/\s+/g,' '),latest=false;
+  s=s.replace(/^(by|at the latest|no later than|<=|≤)[: ]*/i,()=>{latest=true;return''});
+  const out=(y,m,d)=>real(+y,+(m||1),+(d||1))?{iso:String(y).padStart(4,'0')+(m?'-'+pad(m):'')+(d?'-'+pad(d):''),latest}:{error:`There is no such day: ${raw}`};
+  let q;
+  if(q=/^(\d{4})(?:[-/.](\d{1,2})(?:[-/.](\d{1,2}))?)?$/.exec(s))return out(q[1],q[2],q[3]);
+  const mon=w=>MONTHS.findIndex(m=>w.length>2&&m.toLowerCase().startsWith(w.toLowerCase().replace(/\.$/,'').replace(/^sept$/i,'sep')))+1;
+  if((q=/^(\d{1,2}) ([a-z.]+),? (\d{4})$/i.exec(s))&&mon(q[2]))return out(q[3],mon(q[2]),q[1]);
+  if((q=/^([a-z.]+) (\d{1,2}),? (\d{4})$/i.exec(s))&&mon(q[1]))return out(q[3],mon(q[1]),q[2]);
+  if((q=/^([a-z.]+),? (\d{4})$/i.exec(s))&&mon(q[1]))return out(q[2],mon(q[1]));
+  if(q=/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/.exec(s)){const[a,b]=[+q[1],+q[2]];if(a>12&&b<=12)return out(q[3],b,a);if(b>12&&a<=12||a===b)return out(q[3],a,b);return{error:`${raw} can be read in two ways. Write ${q[3]}-${pad(a)}-${pad(b)} or ${q[3]}-${pad(b)}-${pad(a)}`}}
+  return{error:s?`I can’t read the date ${raw}`:'The date is missing'};
+}
+/** A date as a number of years. A month stands in its middle and a year on 1 July, and a latest date at its end. */
+const at=(iso,latest)=>{const p=iso.split('-').map(Number),m=p[1]||(latest?12:7),d=p[2]||(latest?new Date(Date.UTC(2000,m,0)).getUTCDate():p[1]?15:1);return p[0]+(Date.UTC(2000,m-1,d)-Date.UTC(2000,0,1))/864e5/366};
+const words=iso=>{const p=iso.split('-');return[p[2]&&+p[2],p[1]&&MONTHS[p[1]-1],+p[0]].filter(Boolean).join(' ')};
+const isoAt=t=>{const y=Math.floor(t),d=new Date(Date.UTC(2000,0,1)+Math.min(365,Math.round((t-y)*366))*864e5),m=d.getUTCMonth()+1,n=d.getUTCDate();return`${String(y).padStart(4,'0')}-${pad(m)}-${pad(real(y,m,n)?n:28)}`};
+
+// ── Claims ──
+/** The receipts of a claim in the order of their days, each with the status from that day on. */
+function path(c){
+  let was=null;
+  return c.receipts.map((r,i)=>({...r,i,t:Math.min(at(r.date,r.latest),at(TODAY))})).sort((a,b)=>a.t-b.t||a.i-b.i).map((r,k)=>{const now=STATUS.includes(r.status)?r.status:was??'recorded',p={...r,now,mark:r.mark||String(k+1),proven:!!(r.words&&r.link)};was=now;return p});
+}
+const V=(date,status,what,words,doc,link,more={})=>({date,status,what,words,doc,link,...more});
+const EXAMPLES=[
+ {title:'Power poses have real effects',receipts:[
+  V('2010-09-20','recorded','A first study with 42 people reports such effects','High-power posers experienced elevations in testosterone, decreases in cortisol','Carney, Cuddy and Yap, Psychological Science 21','https://pubmed.ncbi.nlm.nih.gov/20855902/'),
+  V('2015-03-25','contested','A study with 200 people finds no effect on hormones or behavior','we found no significant effect of power posing on hormonal levels','Ranehill and others, Psychological Science 26','https://www.zne.uzh.ch/dam/jcr:e5fc4c3c-d50e-4aa9-96ab-4389e426d20d/Psychological%20Science-2015-Ranehill-0956797614553946.pdf',{notes:'The day comes from the journal’s own page. The study did find that people felt more powerful.'}),
+  V('2016-09-25','reversed','The first author of the first study gives the claim up','I do not believe that “power pose” effects are real.','Dana Carney, My position on “Power Poses”','https://faculty.haas.berkeley.edu/dana_carney/pdf_my%20position%20on%20power%20poses.pdf',{notes:'The statement has no date on it. The day comes from a report in Fortune of 2 October 2016.'}),
+  V('2018-04','contested','Another author of the first study defends it','Clear Evidential Value for Power-Posing Effects','Cuddy, Schultz and Fosse, Psychological Science 29','https://www.psychologicalscience.org/journals/psychological-science/0956797617746749/')]},
+ {title:'Pluto is a planet',receipts:[
+  V('1930-03-22','settled','A new planet is reported, found at the Lowell Observatory','a new member of the sun’s family of planets out beyond Neptune','Science News-Letter, issue of 22 March 1930','https://www.sciencenews.org/?p=10052'),
+  V('1999-02-03','settled','The astronomers’ union denies plans to change its status','No proposal to change the status of Pluto as the ninth planet','International Astronomical Union, press release 01/99','https://nssdc.gsfc.nasa.gov/planetary/text/pluto_iau_pr_19990203.txt'),
+  V('2000-02-19','contested','A museum in New York opens without Pluto among its planets','sneakily omits Pluto from its list of planets','NPR, Pluto’s Rocky Road','https://www.npr.org/5631625'),
+  V('2005-07-29','contested','A larger body is found beyond it','A planet larger than Pluto has been discovered','NASA, news release 2005-126','https://jpl.nasa.gov/news/nasa-funded-scientists-discover-tenth-planet'),
+  V('2006-08-24','reversed','The astronomers’ union votes on what a planet is','Pluto is a “dwarf planet” by the above definition','International Astronomical Union, press release iau0603','https://iauarchive.eso.org/news/pressreleases/detail/iau0603/')]},
+ {title:'Vioxx is safe enough to sell',receipts:[
+  V('1999-03','recorded','First published trial in people','Single oral doses of rofecoxib and indomethacin were then assessed in subjects','Journal article (PubMed record)','https://pubmed.ncbi.nlm.nih.gov/10096266/',{mark:'a'}),
+  V('1999-05-20','settled','FDA approved Vioxx, NDA 21-042','05/20/1999 ORIG-1 Approval Type 1 - New Molecular Entity PRIORITY','FDA approval record (Drugs@FDA)','https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021042',{mark:'b'}),
+  V('2000-11-23','contested','VIGOR trial: more heart attacks on rofecoxib than on naproxen','The incidence of myocardial infarction was lower among patients in the naproxen group than among those in the rofecoxib group','Journal article (PubMed record)','https://pubmed.ncbi.nlm.nih.gov/11087881/',{mark:'c'}),
+  V('2002-04-11','contested','FDA approved a label with the VIGOR heart findings under Precautions','the risk of developing a serious cardiovascular thrombotic event was significantly higher in patients treated with VIOXX 50 mg once daily','US label (NDA 21-042/S-007 and others)','https://www.accessdata.fda.gov/drugsatfda_docs/label/2002/21042s7lbl.pdf',{mark:'d'}),
+  V('2004-09-30','reversed','Merck withdrew Vioxx from the market','today acknowledged the voluntary withdrawal from the market of Vioxx (chemical name rofecoxib)','FDA news release P04-95','https://webarchive.library.unt.edu/eot2008/20080924234548/http://www.fda.gov/bbs/topics/news/2004/NEW01122.html',{mark:'e'}),
+  V('2005-12-08',SAME,'Expression of concern on the VIGOR paper (step c)','Expression of concern: Bombardier et al.','Journal notice (PubMed record)','https://pubmed.ncbi.nlm.nih.gov/16339408/',{mark:'g'}),
+  V('2006-02-22',SAME,'The expression of concern on VIGOR was reaffirmed','Expression of concern reaffirmed.','Journal notice (PubMed record)','https://pubmed.ncbi.nlm.nih.gov/16495386/',{mark:'g'}),
+  V('2022-09-13','reversed','Approval of the Vioxx applications withdrawn','Approval is withdrawn as of September 13, 2022.','Federal Register notice','https://www.govinfo.gov/content/pkg/FR-2022-09-13/html/2022-19740.htm',{mark:'f'})]}];
+
+// ── What is kept in this browser ──
+const KEY='epistemic-receipts-1';let claims=EXAMPLES,open=0,day=TODAY;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.claims?.length){claims=s.claims;open=Math.min(s.open||0,claims.length-1)}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({claims,open}))}catch{}};
+
+// ── The scale of years ── A long empty stretch is cut out, two at most, so that the days on which something happened stay readable.
+function scale(P,x0,x1){
+  const E=[...new Set([...P.map(p=>p.t),at(TODAY)])].sort((a,b)=>a-b),from=E[0],to=E[E.length-1];let gaps=E.slice(1).map((b,i)=>({a:E[i],b,g:b-E[i]})),rest=to-from||1;const cuts=[];
+  while(cuts.length<2&&gaps.length>2){const s=[...gaps].sort((a,b)=>b.g-a.g);if(s[0].g>rest*.5&&s[0].g>s[1].g*2.5){cuts.push(s[0]);rest-=s[0].g;gaps=gaps.filter(g=>g!==s[0])}else break}
+  const m=Math.max(rest*.07,.05),parts=[];let a=from-rest*.012;
+  for(const c of cuts.sort((p,q)=>p.a-q.a)){const k=Math.min(m,c.g/4);parts.push([a,c.a+k]);a=c.b-k}parts.push([a,to+rest*.004]);
+  const GAP=18,years=parts.reduce((n,[p,q])=>n+q-p,0),k=(x1-x0-GAP*(parts.length-1))/years;let x=x0;
+  const S=parts.map(([p,q])=>{const s={p,q,x,w:(q-p)*k};x+=s.w+GAP;return s});
+  return{S,k,X:t=>{const s=S.find(s=>t<=s.q)??S[S.length-1];return s.x+Math.max(0,Math.min(s.w,(t-s.p)*k))},T:px=>{const s=S.find(s=>px<=s.x+s.w+GAP/2)??S[S.length-1];return s.p+Math.max(0,Math.min(s.w,px-s.x))/k}};
+}
+function ticks({S,k}){
+  const step=[1,2,5,10,20,25,50,100,200,500].find(n=>n*k>=54)??500,out=[];
+  for(const s of S){const v=[];for(let y=Math.ceil(s.p/step)*step;y<=Math.min(s.q,at(TODAY));y+=step)v.push([s.x+(y-s.p)*k,String(y)]);if(!v.length&&s.w>30){const y=Math.floor((s.p+s.q)/2);v.push([s.x+s.w/2,String(y),1])}out.push(...v)}
+  return out;
+}
+
+// ── The figure ──
+const pen=document.createElement('canvas').getContext('2d'),measure=(t,font)=>{pen.font=font;return pen.measureText(t).width};
+function wrap(text,font,room,max=9){const out=[];let l='';for(const w of String(text).split(/\s+/)){const n=l?`${l} ${w}`:w;if(l&&measure(n,font)>room){out.push(l);l=w}else l=n}if(l)out.push(l);if(out.length>max){out.length=max;out[max-1]=out[max-1].replace(/\W*\w*$/,' …')}return out}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},safe=u=>/^https?:\/\//i.test(u||'')?u:'';
+/** One line in the colors of the statuses. A level holds from the day of its receipt to the next one. */
+function curve(P,X,end,yOf,base,w,id,R=9){
+  let line='',area='',defs='';const n=P.length,xs=P.map(p=>X(p.t));
+  const y=P.map(p=>yOf(p.now)),turn=i=>i>0&&y[i]!==y[i-1],next=i=>i<n-1?xs[i+1]:end,rad=(i)=>turn(i)?Math.max(0,Math.min(R,Math.abs(y[i]-y[i-1])/2,(xs[i]-(i>1?xs[i-1]:xs[0]))/2,(next(i)-xs[i])/2)):0;
+  let outline=`M${xs[0]} ${base}L${xs[0]} ${y[0]}`;
+  P.forEach((p,i)=>{
+    const r=rad(i),q=i<n-1?rad(i+1):0,a=xs[i]+r,b=next(i)-q;
+    if(turn(i)){const s=Math.sign(y[i]-y[i-1]);defs+=`<linearGradient id="${id}t${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y[i-1]}" y2="${y[i]}"><stop stop-color="var(--${P[i-1].now})"/><stop offset="1" stop-color="var(--${p.now})"/></linearGradient>`;
+      const d=`${xs[i]-r} ${y[i-1]}Q${xs[i]} ${y[i-1]} ${xs[i]} ${y[i-1]+s*r}V${y[i]-s*r}Q${xs[i]} ${y[i]} ${xs[i]+r} ${y[i]}`;line+=`<path d="M${d}" stroke="url(#${id}t${i})"/>`;outline+=`L${d}`}
+    if(b>a)line+=`<path d="M${a} ${y[i]}H${b}" stroke="var(--${p.now})"${p.proven?'':' stroke-dasharray="1 7"'}/>`;
+    area+=`<rect x="${xs[i]}" y="${y[i]}" width="${Math.max(0,next(i)-xs[i]+.4)}" height="${base-y[i]}" fill="url(#${id}l-${p.now})"/>`;
+  });
+  outline+=`H${end}V${base}Z`;
+  for(const s of STATUS)defs+=`<linearGradient id="${id}l-${s}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yOf('settled')}" y2="${base}"><stop stop-color="var(--${s})" stop-opacity=".38"/><stop offset="1" stop-color="var(--${s})" stop-opacity=".03"/></linearGradient>`;
+  return{defs:defs+`<clipPath id="${id}o"><path d="${outline}"/></clipPath>`,area:`<g clip-path="url(#${id}o)">${area}</g>`,line:`<g fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${line}</g>`,xs,y};
+}
+const mark=(p,x,y,r,id='')=>p.status===SAME?`<path d="M${x} ${y-r}L${x+r} ${y}L${x} ${y+r}L${x-r} ${y}Z" fill="var(--slip)" stroke="var(--slip-ink)" stroke-width="1.5"/>${id?`<text x="${x}" y="${y+3.9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--slip-ink)">${esc(id)}</text>`:''}`
+  :`<circle cx="${x}" cy="${y}" r="${r}" fill="${p.proven?`var(--${p.now})`:'var(--slip)'}" stroke="${p.proven?'var(--ground)':`var(--${p.now})`}" stroke-width="2.2"/>${id?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b0f19">${esc(id)}</text>`:''}`;
+
+/** The path with its receipts pinned to it, or without them where there is no room. `print` draws the whole thing for a paper. */
+function figure(c,W,print=false){
+  const P=path(c),n=P.length,F=print?'Arial, Helvetica, sans-serif':getComputedStyle(document.body).fontFamily,Q=print?F:'Newsreader, Georgia, serif',d=print?at(TODAY)+1:at(day);
+  if(!n)return{svg:'',pinned:true};
+  const low=P.filter((_,i)=>i%2===0),up=P.filter((_,i)=>i%2===1),m=Math.max(low.length,up.length),G=12,sw=Math.min(262,(W-G*(m-1))/m),pinned=n<=12&&sw>=196;
+  const left=print||W>620?86:14,L=left,R=W-14,s=scale(P,L,R),end=s.X(at(TODAY));
+  const slips=pinned?P.map(p=>{const room=sw-34,date=(p.latest?'By ':'')+words(p.date),what=wrap(p.what||'No word on what changed',`600 13px ${F}`,room),said=p.words?wrap(`“${p.words}”`,`400 14px ${Q}`,room):wrap('No words quoted yet, so this change is not proven.',`400 13px ${F}`,room),doc=wrap(p.doc||'No document named',`400 12px ${F}`,room,2),site=host(p.link)||'No link yet';return{p,date,what,said,doc,site,h:44+what.length*17+6+said.length*18+16+doc.length*15+15+17}}):[];
+  const Hof=v=>v.length?Math.max(...v.map(p=>slips[P.indexOf(p)].h)):0,TURN=30,topH=pinned&&up.length?Hof(up)+TURN:0,CH=pinned?176:W>620?210:168,y0=topH+16,base=y0+CH+20,lowTop=base+34,H=pinned?lowTop+18+Hof(low)+8:base+30;
+  const yOf=k=>y0+(1-LEVEL[k])*CH,cv=curve(P,s.X,end,yOf,base,4.4,print?'p':'f'),xd=s.X(d);
+  let o=`<defs>${cv.defs}<clipPath id="past"><rect x="0" y="0" width="${Math.max(0,xd)}" height="${H}"/></clipPath><clipPath id="later"><rect x="${xd}" y="0" width="${Math.max(0,W-xd)}" height="${H}"/></clipPath></defs>`;
+  for(const k of ['settled','recorded','contested','reversed']){for(const q of s.S)o+=`<path d="M${q.x} ${yOf(k)}H${q.x+q.w}" stroke="var(--line)" stroke-width="1" stroke-dasharray="1 5" stroke-linecap="round"/>`;if(L>40)o+=`<text x="${L-14}" y="${yOf(k)+4.5}" text-anchor="end" font-size="13" fill="var(--text)">${cap(k)}</text>`}
+  const later=xd<end-.5;
+  o+=`<g clip-path="url(#past)">${cv.area}</g>`;
+  // pins go under the line
+  const row=(list,top)=>{const k=list.length,T=list.map(p=>s.X(p.t)-sw/2),pos=[];if(!k)return'';let B=[];T.forEach((t,i)=>{B.push({v:t-i*(sw+G),n:1});while(B.length>1&&B[B.length-2].v>B[B.length-1].v){const b=B.pop(),a=B.pop();B.push({v:(a.v*a.n+b.v*b.n)/(a.n+b.n),n:a.n+b.n})}});let i=0;for(const b of B)for(let j=0;j<b.n;j++,i++)pos.push(Math.max(0,Math.min(W-k*(sw+G)+G,b.v))+i*(sw+G));
+    const A=list.map((p,i)=>{const x=s.X(p.t),a=Math.max(pos[i]+16,Math.min(pos[i]+sw-16,x));return Math.abs(a-x)<2?x:a}),dir=list.map((p,i)=>Math.sign(Math.round(A[i]-s.X(p.t)))),lane=[];
+    let q=0;for(let i=k-1;i>=0;i--)if(dir[i]>0)lane[i]=q++;else q=0;q=0;for(let i=0;i<k;i++)if(dir[i]<0)lane[i]=q++;else q=0;
+    let pins='',boxes='';list.forEach((p,i)=>{const b=slips[P.indexOf(p)],x=s.X(p.t),y=yOf(p.now),faded=p.t>d+1e-6,edge=top?Hof(up)-(Hof(up)-b.h)+0:lowTop+18,far=top?b.h:lowTop+18,bend=top?y0-11-(lane[i]||0)*6:lowTop+2+(lane[i]||0)*5,g=top?-1:1,e=A[i]-x,r=Math.min(6,Math.abs(e)/2);
+      pins+=`<path d="M${x} ${y}${dir[i]?`V${bend-g*r}Q${x} ${bend} ${x+Math.sign(e)*r} ${bend}H${A[i]-Math.sign(e)*r}Q${A[i]} ${bend} ${A[i]} ${bend+g*r}`:''}V${far}" opacity="${faded?.22:1}"/>`;
+      boxes+=slip(b,pos[i],top?0:lowTop+18,faded)});
+    return[`<g fill="none" stroke="var(--line)" stroke-width="1.2">${pins}</g>`,boxes]};
+  const slip=(b,x,y,faded)=>{const p=b.p,Z=22,z=[];for(let i=0;i<=Z;i++)z.push(`${x+sw*i/Z} ${y+b.h-(i%2?0:5)}`);let t=y+28,out='';const T=(txt,size,fill,extra='',dx=17)=>`<text x="${x+dx}" y="${t}" font-size="${size}" fill="${fill}" ${extra}>${esc(txt)}</text>`;
+    out+=T(b.date,Math.min(16.5,16.5*(sw-60)/measure(b.date,`600 16.5px ${F}`)).toFixed(1),'var(--slip-ink)','font-weight="600"',46);t+=10;for(const l of b.what){t+=17;out+=T(l,13,'var(--slip-ink)','font-weight="600"')}t+=5;for(const l of b.said){t+=18;out+=T(l,p.words?14:13,p.words?'var(--slip-ink)':'#a33a00',p.words?`font-family="${Q.replace(/"/g,"'")}"`:'')}
+    t+=13;out+=`<path d="M${x+17} ${t}H${x+sw-17}" stroke="#9aa3b0" stroke-dasharray="4 3"/>`;t+=3;let from='';for(const l of b.doc){t+=15;from+=T(l,12,'var(--slip-soft)')}t+=15;from+=T(b.site,12,safe(p.link)?'var(--slip-soft)':'#a33a00',safe(p.link)?'text-decoration="underline"':'');
+    if(safe(p.link))from=`<a href="${esc(p.link)}" target="_blank" rel="noopener">${from}</a>`;
+    return`<g class="slip" data-go="${isoAt(p.t)}" opacity="${faded?.2:1}"><path d="M${x} ${y}L${z.join('L')}L${x+sw} ${y}Z" fill="var(--slip)" stroke="var(--slip-line)" stroke-width="1"/>${mark(p,x+28,y+23,p.status===SAME?12:11,p.mark)}${out}${from}</g>`};
+  const A=pinned?row(up,true):'',B=pinned?row(low,false):'';
+  o+=(A?A[0]:'')+(B?B[0]:'');
+  if(later)o+=`<g clip-path="url(#later)" opacity=".16">${cv.line}</g>`;
+  o+=`<g clip-path="url(#past)">${cv.line}</g>`;
+  s.S.forEach((q,i)=>{o+=`<path d="M${q.x} ${base}H${q.x+q.w}" stroke="var(--line)" stroke-width="1.4"/>`;if(i)o+=`<rect x="${q.x-17.4}" y="${y0-6}" width="16.8" height="${base-y0+12}" fill="var(--ground)"/><path d="M${q.x-20} ${base+6}l5 -12M${q.x-3} ${base+6}l5 -12" stroke="var(--line)" stroke-width="1.4"/><path d="M${q.x-13} ${yOf(P.filter(p=>p.t<=q.p).pop()?.now??P[0].now)}h11" stroke="var(--${P.filter(p=>p.t<=q.p).pop()?.now??P[0].now})" stroke-width="3.4" stroke-dasharray="1.5 5" stroke-linecap="round" opacity="${q.p>d?.2:1}"/>`});
+  const tk=ticks(s);for(const[x,t,mid]of tk)o+=(mid?'':`<path d="M${x} ${base}v6" stroke="var(--line)" stroke-width="1.4"/>`)+`<rect x="${x-19}" y="${base+8}" width="38" height="17" fill="var(--ground)"/><text x="${x}" y="${base+21}" text-anchor="middle" font-size="12.5" fill="var(--soft)">${t}</text>`;
+  if(!print&&!tk.some(([x])=>x>end-46))o+=`<text x="${end}" y="${base+21}" text-anchor="end" font-size="12.5" fill="var(--soft)">today</text>`;
+  o+=P.map((p,i)=>`<g opacity="${p.t>d+1e-6?.25:1}">${mark(p,cv.xs[i],cv.y[i],p.status===SAME?9.5:pinned?10.5:11,p.status===SAME?'':p.mark)}</g>`).join('')+(A?A[1]:'')+(B?B[1]:'');
+  if(!print)o+=`<g class="grip" tabindex="0" role="slider" aria-label="Day" aria-valuemin="${Math.floor(P[0].t)}" aria-valuemax="${Math.floor(at(TODAY))}" aria-valuenow="${Math.floor(d)}" aria-valuetext="${words(day)}"><rect x="${xd-16}" y="${y0-14}" width="32" height="${base-y0+30}" fill="transparent"/><path d="M${xd} ${y0-12}V${base}" stroke="var(--accent)" stroke-width="1.6"/><circle cx="${xd}" cy="${base}" r="8" fill="var(--accent)" stroke="var(--ground)" stroke-width="2.4"/></g>`;
+  return{svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="${F.replace(/"/g,"'")}" role="${print?'img':'group'}" aria-label="${esc(`How the status of this claim changed: ${c.title}`)}">${o}</svg>`,pinned,s,W,H,P};
+}
+/** A small curve for the list. */
+function small(c,i){const P=path(c);if(!P.length)return'';const s=scale(P,3,237),y=k=>5+(1-LEVEL[k])*21,cv=curve(P,s.X,s.X(at(TODAY)),y,33,2.4,`s${i}`,4);return`<svg viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><defs>${cv.defs}</defs>${cv.area}${cv.line}</svg>`}
+
+// ── The page ──
+const cur=()=>claims[open]??{title:'No claims yet',receipts:[]},today=()=>day===TODAY,when=p=>words(p.date)+(p.latest?' at the latest':'');
+let fig=null,timer=0,pull=false;
+function say(){
+  const P=path(cur()),d=at(day)+1e-6,past=P.filter(p=>p.t<=d),p=past[past.length-1];
+  if(!claims.length)return'Open a table, or write down a claim of your own.';if(!P.length)return'No receipts yet. Add the first one.';
+  if(!p)return`On ${words(day)} nothing was recorded yet.`;
+  let k=past.length-1;while(k>0&&past[k-1].now===p.now)k--;const s=past[k],w=`<i style="--c:var(--${p.now})"></i><b>${p.now}</b>`;
+  return today()?`Today this is ${w}, and has been since ${when(s)}.`:day===s.date?`On ${words(day)} this became ${w}.`:`On ${words(day)} this was ${w}, and had been since ${when(s)}.`;
+}
+function drawFigure(){
+  $('said').innerHTML=say();const box=$('fig'),W=Math.round(box.clientWidth);if(!W)return;const held=document.activeElement?.closest?.('.grip');
+  fig=figure(cur(),W);box.innerHTML=fig.svg;$('said').setAttribute('aria-live',timer||pull?'off':'polite');if(held)box.querySelector('.grip')?.focus();
+  if(document.activeElement!==$('day'))$('day').value=words(day);
+  const d=at(day)+1e-6;$('cards').hidden=fig.pinned;
+  $('cards').innerHTML=fig.pinned?'':(fig.P||[]).map((p,k)=>`<li class="card${p.t>d?' later':''}" style="--c:var(--${p.now})"><h3><span class="${p.status===SAME?'same':''}"><em style="font-style:normal">${esc(p.mark)}</em></span>${p.latest?'By ':''}${words(p.date)}</h3><p class="then">${p.status===SAME||fig.P[k-1]?.now===p.now?`Still ${p.now}`:`${cap(p.now)} from then on`}</p><p class="what">${esc(p.what||'No word on what changed')}</p>${p.words?`<p><q>${esc(p.words)}</q></p>`:'<p class="gap">No words quoted yet, so this change is not proven.</p>'}<p class="from">${esc(p.doc||'No document named')}<br>${safe(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(host(p.link))}</a>`:'<span class="gap">No link yet</span>'}</p></li>`).join('');
+}
+function draw(){
+  const c=cur(),P=path(c),bare=P.filter(p=>!p.proven);
+  document.querySelector('main').classList.toggle('empty',!claims.length);
+  $('title').textContent=c.title;$('find').hidden=claims.length<9;
+  const q=$('find').hidden?'':$('find').value.trim().toLowerCase();
+  $('list').innerHTML=claims.map((c,i)=>q&&!c.title.toLowerCase().includes(q)?'':`<li><button type="button" data-open="${i}" aria-current="${i===open}"><span>${esc(c.title)}</span>${small(c,i)}</button></li>`).join('')||(q?'<li style="padding:10px 12px;color:var(--soft)">No claim has these words.</li>':'');
+  if(!q&&!claims.some(c=>c.table==='drugs'))$('list').insertAdjacentHTML('beforeend','<li class="more"><button type="button" id="drugs"><span>54 drugs that left the market</span><small>Open this table</small></button></li>');
+  $('under').innerHTML=[...(c.missing||[]).map(m=>`<p><b>Not found: ${esc(m.what)}.</b> ${esc(m.looked)}</p>`),...bare.map(p=>`<p><b>Not proven yet: ${words(p.date)}, ${esc(p.what)}.</b> ${!p.words&&!p.link?'The words and the link are':!p.words?'The words are':'The link is'} missing, so the line is dotted from there.</p>`),...P.filter(p=>p.notes&&c.receipts.length<=6).map(p=>`<p><b>${words(p.date)}:</b> ${esc(p.notes)}</p>`)].join('');
+  $('tabsum').textContent=`${P.length===1?'This receipt':P.length===2?'Both receipts':`All ${P.length} receipts`} as a table`;
+  $('table').innerHTML='<thead><tr><th>Day</th><th>Status from then on</th><th>What changed</th><th>Exact words</th><th>Document</th><th></th></tr></thead><tbody>'+P.map(p=>`<tr><td>${p.latest?'By ':''}${words(p.date)}</td><td>${p.status===SAME?`${p.now} (no change)`:p.now}</td><td>${esc(p.what)}</td><td>${p.words?`“${esc(p.words)}”`:'missing'}</td><td>${safe(p.link)?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.doc||host(p.link))}</a>`:esc(p.doc||'missing')}</td><td><button type="button" data-edit="${p.i}">Edit</button><button type="button" data-drop="${p.i}">Remove</button></td></tr>`).join('')+'</tbody>';
+  drawFigure();
+}
+const setDay=iso=>{day=iso.length<10?isoAt(at(iso)):iso;if(day>TODAY)day=TODAY;drawFigure()};
+const show=i=>{open=i;day=TODAY;stop();keep();draw()};
+const stop=()=>{cancelAnimationFrame(timer);timer=0;$('play').textContent='Play';$('said').setAttribute('aria-live','polite')};
+function play(){
+  if(timer)return stop();const S=fig?.s;if(!S)return;const a=fig.s.X(fig.P[0].t),b=S.X(at(TODAY)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let t0=0;$('play').textContent='Stop';
+  const stepTo=t=>{t0||=t;const u=Math.min(1,(t-t0)/(calm?1:6500));day=u<1?isoAt(S.T(a+(b-a)*u)):TODAY;drawFigure();u<1?timer=requestAnimationFrame(stepTo):stop()};timer=requestAnimationFrame(stepTo);
+}
+let tick=0;function toast(text,undo){const t=$('toast');clearTimeout(tick);t.innerHTML=`<span>${esc(text)}</span>${undo?'<button type="button">Undo</button>':''}`;t.hidden=false;if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};tick=setTimeout(()=>t.hidden=true,undo?9000:6500)}
+
+// ── Tables ──
+const ahead=iso=>iso>TODAY.slice(0,iso.length);
+function cells(text){const R=[];let r=[],c='',q=false;text=text.replace(/^\ufeff/,'');const first=text.split('\n',1)[0],SEP=(first.match(/\t/g)||[]).length>(first.match(/,/g)||[]).length?'\t':(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';for(let i=0;i<text.length;i++){const x=text[i];if(q){if(x!=='"')c+=x;else if(text[i+1]==='"'){c+='"';i++}else q=false}else if(x==='"')q=true;else if(x===SEP){r.push(c);c=''}else if(x==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=x}if(c||r.length){r.push(c);R.push(r)}return R.filter(r=>r.some(c=>c.trim()))}
+const NAMES={claim:['claim','topic','name','drug'],date:['date','day','when'],status:['status','state','status after','step'],what:['what changed','change','event','what happened'],words:['exact words','quote','words','quotation'],doc:['document','document title','source','title'],link:['link','url','address'],kind:['kind of record','who','authority'],notes:['notes','note'],latest:['latest']};
+const STEP={a:['recorded','First published trial in people'],b:['settled','FDA approval'],c:['contested','First published evidence of the harm'],d:['contested','First label warning'],e:['reversed','End of sale'],f:['reversed','Formal end of approval'],g:[SAME,'Notice about a key paper']};
+function readTable(text){
+  const[head,...rows]=cells(text);if(!head||!rows.length)throw new Error('The file has no rows.');
+  const h=head.map(x=>x.trim().toLowerCase()),col={};for(const k in NAMES)col[k]=NAMES[k].map(n=>h.indexOf(n)).find(i=>i>=0)??-1;
+  const drugs=h.includes('drug')&&h.includes('step');if(col.claim<0||col.date<0||col.status<0)throw new Error(`I need the columns claim, date and status. Your table has: ${head.join(', ')}.`);
+  const by=new Map(),bad=[],get=(r,k)=>(col[k]<0?'':r[col[k]]??'').trim();
+  rows.forEach((r,n)=>{
+    const title=get(r,'claim'),line=n+2;if(!title){bad.push(`Row ${line} names no claim`);return}
+    if(!by.has(title))by.set(title,{title:drugs?`${cap(title)} is safe enough to sell`:title,receipts:[],missing:[]});const c=by.get(title),raw=get(r,'date'),notes=get(r,'notes');let status=get(r,'status').toLowerCase(),mark='',what=get(r,'what');
+    if(drugs){const k=status[0],s=STEP[k];if(!s){bad.push(`Row ${line} has the step ${status}, which is not a to g`);return}[status]=s;mark=k;what||=s[1]}
+    if(/^not found$/i.test(raw)){c.missing.push({what:what||(drugs?'':status),looked:notes});return}
+    if(['same','unchanged','no change',''].includes(status))status=SAME;else if(!STATUS.includes(status)){bad.push(`Row ${line}: ${status} is not a status`);return}
+    const d=readDate(raw);if(d.error){bad.push(`Row ${line}: ${d.error}`);return}if(ahead(d.iso)){bad.push(`Row ${line}: ${words(d.iso)} is still to come`);return}
+    const doc=get(r,'doc'),kind=get(r,'kind');c.receipts.push({date:d.iso,latest:d.latest||/^((Partly|Animals|Reformulated):\s*)*At the latest:/.test(notes)||/^yes$/i.test(get(r,'latest')),status,what,words:get(r,'words'),doc:drugs?cap(kind||doc):doc,link:get(r,'link'),notes,mark});
+  });
+  const list=[...by.values()];
+  if(drugs)for(const c of list){ // the rules of the drug dataset: a trial after the approval changes nothing, nor does a paper or a warning after the end of the sale, unless the drug came back
+    const again=/approved it again[^.]*? on (\d{1,2} \w+ \d{4})/.exec(c.receipts.find(r=>r.mark==='e')?.notes??'')?.[1],back=again?at(readDate(again).iso):Infinity;let was=null;
+    for(const r of [...c.receipts].sort((a,b)=>at(a.date)-at(b.date)||a.mark.localeCompare(b.mark))){if(r.mark==='a'&&was&&was!=='recorded')r.status=SAME;if('cd'.includes(r.mark)&&was==='reversed'&&at(r.date)<back)r.status=SAME;if(r.status!==SAME)was=r.status}}
+  return{list:list.filter(c=>c.receipts.length||c.missing.length),bad};
+}
+function take(text,name,table){
+  let t;try{t=readTable(text)}catch(e){return toast(e.message)}
+  const good=t.list.filter(c=>c.receipts.length).map(c=>table?{...c,table}:c);if(!good.length)return t.bad.length?leftOut(t.bad):toast('I found no receipts in it.');
+  const was=claims,from=open;claims=[...good,...claims.filter(c=>!good.some(g=>g.title===c.title))];show(0);
+  const n=good.reduce((a,c)=>a+c.receipts.length,0),gone=t.list.reduce((a,c)=>a+c.missing.length,0);
+  toast(`${good.length} ${good.length===1?'claim':'claims'} with ${n} receipts from ${name}.${gone?` ${gone===1?'One step was':`${gone} steps were`} not found.`:''}`,()=>{claims=was;show(from)});
+  if(t.bad.length)leftOut(t.bad);
+}
+/** Every row that could not be used, with the reason. */
+function leftOut(bad){$('badt').textContent=bad.length===1?'One row was left out':`${bad.length} rows were left out`;$('badl').innerHTML=bad.map(b=>`<li>${esc(b).replace(/\d{4}-\d\d-\d\d/g,'<span class="nw">$&</span>')}.</li>`).join('');$('bad').showModal()}
+async function openDrugs(){try{const r=await fetch('drugs.csv');if(!r.ok)throw 0;take(await r.text(),'the drug table','drugs')}catch{toast('The drug table could not be loaded.')}}
+async function fromFile(f){if(!f)return;if(/\.(xlsx?|xlsm|ods|numbers)$/i.test(f.name))return toast('This is a spreadsheet file. Save it as CSV first, or copy its rows and paste them here.');take(await f.text(),f.name)}
+const quote=v=>/[",\n\r]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
+const toCsv=list=>'\ufeff'+[['claim','date','status','what changed','exact words','document','link','notes'],...list.flatMap(c=>[...path(c).map(p=>[c.title,(p.latest?'by ':'')+p.date,p.status,p.what||'',p.words||'',p.doc||'',p.link||'',p.notes||'']),...(c.missing||[]).map(m=>[c.title,'not found',SAME,m.what,'','','',m.looked])])].map(r=>r.map(quote).join(',')).join('\n')+'\n';
+
+// ── Saving ──
+const PRINT={ground:'#ffffff',ink:'#0b0d10',text:'#111111',soft:'#4b5563',line:'#9aa2a6',slip:'#fbfbfa','slip-ink':'#0b0f19','slip-soft':'#4b5563','slip-line':'#bfc5c9',accent:'#0b0d10',recorded:'#9aa1a6',settled:'#009e73',contested:'#e69f00',reversed:'#d55e00'};
+const saver=window.claude?.use?Promise.resolve(window.claude.use('downloads')).catch(()=>null):null;
+async function save(name,blob){
+  if(saver){const d=await saver;if(d){try{await d.save({filename:name,data:blob})}catch{toast('It wasn’t saved.')}return}
+    if(/image\/png/.test(blob.type))return toast('Saving isn’t possible in this view.');try{await navigator.clipboard.writeText(await blob.text());toast('Saving isn’t possible in this view, so it is copied. Paste it where you need it.')}catch{toast('Saving isn’t possible in this view.')}return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+const fileName=()=>cur().title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'claim';
+async function saveAs(kind){
+  if(kind==='csv')return save('receipts.csv',new Blob([toCsv(claims)],{type:'text/csv'}));
+  const f=figure(cur(),Math.max(940,Math.ceil(path(cur()).length/2)*232),true);if(!f.svg)return toast('Add a receipt first.');
+  const svg=f.svg.replace(/var\(--([a-z-]+)\)/g,(_,k)=>PRINT[k]??'#000').replace('>',`><rect width="100%" height="100%" fill="#ffffff"/>`);
+  if(kind==='svg')return save(`${fileName()}.svg`,new Blob([svg],{type:'image/svg+xml'}));
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const k=2.5,c=document.createElement('canvas');c.width=f.W*k;c.height=f.H*k;const x=c.getContext('2d');x.scale(k,k);x.drawImage(img,0,0,f.W,f.H);c.toBlob(b=>save(`${fileName()}.png`,b),'image/png');
+}
+
+// ── Typing a receipt in ──
+let editing=null,fresh=false;
+$('pick').innerHTML=[...STATUS,SAME].map((s,i)=>`<label><input type="radio" name="st" value="${s}" id="st-${i}">${cap(s)}</label>`).join('');
+function ask(i=null,isNew=false){
+  editing=i;fresh=isNew;const r=i===null?{}:claims[open].receipts[i];$('dlgt').textContent=isNew?'A new claim and its first receipt':i===null?'Add a receipt':'Edit this receipt';$('ok').textContent=i===null?'Add it':'Save it';$('claimbox').hidden=!isNew;$('f-claim').value='';
+  $('f-date').value=(r.latest?'by ':'')+(r.date||'');$('f-what').value=r.what||'';$('f-words').value=r.words||'';$('f-doc').value=r.doc||'';$('f-link').value=r.link||'';$('err').textContent='';document.querySelectorAll('[name=st]').forEach(e=>e.checked=e.value===(r.status||(isNew?'recorded':'')));if(!$('dlg').open)$('dlg').showModal();
+}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const d=readDate($('f-date').value),st=document.querySelector('[name=st]:checked')?.value,title=$('f-claim').value.trim(),link=$('f-link').value.trim(),fail=(m,id)=>{$('err').textContent=m;$(id).focus()};
+  if(fresh&&!title)return fail('Write down the claim first.','f-claim');if(d.error)return fail(d.error+'.','f-date');if(ahead(d.iso))return fail('This day is still to come.','f-date');if(!$('f-what').value.trim())return fail('Say in a few words what changed.','f-what');if(!st)return fail('Choose what the claim is from that day on.','st-0');if(link&&!safe(link))return fail('The link has to start with https://','f-link');
+  const old=editing===null||fresh?{}:claims[open].receipts[editing],r={...old,date:d.iso,latest:d.latest,status:st,what:$('f-what').value.trim(),words:$('f-words').value.trim().replace(/^["“]|["”]$/g,''),doc:$('f-doc').value.trim(),link};
+  if(fresh){claims=[{title,receipts:[r]},...claims];open=0}else{const c=claims[open],v=[...c.receipts];editing===null?v.push(r):v[editing]=r;claims=claims.map((x,i)=>i===open?{...c,receipts:v}:x)}
+  $('dlg').close();day=TODAY;keep();draw();
+});
+
+$('form').addEventListener('input',()=>$('err').textContent='');
+$('rename').onclick=()=>{$('n-claim').value=cur().title;$('nm').showModal()};$('nmc').onclick=()=>$('nm').close();
+$('nmf').addEventListener('submit',()=>{const t=$('n-claim').value.trim();if(t)claims=claims.map((c,i)=>i===open?{...c,title:t}:c);keep();draw()});
+$('drop').onclick=()=>{const was=claims,from=open;claims=claims.filter((_,i)=>i!==open);show(Math.max(0,Math.min(open,claims.length-1)));toast('Claim removed.',()=>{claims=was;show(from)})};
+$('back').onclick=()=>{const was=claims,from=open;claims=EXAMPLES;$('find').value='';show(0);toast('Back to the three examples.',()=>{claims=was;show(from)})};
+
+// ── Hands ──
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{await fromFile(e.target.files[0]);e.target.value=''};
+$('new').onclick=()=>ask(null,true);$('add').onclick=()=>ask(null,!claims.length);$('cancel').onclick=()=>$('dlg').close();$('play').onclick=play;$('today').onclick=()=>{stop();setDay(TODAY)};$('find').oninput=()=>draw();
+$('sample').onclick=()=>save('example-table.csv',new Blob([toCsv(EXAMPLES)],{type:'text/csv'}));
+const menu=v=>{$('saves').hidden=!v;$('save').setAttribute('aria-expanded',v)};$('save').onclick=()=>menu($('saves').hidden);$('saves').onclick=e=>{const k=e.target.dataset.save;if(k){menu(false);saveAs(k)}};
+$('day').onchange=e=>{stop();const d=readDate(e.target.value);if(d.error){toast(d.error+'.');e.target.value=words(day)}else setDay(d.iso)};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest('.menu'))menu(false);if(t.closest('#drugs'))return openDrugs();const o=t.closest('[data-open]');if(o){show(+o.dataset.open);if(innerWidth<900)$('title').scrollIntoView({block:'nearest'});return}
+  const ed=t.closest('[data-edit]');if(ed)return ask(+ed.dataset.edit);const dr=t.closest('[data-drop]');if(dr){const was=claims,c=claims[open];claims=claims.map((x,i)=>i===open?{...c,receipts:c.receipts.filter((_,k)=>k!==+dr.dataset.drop)}:x);keep();draw();return toast('Receipt removed.',()=>{claims=was;keep();draw()})}
+  const s=t.closest('.slip');if(s&&!t.closest('a')){stop();setDay(s.dataset.go)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);if(!e.target.closest?.('.grip'))return;const P=fig.P,x=fig.s.X(at(day)),go={ArrowLeft:-4,ArrowDown:-4,ArrowRight:4,ArrowUp:4}[e.key];let to;if(go)to=isoAt(fig.s.T(x+go));else if(e.key==='PageUp')to=P.find(p=>p.t>at(day)+1e-4)?.date??TODAY;else if(e.key==='PageDown')to=[...P].reverse().find(p=>p.t<at(day)-1e-4)?.date??P[0].date;else if(e.key==='Home')to=P[0].date;else if(e.key==='End')to=TODAY;if(to){e.preventDefault();stop();setDay(to)}});
+const px=e=>{const b=$('fig').querySelector('svg').getBoundingClientRect();return(e.clientX-b.left)/b.width*fig.W};
+$('fig').addEventListener('pointerdown',e=>{if(e.target.closest('.slip')||!fig?.s)return;const b=$('fig').querySelector('.grip')?.getBoundingClientRect();if(!b||e.clientY<b.top||e.clientY>b.bottom+14)return;pull=true;stop();$('fig').setPointerCapture(e.pointerId);setDay(isoAt(fig.s.T(px(e))))});
+$('fig').addEventListener('pointermove',e=>{if(pull)setDay(isoAt(fig.s.T(px(e))))});for(const k of['pointerup','pointercancel'])$('fig').addEventListener(k,()=>{pull=false;$('said').setAttribute('aria-live','polite')});
+let over=0;for(const[k,v]of[['dragenter',1],['dragleave',-1]])addEventListener(k,e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){over+=v;document.body.classList.toggle('drag',over>0)}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();over=0;document.body.classList.remove('drag');fromFile(e.dataTransfer?.files?.[0])});
+addEventListener('paste',e=>{if(e.target.closest?.('input,textarea,dialog'))return;const t=e.clipboardData?.getData('text/plain')||'';if(t.trim().includes('\n')){e.preventDefault();take(t,'what you pasted')}});
+let last=0;const sizes=new ResizeObserver(()=>{const w=Math.round($('fig').clientWidth);if(w!==last){last=w;drawFigure()}});
+const FIELDS=['f-claim','f-date','f-what','f-words','f-doc','f-link'],hot=window.claude?.hot;
+const start=s=>{if(s?.claims){claims=s.claims;open=s.open;day=s.day}draw();if(s?.form){ask(s.form.i,s.form.fresh);FIELDS.forEach((id,i)=>$(id).value=s.form.v[i]);document.querySelectorAll('[name=st]').forEach(e=>e.checked=e.value===s.form.st)}};
+hot?.snapshot?.(()=>({claims,open,day,form:$('dlg').open?{i:editing,fresh,v:FIELDS.map(id=>$(id).value),st:document.querySelector('[name=st]:checked')?.value??''}:null}));
+start(hot?.data);hot?.ready?.(start);sizes.observe($('fig'));document.fonts?.ready.then(()=>draw());
+}
+</script>
+</body>
+</html>

@@ -1,16 +1,17 @@
 # Epistemic Receipts: the source of the hidden sections
 
-Five hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
+Six hidden sections of the website. None is linked from the home page, and all ask search engines not to list them. Anyone with an address can open it.
 
 | Address | What it is | Its source |
 |---|---|---|
 | `/epistemic-receipts/` | The whole of Epistemic Receipts, first version: the curated claims of the database (history, medicine, law and three smaller fields), each with its settling curve and receipts. It has the look of the drug pages and opens on a board that shows, for any day, what had settled by then and has been overturned since. Plain files, no server. | `whole/` |
 | `/epistemic-receipts-drugs/` | All 54 drugs. It has the look of the original Epistemic Receipts, opens on a board on which any day can be read, gives every drug its own settling curve as the original does, and keeps what a paper needs: figures at print size, numbered references, tables, methods, the blind check. Dark by default, with a paper look. | `merged/` |
+| `/epistemic-receipts-tool/` | The tool for any claim: it opens a table with one row for each change (or takes a claim typed in), draws the curve with a receipt for every change, and saves the table and the figure. | `epistemic-receipts-tool/index.html` itself, one file without a build |
 | `/epistemic-receipts-check/` | The row check: the 300 rows of the drug table that have a date, one at a time, for the person who opens each document and says whether the row is right. The settling curve of a drug fills with color as its rows are checked. | `rowcheck/` |
 | `/epistemic-receipts-narrow/` | The main design, with the first five drugs. | `drugs/`, `site/`, `main.tsx` |
 | `/epistemic-receipts-journal/` | The journal layout, with the first five drugs. | `journal/` |
 
-This folder's name starts with an underscore, so the website does not serve it. One build makes all five.
+This folder's name starts with an underscore, so the website does not serve it. One build makes the other five.
 
 ## When the export of the big database changes
 
@@ -53,6 +54,12 @@ The table lives in the private repository `epistemic-receipts-narrow` (`data/` a
 The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, quoted words that neither a program nor a model has seen again, or a blind check, a search for older papers or a comparison with the list made by people whose lines do not give the numbers of its own report. Dates that a later search moved are read from the report too, so the blind check keeps the date it was made with. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
 
 A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
+
+The import also writes `/epistemic-receipts-tool/drugs.csv`, the same table for the tool.
+
+## The tool for any claim
+
+`/epistemic-receipts-tool/index.html` holds everything: style, page and program, with nothing to build. A table needs the columns claim, date, status, what changed, exact words, document and link (other names that it knows stand in `NAMES`). A table with the columns drug and step is read by the rules of the drug table (`STEP` and the lines after it in `readTable`). What a visitor opens or types stays in the browser (`localStorage`, `epistemic-receipts-1`).
 
 ## The row check
 

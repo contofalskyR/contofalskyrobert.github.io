@@ -170,3 +170,7 @@ fs.writeFileSync(new URL("./rows.json", import.meta.url), `{"from":${json(from)}
 const found = drugs.flatMap((d) => d.s).filter((s) => s[1]);
 console.log(`${drugs.length} drugs, ${found.length} dated steps, ${drugs.flatMap((d) => d.s).length - found.length} not found, ${check.length} differences in the blind check, ${decided.length} rows decided later, ${left.length} entries left out, ${search.a[0] + search.c[0]} works in the second search, ${moved.length} dates moved by the searches, ${library.filter((p) => !["yes", "no"].includes(p[7])).length} of ${library.length} papers still unread, from ${from || "an unknown commit"}`);
 console.log("quoted words seen by a program, in a scan, by a model:", ["p", "s", "m"].map((w) => found.filter((s) => s[9] === w).length).join(", "));
+
+// The same table for the tool for any claim (/epistemic-receipts-tool/), which opens it as it is.
+const COLUMNS = ["drug", "step", "date", "what changed", "kind of record", "document title", "link", "exact words", "notes"], cell = (v) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+fs.writeFileSync(new URL("../../../epistemic-receipts-tool/drugs.csv", import.meta.url), [COLUMNS, ...trails.map((r) => COLUMNS.map((c) => { if (r[c] === undefined) throw new Error(`trails.csv has no column "${c}"`); return r[c]; }))].map((r) => r.map(cell).join(",")).join("\n") + "\n");
