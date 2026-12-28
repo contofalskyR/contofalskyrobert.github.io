@@ -1,5 +1,5 @@
 // Reads the table of the drug paper and writes merged/rows.json, the only data the combined site uses.
-//   npm run import -- ../../../epistemic-receipts-narrow      (the folder of the private repository with data/ and docs/)
+//   npm run import -- ../../../epistemic-receipts-narrow      (the folder of the repository epistemic-receipts-drugs, with data/ and docs/)
 // It changes no date, quote or link. It takes the signs at the start of a note apart, compares the blind check, the searches
 // for older papers, the checks of the quoted words and the comparison with a list made by people with their own reports, and
 // stops if anything does not add up.
@@ -87,9 +87,10 @@ const drugs = names.map((g) => {
         if (r["exact words"].split(/\s+/).filter((w) => w !== "[…]").length >= 25) look.push(`${at}: 25 words or more`);
       } else if (r.link || r["exact words"]) wrong.push(`${at}: not found, but with a link or words`);
       if (flags.includes("rule")) look.push(`${at}: still marked "Rule?"`);
+      if (!["yes", "no", ""].includes(r["checked by the author"]) || (r.date === NONE) !== (r["checked by the author"] === "")) wrong.push(`${at}: "checked by the author" is "${r["checked by the author"]}"`);
       const [who, why, where] = r.date === NONE ? ["", "", ""] : seen(r);
       if (r.date !== NONE && (who === "m") !== flags.includes("hand")) wrong.push(`${at}: the note and the check disagree on whether a program can read the page`);
-      return [r.step, r.date === NONE ? "" : r.date, flags.filter((f) => f !== "hand").join(" "), r["what changed"], r["exact words"], r["document title"], r["kind of record"], r.link, rest, who, why || hand, where, ...(r["checked by me"] || r["checked by a second person"] ? [r["checked by me"], r["checked by a second person"]] : [])];
+      return [r.step, r.date === NONE ? "" : r.date, flags.filter((f) => f !== "hand").join(" "), r["what changed"], r["exact words"], r["document title"], r["kind of record"], r.link, rest, who, why || hand, where, ...(r["checked by the author"] ? [r["checked by the author"]] : [])];
     }),
   };
 });

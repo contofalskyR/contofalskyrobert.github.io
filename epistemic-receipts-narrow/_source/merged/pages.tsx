@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { Board } from "./board";
 import { CELLS, CHECK, GROUPS, count, outcome, share, type Cell, type Outcome } from "./check";
 import { Drawn, SmallCurve } from "./curve";
-import { ALL_STEPS, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, UNREAD, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
+import { ALL_STEPS, CHECKED, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, UNREAD, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
 import { Explorer } from "./explorer";
 import { Check, CurvesPrint, Figure, STAGES, Stages, mid, saveFigure } from "./figures";
 import { hue } from "./lanes";
@@ -293,7 +293,7 @@ function Firm({ s }: { s: Step }) {
   v.push(by === "model" ? `A program could not read the page (${because(why)}). An AI model opened it and found the quoted words there: ${stop(where)}` : by === "scan" ? "A program found the quoted words in the text that a machine had read from the scan." : "A program found the quoted words in the document.");
   return <>{v.map((t, i) => <span key={i}>{i > 0 && " "}{t}</span>)}</>;
 }
-const signed = ({ signed: { me, second } }: Step) => (me === "no" || second === "no" ? "No one. A person found something wrong with this row" : me && second ? "The author and a second person" : me ? "The author" : second ? "A second person" : "No one yet");
+const checked = (s: Step) => (s.checked ? "The author, who found the row right" : "No one. The author did not check this row");
 const say = (v: string) => (v ? when(v) : "not found");
 function BlindCheck({ s }: { s: Step }) {
   const c = CELLS.find((x) => x.id === s.id);
@@ -323,7 +323,7 @@ export function ReceiptPage({ id }: { id: string }) {
           <div><dt>Who moved</dt><dd>{COMMUNITY_LABEL[s.community]}</dd></div>
           <div><dt>How firm</dt><dd><Firm s={s} /></dd></div>
           <div><dt>Blind check</dt><dd><BlindCheck s={s} /></dd></div>
-          <div><dt>Signed off by</dt><dd>{signed(s)}</dd></div>
+          <div><dt>Checked by</dt><dd>{checked(s)}</dd></div>
         </dl>
         </div>
         <nav className="turn" aria-label="Next and previous receipt"><span>{prev && <Receipt s={prev}>Previous: {lower(prev.name)}</Receipt>}</span><span>{next && <Receipt s={next}>Next: {lower(next.name)}</Receipt>}</span></nav>
@@ -449,13 +449,13 @@ export function Report() {
         <h2>How the differences were settled</h2>
         <div className="cols">
           <p>Each of the {CHECK.differ} differences was settled with the documents open. The table was corrected in {n("corrected") + n("third")} rows and stayed as it was in {n("kept") + n("open")}. In {num(n("third"))} of the corrected rows the search turned up a date that neither model had.</p>
-          <p>{n("decided") > 0 && <>The author decided the other {num(n("decided"))} later, because the rules had left them open or could be read in two ways. </>}{n("open") > 0 && <>For {num(n("open"))} rows the rules did not decide between the two dates. </>}An AI model did the settling{n("decided") > 0 && " of the rest"}, so a person still has to confirm it.</p>
+          <p>{n("decided") > 0 && <>The author decided the other {num(n("decided"))} later, because the rules had left them open or could be read in two ways. </>}{n("open") > 0 && <>For {num(n("open"))} rows the rules did not decide between the two dates. </>}An AI model did the settling{n("decided") > 0 && " of the rest"}. The author then checked {CHECKED} of the {COUNTS.steps} dated steps in the table by hand.</p>
         </div>
         <Differences />
       </section>
       <section className="text">
-        <h2>What a person should look at</h2>
-        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page. An AI model opened each of these pages and found the quoted words, but it is the model that had filled in the table, so a person should start with them. Another {UNREAD.length} papers have <a href="#second-search">not been read at all</a> and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
+        <h2>What is still open</h2>
+        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program could not read the page. An AI model opened each of these pages and found the quoted words, but it is the model that had filled in the table. The author has checked all but {num(COUNTS.steps - CHECKED)} of the {COUNTS.steps} by hand. No person has checked the {COUNTS.missing} steps that were not found, and {UNREAD.length} papers have <a href="#second-search">not been read at all</a> and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
         <ul className="cols points">{FLAGGED.map(([id, k, t]) => <li key={id + k}><b><Row d={byId(id)!} k={k} />.</b> {t}</li>)}</ul>
       </section>
       <section className="text">
@@ -486,7 +486,7 @@ export function Methods() {
         <h1>Methods</h1>
         <p className="lead">Every drug goes through the same seven steps, from its first published trial in people to the formal end of its approval. The record does not decide what is true. It shows what was held, when, on what authority, and what changed.</p>
       </div>
-      <Table n={7} title="The seven steps" className="steps" note="A paper or a warning that comes after the removal leaves the status as it was, unless the drug was back on sale by then.">
+      <Table n={7} title="The seven steps" className="steps" note="A first trial that was published after the approval leaves the status as it was. So does a paper or a warning that comes after the removal, unless the drug was back on sale by then.">
         <thead><tr><th scope="col">Step</th><th scope="col">What counts</th><th scope="col">Who moves</th><th scope="col">Status after it</th></tr></thead>
         <tbody>{KEYS.map((k) => { const [t, a, c] = COUNTS_AS[k]; return <tr key={k}><th scope="row">{STEP_NAME[k]}</th><td>{t}</td><td>{COMMUNITY_LABEL[c]}</td><td>{a ? <Status axis={a} /> : "No change"}</td></tr>; })}</tbody>
       </Table>
@@ -497,10 +497,10 @@ export function Methods() {
           <p><b>By this day.</b> For {COUNTS.latest} steps no document gives the day itself. They have the earliest day by which the step had happened, with the word “by”. Times that start or end on such a day are only limits, and the medians leave them out.</p>
           <p><b>State and path.</b> A state says what holds now. A path says what was held on each day, by whom, and which document changed it. The seven steps change four things: the published evidence, the label, the market and the approval. Each keeps its answer until a step changes it, so the days between two steps have an answer too. Sales are counted from the approval, because the launch is not one of the steps.</p>
           <p><b>Settling curve.</b> The height of a point is the status after its step: settled at the top, then recorded, contested and reversed. The heights only put the four in an order and measure nothing. The line joins the points, and the status changes at each point and not on the way.</p>
-          <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. Only a person can sign off a row.</p>
+          <p><b>Use of AI.</b> Claude Opus 5.6 searched for the documents and filled in the table. Claude Fable 5.2 carried out the <a href="#research-report">blind check</a>. These pages and figures were made with Claude. The author’s check of the rows was filled in only from his own answers.</p>
           <p><b>Checks.</b> Every drug was dated a second time by a model that had not seen the table. The first trial and the first evidence of harm were <a href="#second-search">searched for three more times</a>, and the years were put next to <a href="#two-lists">a list made by people</a>. A program opened every link and looked for the quoted words, and an AI model did so where a program cannot read the page.</p>
           <p><b>Limits.</b> Most papers were read only as abstracts. Both models come from the same company and can share a blind spot. The dataset covers the United States, and a drug can have left other markets earlier.</p>
-          <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. This is a draft, and the table is still being checked.</p>
+          <p><b>Data.</b> <Csv>Download the rows</Csv> as a CSV file. They are those of version 1.0 of the table.</p>
         </div>
       </section>
       <Table n={8} title={`The ${LEFT.length} entries of the FDA’s list that are not here`} className="left-out">

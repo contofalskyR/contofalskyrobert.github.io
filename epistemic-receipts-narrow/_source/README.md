@@ -44,14 +44,14 @@ Not in it yet: retracted papers, votes, court opinions and the other records of 
 
 ## When the table of the paper changes
 
-The table lives in the private repository `epistemic-receipts-narrow` (`data/` and `docs/paper/`). With both repositories in the same folder:
+The table lives in the repository `epistemic-receipts-drugs` (`data/` and `docs/paper/`), which was called `epistemic-receipts-narrow` until version 1.0. With both repositories in the same folder, and the folder of the table still under its old name:
 
 1. `npm install` (the first time)
 2. `npm run import -- ../../../epistemic-receipts-narrow`
 3. `npm run build`
 4. Commit and push. The page is live about a minute later.
 
-The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, quoted words that neither a program nor a model has seen again, or a blind check, a search for older papers or a comparison with the list made by people whose lines do not give the numbers of its own report. Dates that a later search moved are read from the report too, so the blind check keeps the date it was made with. Every number on the pages is counted from that file. Rows that a person has signed off show it on their receipts and in the line under the menu.
+The import changes no date, quote or link. It writes `merged/rows.json` and stops if something does not add up: a step without a row, a date without a link or without words, quoted words that neither a program nor a model has seen again, or a blind check, a search for older papers or a comparison with the list made by people whose lines do not give the numbers of its own report. Dates that a later search moved are read from the report too, so the blind check keeps the date it was made with. Every number on the pages is counted from that file. The column "checked by the author" shows on every receipt and is counted in the line under the menu.
 
 A new drug needs a line in `merged/names.ts` (the name to use, and how its sale ended). A new paper needs a line in `merged/refs.tsx` (authors, journal, volume, pages); without it, the title and kind from the table are used.
 
@@ -67,7 +67,7 @@ The page takes its rows from `merged/rows.json`, so a new import changes it too.
 
 - **Answers** are kept in the browser (`localStorage`, `er-row-check`) and leave it only as a file, `row-check-DATE.csv`. Each line has the row as it was shown, the answer (yes, no, not sure, could not open), what is wrong, the time, how many seconds it took and whether the document was opened from the page (`picture`: it was not, but the pieces of its page were shown). The file can be loaded again, also in another browser.
 - **Opening a document.** `rows.ts` adds the quoted words behind the link where a browser can jump to them, and a search for them where the Internet Archive has the scan. `jump.ts` holds the words for pages on which the quotation as a whole can't be found. The first words are copied too.
-- **A better document.** `CLOSER` in `rows.ts` holds a row whose document was replaced after the table of the import, because the old one could only be borrowed (Raplon, step d). Its old answer is dropped, so the row comes up again. Take it out once the table has the new document.
+- **A better document.** `CLOSER` in `rows.ts` holds a row whose document was replaced after the table of the import, because the old one could only be borrowed. Its old answer is dropped, so the row comes up again. Take it out once the table has the new document. None is in it now: version 1.0 of the table has the new label of Raplon. `PAGE` holds a row whose link has named the page of the same PDF since then (Rezulin, step d), so its old answer still counts.
 - **Pieces of the page.** For 17 rows whose document is hard to search or to read, `pics.ts` shows the place itself under the receipt: first the date, then the words, marked in yellow. Pages of the Internet Archive come from its own server, cut by the address of the picture. The others were cut by a language model, from PDFs of the US government and from one volume of 1888; they lie in `epistemic-receipts-check/pics/` and are not part of the build. The pages of HathiTrust do not load on another site, so their rows have no pictures.
 - **A second look.** A link such as `#again=1798400000,vioxx-a-d,seldane-d-r` brings up these rows before the rest: first the time at which the link was made (in seconds since 1970), then each row with a letter for the reason, which stands in `LOOK` in `rows.ts`. Rows that were answered after that time are left out, so the link can be opened again. A new answer replaces the old one; keep the earlier file if both matter.
 - **Other languages.** Seven rows quote German or French. `ENGLISH` in `rows.ts` says what the words mean, and the page shows it under them.
@@ -123,6 +123,7 @@ A list keeps the status of a drug as a state: withdrawn. The rows keep it as a p
 Each step of a drug is a point, as in the original's Settling Curve. Its place from left to right is its date, on an even scale from the first receipt to the last. Its height is the status that the drug had from that day on, with the heights of the original: settled 0.92, recorded 0.48, contested 0.36, reversed 0.16. They only put the four statuses in an order. The line joins the points and takes their colors on the way.
 
 - Each step gives the status that the rules name for it: recorded, settled, contested, contested, reversed, reversed.
+- A first trial that was published after the approval leaves the status at settled. This is so for Bextra, for pipamazine and for dibromsalan.
 - A paper or a warning that comes after the removal leaves the status at reversed, unless the drug was back on sale by then. This is so for the first evidence of Raxar and of methapyrilene. The rules of the table say so too.
 - A journal notice is a diamond on the line and bends nothing.
 - A step that had happened by its day is an arrow that points left.
