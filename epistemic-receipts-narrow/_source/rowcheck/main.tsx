@@ -8,7 +8,7 @@ import { when } from "../merged/dates";
 import { Linked } from "../merged/parts";
 import { PICS, type Pic } from "./pics";
 import type { Wrong } from "./planted";
-import { COUNTS, ENGLISH, LOOK, PLANTS, ROWS, SIGN, address, asking, dayOf, first, mistaken, tip, type Row } from "./rows";
+import { COUNTS, ENGLISH, LOOK, PLANTS, ROWS, SIGN, address, asking, dayOf, first, mistaken, renewed, tip, type Row } from "./rows";
 import { asked, change, count, download, keeps, next, pace, take, useSaved, type Answer, type Saved, type Say } from "./store";
 
 const N = ROWS.length;
@@ -186,6 +186,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
       <article>
         {done && !look && <p className="done-note"><b>{done}</b> is done.</p>}
         {found && !seen && <div className={`told ${found.caught ? "caught" : found.a === "unsure" ? "doubted" : "missed"}`} role="status"><p><b>That was a planted mistake, and {found.caught ? "you caught it." : found.a === "unsure" ? "you were right to doubt it." : "it got past you."}</b> {told(row)}</p><p>Below is the same row without the mistake. Is it right now?</p></div>}
+        {!look && !before && renewed(row) && <div className="told doubted" role="status"><p><b>This row has a better document now.</b> The old one could only be borrowed. This is FDA’s own copy, with pictures of the place below.</p></div>}
         {look && <div className="told doubted" role="status"><p><b>Second look{saved.again.length > 1 && `, ${saved.again.length} to go`}.</b> {before && <>You said “{SAID[before.a]}{before.says && `: ${before.says}`}”. </>}{LOOK[look[1]]}</p></div>}
         <p className="which"><b>{row.d.brand}</b> <span>{row.d.name}</span></p>
         <h1 ref={top} tabIndex={-1}><span className="day"><span className="pen">{dated(r)}</span></span> <span className="what">{curl(r.what)}</span></h1>
