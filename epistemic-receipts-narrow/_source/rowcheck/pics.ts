@@ -70,6 +70,10 @@ export const PICS: Record<string, Pics> = {
     date: [anaesthesia(0, [800, 2540, 1420, 160], [[1815, 2593, 311, 48]], "The cover of the issue.")],
     words: [anaesthesia(24, [255, 1880, 1090, 242], [[304, 1959, 995, 51]], "Page 57, left column.")],
   },
+  "rapacuronium-d": {
+    date: [file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/99/20984_RAPLON_APPROV.PDF#page=2")("rapacuronium-d-date", [920, 154], [[740, 34, 166, 46]], "FDA’s letter that approved the drug with this label. The label itself has no date.")],
+    words: [file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/99/20984_RAPLON_prntlbl.pdf#page=17")("rapacuronium-d-words", [1152, 90], [[218, 30, 922, 30], [92, 58, 950, 30]], "Page 17 of the PDF, under Precautions, lines 642 and 643.")],
+  },
   "sulfadimethoxine-a": {
     date: [jersey(88, [50, 3230, 1300, 160], [[577, 3299, 282, 30]], "Page 25, bottom left. The paper starts on page 24.")],
     words: [jersey(87, [180, 2200, 1100, 240], [[281, 2265, 943, 47], [230, 2322, 992, 48], [230, 2385, 992, 45]], "Page 24, left column.")],

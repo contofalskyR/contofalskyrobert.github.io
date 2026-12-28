@@ -19,12 +19,23 @@ export type Row = {
 
 /** A short sign for a text (FNV-1a). */
 const sign = (s: string) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
+/** Rows for which a better document was found after the table of this import: the old one could only be borrowed. The address
+ *  is part of `print`, so an old answer is dropped and the row comes up again. Take a row out once the table has the new document. */
+const CLOSER: Record<string, { url: string; title: string; kind: string; note: string; where: string }> = {
+  "rapacuronium-d": {
+    url: "https://www.accessdata.fda.gov/drugsatfda_docs/nda/99/20984_RAPLON_prntlbl.pdf#page=17",
+    title: "Raplon (rapacuronium bromide) for Injection, final printed labeling", kind: "US label, in FDA's approval package",
+    note: "A better copy of the label was found on 27 December 2026, so this row comes up again. The sentence stands under \"Precautions\" (repeat dosing); words there count, even if they read like a list. The \"Warnings\" name no bronchospasm. The date is that of the approval: FDA's letter is stamped Aug. 18, 1999 and asks for a printed label with the same words.",
+    where: "page 17 of the PDF, lines 642 and 643",
+  },
+};
 const all = new Map<string, Omit<Row, "n">>();
 for (const x of raw.drugs) {
   const d = DRUGS.find((y) => y.g === x.g)!, seen: Record<string, number> = {};
-  for (const [k, date, flags, what, words, title, kind, url, note, by, , where] of x.s as string[][]) {
+  for (const [k, date, flags, what, words, title0, kind0, url0, note0, by, , where0] of x.s as string[][]) {
     if (!date) continue;
     const key = k as StepKey, nth = (seen[k] = (seen[k] ?? 0) + 1), id = `${d.id}-${k}${nth > 1 ? nth : ""}`, s = d.steps.find((y) => y.id === id);
+    const { url, title, kind, note, where } = CLOSER[id] ?? { url: url0, title: title0, kind: kind0, note: note0, where: where0 };
     if (!s) throw new Error(`no step ${id}`);
     all.set(id, { id, d, s, key, date, flags: flags.split(" ").filter(Boolean), what, words, title: curl(title), kind: curl(kind), url, note: clean(curl(note)), where: curl(where), still: by === "m", print: sign([date, what, words, url].join("|")), plant: nth === 1 ? PLANTED[x.g]?.[key] : undefined });
   }
@@ -38,9 +49,12 @@ export function mistaken(r: Row): Row {
   const p = r.plant!, put = (s: string, v?: [string, string]) => { if (!v) return s; if (!s.includes(v[0])) throw new Error(`${r.id}: "${v[0]}" is not in the row`); return s.replace(v[0], v[1]); };
   return { ...r, date: p.date ?? r.date, words: put(r.words, p.words), what: put(r.what, p.what), note: put(r.note, p.note) };
 }
+/** Has the row a better document than at the first look? */
+export const renewed = (r: Row) => r.id in CLOSER;
 export const PLANTS = ROWS.filter((r) => r.plant).length;
 if (PLANTS !== Object.values(PLANTED).reduce((n, v) => n + Object.keys(v).length, 0)) throw new Error("a planted mistake has no row");
 for (const r of ROWS) if (r.plant) mistaken(r);
+for (const id of Object.keys(CLOSER)) if (!all.has(id)) throw new Error(`${id}: a better document without a row`);
 for (const id of Object.keys(PICS)) if (!ROWS.some((r) => r.id === id)) throw new Error(`${id}: pictures without a row`);
 
 // ── Opening the document at the right place ──
