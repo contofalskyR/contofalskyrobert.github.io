@@ -81,8 +81,9 @@ export const byId = (id: string) => DRUGS.find((d) => d.id === id) ?? DRUGS.find
 export const stepOf = (d: Drug, k: StepKey): Step | undefined => d.steps.find((s) => s.key === k);
 export const ALL_STEPS = DRUGS.flatMap((d) => d.steps.map((s) => ({ d, s })));
 export const COUNTS = { drugs: DRUGS.length, steps: ALL_STEPS.length, missing: DRUGS.reduce((n, d) => n + d.missing.length, 0), documents: new Set(ALL_STEPS.map(({ s }) => s.url.replace(/#.*$/, ""))).size, latest: ALL_STEPS.filter(({ s }) => s.latest).length };
-/** Rows that the author found right, by hand. The others he did not check. */
-export const CHECKED = ALL_STEPS.filter(({ s }) => s.checked).length;
+/** The rows that the author found right, by hand, as a sentence has them: "all 300" or "293 of the 300". */
+const right = ALL_STEPS.filter(({ s }) => s.checked).length;
+export const BY_HAND = right === COUNTS.steps ? `all ${right}` : `${right} of the ${COUNTS.steps}`;
 export const LEFT = raw.left as [string, string, string][];
 export const FROM = raw.from;
 export const DECIDED = raw.decided as [string, string, string][];

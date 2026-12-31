@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode }
 import { Board } from "./board";
 import { CELLS, CHECK, GROUPS, count, outcome, share, type Cell, type Outcome } from "./check";
 import { Drawn, SmallCurve } from "./curve";
-import { ALL_STEPS, CHECKED, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, UNREAD, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
+import { ALL_STEPS, BY_HAND, COMMUNITY_LABEL, COUNTS, DRUGS, LEFT, STEP_NAME, UNREAD, byId, stepOf, type Axis, type Community, type Drug, type Step, type StepKey } from "./data";
 import { Explorer } from "./explorer";
 import { Check, CurvesPrint, Figure, STAGES, Stages, mid, saveFigure } from "./figures";
 import { hue } from "./lanes";
@@ -450,13 +450,13 @@ export function Report() {
         <h2>How the differences were settled</h2>
         <div className="cols">
           <p>Each of the {CHECK.differ} differences was settled with the documents open. The table was corrected in {n("corrected") + n("third")} rows and stayed as it was in {n("kept") + n("open")}. In {num(n("third"))} of the corrected rows the search turned up a date that neither model had.</p>
-          <p>{n("decided") > 0 && <>The author decided the other {num(n("decided"))} later, because the rules had left them open or could be read in two ways. </>}{n("open") > 0 && <>For {num(n("open"))} rows the rules did not decide between the two dates. </>}An AI model did the settling{n("decided") > 0 && " of the rest"}. The author then checked {CHECKED} of the {COUNTS.steps} dated steps in the table by hand.</p>
+          <p>{n("decided") > 0 && <>The author decided the other {num(n("decided"))} later, because the rules had left them open or could be read in two ways. </>}{n("open") > 0 && <>For {num(n("open"))} rows the rules did not decide between the two dates. </>}An AI model did the settling{n("decided") > 0 && " of the rest"}. The author then checked {BY_HAND} dated steps in the table by hand.</p>
         </div>
         <Differences />
       </section>
       <section className="text">
         <h2>What is still open</h2>
-        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program has not seen the quoted words, because it could not read the page or because the row was corrected after its last run. An AI model opened each of these pages and found the words, but it is the model that had filled in the table. The author has checked all but {num(COUNTS.steps - CHECKED)} of the {COUNTS.steps} by hand. No person has checked the {COUNTS.missing} steps that were not found, and {UNREAD.length} papers have <a href="#second-search">not been read at all</a> and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
+        <p className="intro">For {hand} of the {COUNTS.steps} dated steps a program has not seen the quoted words, because it could not read the page or because the row was corrected after its last run. An AI model opened each of these pages and found the words, but it is the model that had filled in the table. The author has checked {BY_HAND} dated steps by hand. No person has checked the {COUNTS.missing} steps that were not found, and {UNREAD.length} papers have <a href="#second-search">not been read at all</a> and could still move a date. In the first five drugs the check also flagged four dates that agreed, because something about the proof is thin.</p>
         <ul className="cols points">{FLAGGED.map(([id, k, t]) => <li key={id + k}><b><Row d={byId(id)!} k={k} />.</b> {t}</li>)}</ul>
       </section>
       <section className="text">
