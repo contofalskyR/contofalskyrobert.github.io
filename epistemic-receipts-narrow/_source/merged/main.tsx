@@ -64,7 +64,7 @@ function App() {
         <Look />
         <a className="find-link" href="#search" aria-current={r.view === "search" ? "page" : undefined}>Search</a>
       </header>
-      <aside className="draft" aria-label="Status">Version 1.0 of the table. A second AI model has dated all {COUNTS.drugs} drugs without seeing it. The author has checked {CHECKED} of the {COUNTS.steps} dated steps by hand. No journal has reviewed it yet.</aside>
+      <aside className="draft" aria-label="Status">Version 1.1 of the table. A second AI model has dated all {COUNTS.drugs} drugs without seeing it. The author has checked {CHECKED} of the {COUNTS.steps} dated steps by hand. No journal has reviewed it yet.</aside>
       <main ref={main} tabIndex={-1} className={r.view}><Page r={r} /></main>
       <footer><p>Epistemic Receipts, 2026. A draft that no journal has reviewed or published. Conceptualized by <a href="https://www.robertcontofalsky.com/">Robert Contofalsky</a>.</p></footer>
       <RefTip />

@@ -95,8 +95,12 @@ export const SEARCH = raw.search as { names: number; a: [number, number]; c: [nu
 export const MOVED = raw.moved as [string, string, string, string, string, 2 | 3][];
 /** Papers that could move a date and were not open to all at first. "yes" and "no" come from the paper itself; "likely" from a
  *  later text; `known` says how we know. */
-export type Paper = { d: Drug; key: StepKey; paper: string; link: string; would: string; question: string; answer: string; result: "yes" | "no" | "likely yes" | "likely no" | "unread"; known: string; shown: string };
+export type Paper = { d: Drug; key: StepKey; paper: string; link: string; would: string; question: string; answer: string; result: "yes" | "no" | "likely yes" | "likely no" | "unread" | "found after the search was closed"; known: string; shown: string };
 export const LIBRARY = (raw.library as string[][]).map(([g, key, paper, link, would, question, answer, result, known, shown]) => ({ d: DRUGS.find((d) => d.g === g)!, key: key as StepKey, paper: curl(paper), link, would, question: curl(question), answer, result, known: clean(curl(known)), shown }) as Paper);
 /** Still unread, as far as the list knows. */
-export const UNREAD = LIBRARY.filter((p) => p.result !== "yes" && p.result !== "no");
+export const UNREAD = LIBRARY.filter((p) => ["likely yes", "likely no", "unread"].includes(p.result));
+/** Found after the search was closed. They are named, but nothing counts them and no date waits for them in this version. */
+export const AFTERWARDS = LIBRARY.filter((p) => p.result === "found after the search was closed");
+/** What a last check of the finished table did to a row: drug, step, date before, date now, what and why. */
+export const FINAL = raw.final as [string, string, string, string, string][];
 export const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
