@@ -2,6 +2,7 @@
 // read. They stand under the receipt, with the place marked. Pages from the Internet Archive come straight from its server. The
 // others lie in epistemic-receipts-check/pics/: they were cut from PDFs on government sites, and from one volume of 1888 whose
 // pages the Archive only sends whole, which takes too long. Boxes: left, top, width, height.
+declare const CHANGED_ONLY: boolean;
 type Box = [number, number, number, number];
 export type Pic = {
   src: string;
@@ -16,7 +17,7 @@ export type Pics = { date: Pic[]; words: Pic[] };
 const ia = (id: string) => (leaf: number, cut: Box, marks: Box[], says: string, less = 1): Pic => ({
   src: `https://archive.org/download/${id}/page/n${leaf}_x${cut[0]}_y${cut[1]}_w${cut[2]}_h${cut[3]}_s${less}.jpg`, cut, marks, says, at: `https://archive.org/details/${id}/page/n${leaf}/mode/1up`,
 });
-const file = (at: string) => (name: string, size: [number, number], marks: Box[], says: string): Pic => ({ src: `pics/${name}.webp`, cut: [0, 0, ...size], marks, says, at });
+const file = (at: string) => (name: string, size: [number, number], marks: Box[], says: string): Pic => ({ src: `${CHANGED_ONLY ? "../" : ""}pics/${name}.webp`, cut: [0, 0, ...size], marks, says, at });
 
 const munich = ia("sim_mmw-muenchener-medizinische-wochenschrift_1954-04-16_96_16"), psychiatry = ia("sim_american-journal-of-psychiatry_1955-07_112_1"), illinois = ia("sim_illinois-medical-journal_1960-06_117_6");
 const anaesthesia = ia("sim_british-journal-of-anaesthesia_1960-02_32_2"), berlin = ia("CentralblattFuerDieMedicinischenWissenschaften188725"), monthly = file("https://archive.org/details/therapeutischem13unkngoog/page/n367/mode/1up");
@@ -24,8 +25,14 @@ const vienna = ia("wienermedizinischeblatter8.1885"), jersey = ia("journalofmedi
 const FR = "https://www.govinfo.gov/content/pkg/", rezulin = file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/97/020720a_s001_thru_s007.pdf#page=38"), tegison = file("https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/019369Orig1s000rev.pdf#page=12");
 const manoplax = file(`${FR}FR-1993-08-23/pdf/FR-1993-08-23.pdf#page=97`), lavema = file(`${FR}FR-1973-03-09/pdf/FR-1973-03-09.pdf#page=62`), urethan = file(`${FR}FR-1976-02-27/pdf/FR-1976-02-27.pdf#page=63`), zomax = file(`${FR}SERIALSET-13546_00_00-027-0584-0000/pdf/SERIALSET-13546_00_00-027-0584-0000.pdf#page=9`);
 
+const nose = file(`${FR}FR-1964-10-17/pdf/FR-1964-10-17.pdf#page=32`);
+
 /** By the id of the row. */
 export const PICS: Record<string, Pics> = {
+  ...(CHANGED_ONLY && { "methapyrilene-b": {
+    date: [nose("methapyrilene-b-date", [1832, 92], [[112, 22, 426, 46]], "The issue’s date, at the top of the next page (page 33 of the PDF).")],
+    words: [nose("methapyrilene-b-words-1", [648, 328], [[370, 67, 258, 34], [22, 98, 604, 34], [22, 130, 604, 32]], "Page 32 of the PDF, left column."), { ...nose("methapyrilene-b-words-2", [648, 380], [[184, 74, 438, 34], [88, 104, 214, 34]], "Page 44 of the PDF, middle column. The product is a nose solution with the drug."), at: `${FR}FR-1964-10-17/pdf/FR-1964-10-17.pdf#page=44` }],
+  } }),
   "rezulin-d": {
     date: [{ ...file(`${FR}FR-1997-09-03/html/97-23244.htm`)("rezulin-d-date", [1565, 126], [[1003, 4, 362, 32], [274, 86, 360, 32]], "This label was approved together with the drug, so the day stands in FDA’s notice about the approval, printed on 3 September 1997. The label itself only says January 1997.") }],
     words: [rezulin("rezulin-d-words", [1344, 196], [[387, 78, 856, 38]], "Page 38 of the PDF, left column, under Precautions. The picture was turned level.")],
