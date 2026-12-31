@@ -102,8 +102,9 @@ fs.writeFileSync(`${M}/index.html`, `<!DOCTYPE html>
 `);
 for (const n of ["index.html", "app.css", "app.js"]) console.log("merged", n, (fs.statSync(`${M}/${n}`).size / 1024).toFixed(0) + " KB");
 
-// The page on which a person checks the rows of the table, one by one. At /epistemic-receipts-check/.
-if (!artifact) {
+// The page on which a person checks the rows of the table, one by one. At /epistemic-receipts-check/. The check was done with
+// version 1.0 of the table, and the page stays as it was then: it is built only with "npm run build -- --check".
+if (!artifact && process.argv.includes("--check")) {
   const C = "../../epistemic-receipts-check";
   fs.mkdirSync(C, { recursive: true });
   // The same page once more for the rows that changed after the check (rowcheck/changed.json): at /epistemic-receipts-check/four/.

@@ -1,7 +1,7 @@
 // The two checks after the blind one, each on its own page: three searches for older papers, and the years of a list that
 // people made. Every number in the text is counted from the rows.
 import { useState } from "react";
-import { DRUGS, LIBRARY, MOVED, SEARCH, UNREAD, median, stepOf, type Paper, type StepKey } from "./data";
+import { AFTERWARDS, DRUGS, LIBRARY, MOVED, SEARCH, UNREAD, median, stepOf, type Paper, type StepKey } from "./data";
 import { Apart, Figure } from "./figures";
 import { BOTH, ONLY_HERE, ONLY_THERE, PAIRS, older, same, younger, type Pair } from "./lists";
 import { Checks, Linked, Row, Table, dated } from "./parts";
@@ -17,13 +17,13 @@ const compare = (a: string, b: string) => { const n = Math.min(a.length, b.lengt
 /** The papers by how far they could move a date back. Then the one that would put it later, and last those that can no longer
  *  move it, because an older paper was found since. */
 const PAPERS: Open[] = UNREAD.map((p) => { const now = stepOf(p.d, p.key)?.date ?? ""; return { ...p, now, back: now ? at(now) - at(p.would) : Infinity, late: p.answer === "yes" && !!now && compare(p.would, now) > 0 }; }).sort((a, b) => Number(a.late) - Number(b.late) || b.back - a.back);
-const READ = LIBRARY.filter((p) => !UNREAD.includes(p));
+const READ = LIBRARY.filter((p) => p.result === "yes" || p.result === "no");
 /** Where the paper itself is nowhere on the web, its link opens one that cites it. */
 const VIA = / \((the link opens a paper that cites it|cited at the link)\)$/;
 /** The list counts its papers as "one of the first 38"; here that says nothing. */
 const known = (s: string) => s.replace(/ ?Not one of the first 38 papers(?:; found on 26 December 2026)?\./, "").trim();
 const shift = ({ now, would, back, late, answer }: Open) => (!now ? "No date was found so far" : late ? "Too late: an older paper was found since" : answer === "no" ? `${lasted(now, would)} later` : compare(would, now) === 0 ? "The same month or year, so it may be older" : `${lasted(would, now)} earlier`);
-const SAID: Record<Paper["result"], string> = { yes: "Yes.", no: "No.", "likely yes": "Likely yes.", "likely no": "Likely no.", unread: "Not known." };
+const SAID: Record<Paper["result"], string> = { yes: "Yes.", no: "No.", "likely yes": "Likely yes.", "likely no": "Likely no.", unread: "Not known.", "found after the search was closed": "Not known." };
 
 /** The papers that could move a date the furthest come first; the others open on demand, and stand in print. */
 const FIRST = 10;
@@ -55,7 +55,7 @@ export function Second() {
         <h2>The {num(MOVED.length)} dates that moved</h2>
         <ul className="cols points">{MOVED.map(([g, k, before, now, why, n]) => { const d = DRUGS.find((x) => x.g === g)!; return <li key={g + k}><b><Row d={d} k={k as StepKey} />.</b> {before ? when(before) : "Not found"} became {when(now)}. {why.replace(/'/g, "’")} <span className="soft">{n === 2 ? "Second" : "Third"} search.</span></li>; })}</ul>
       </section>
-      <Table n={5} title={`${PAPERS.length} papers that have not been read`} className={`papers ${whole ? "" : "short"}`} note={<>{!whole && <span className="acts more-rows"><button type="button" onClick={() => setWhole(true)}>Show all {PAPERS.length} papers</button></span>}These papers belong to {rows} rows. No copy was found that opens without a login. A yes would move the date, unless the line says otherwise. If every one of them counted, the median time from the first evidence of harm to the end of sale would go from {half} to {most} years, and the one from the first trial to the approval {wait === longest ? `would stay at ${wait}` : `from ${wait} to ${longest}`}.</>}>
+      <Table n={5} title={`${PAPERS.length} papers that have not been read`} className={`papers ${whole ? "" : "short"}`} note={<>{!whole && <span className="acts more-rows"><button type="button" onClick={() => setWhole(true)}>Show all {PAPERS.length} papers</button></span>}These papers belong to {rows} rows. No copy was found that opens without a login. A yes would move the date, unless the line says otherwise. If every one of them counted, the median time from the first evidence of harm to the end of sale would go from {half} to {most} years, and the one from the first trial to the approval {wait === longest ? `would stay at ${wait}` : `from ${wait} to ${longest}`}.{AFTERWARDS.map((p) => <span key={p.link}> One more turned up after the search was closed and changes nothing in this version: <a href={p.link}>{p.paper.replace(VIA, "")}</a>, for the row <Row d={p.d} k={p.key} />.</span>)}</>}>
         <thead><tr><th scope="col">Row</th><th scope="col">Paper</th><th scope="col">Date now</th><th scope="col">Could become</th><th scope="col">What the paper has to show, and what is known</th></tr></thead>
         <tbody>{PAPERS.map((p, i) => (
           <tr key={p.link + p.paper + p.key + p.d.id} className={i < FIRST ? undefined : "later"}>

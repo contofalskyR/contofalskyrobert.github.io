@@ -34,12 +34,14 @@ const key = (s) => s.toLowerCase().replace(/[^a-z]/g, "");
 
 // ── Who saw the quoted words again: a program, a program in the machine-read text of a scan, or an AI model ──
 const rowOf = (r) => [r.drug, r.step, r.link].join("|"), program = new Map(table("docs/paper/full-check.csv").map((r) => [rowOf(r), r.result])), model = new Map(table("docs/paper/seen-by-model.csv").map((r) => [rowOf(r), r]));
-/** p, s or m, then the reason why a program cannot read the page, then the place where the model found the words. */
+const CHANGED = "not opened by the program: the row changed after its last run";
+/** p, s or m, then the reason why a program has not seen the words, then the place where the model found them. */
 function seen(r) {
   const said = program.get(rowOf(r)) ?? "", m = model.get(rowOf(r));
   if (said === "quoted words seen") return ["p", "", ""];
   if (said.startsWith("quoted words seen in the text of the scan")) return ["s", "", ""];
   if (said.startsWith("open by hand: ") && m?.result === "seen") return ["m", said.slice(14), m["where on the page"]];
+  if (said === CHANGED && m?.result === "seen") return ["m", CHANGED, m["where on the page"]];
   wrong.push(`${r.drug} ${r.step}: nobody has seen the quoted words again`);
   return ["", "", ""];
 }
@@ -89,7 +91,7 @@ const drugs = names.map((g) => {
       if (flags.includes("rule")) look.push(`${at}: still marked "Rule?"`);
       if (!["yes", "no", ""].includes(r["checked by the author"]) || (r.date === NONE) !== (r["checked by the author"] === "")) wrong.push(`${at}: "checked by the author" is "${r["checked by the author"]}"`);
       const [who, why, where] = r.date === NONE ? ["", "", ""] : seen(r);
-      if (r.date !== NONE && (who === "m") !== flags.includes("hand")) wrong.push(`${at}: the note and the check disagree on whether a program can read the page`);
+      if (r.date !== NONE && why !== CHANGED && (who === "m") !== flags.includes("hand")) wrong.push(`${at}: the note and the check disagree on whether a program can read the page`);
       return [r.step, r.date === NONE ? "" : r.date, flags.filter((f) => f !== "hand").join(" "), r["what changed"], r["exact words"], r["document title"], r["kind of record"], r.link, rest, who, why || hand, where, ...(r["checked by the author"] ? [r["checked by the author"]] : [])];
     }),
   };
@@ -115,6 +117,16 @@ for (const l of later.split("\n")) {
   if (!g) wrong.push(`decisions: ${m[1]} is not in the table`);
   else if (now !== says) wrong.push(`decisions: ${g} ${m[2]} is ${now} in the table and ${says} in the report`);
   decided.push([g, m[2], c[c.length - 1]]);
+}
+
+// What a last check of the finished table changed, from the two tables of the report: row, date before, date now, what and why.
+const end = (report.split(/^## Changed later by a last check\s*$/m)[1] ?? "").split(/^## /m)[0], final = [];
+for (const l of end.split("\n")) {
+  const c = l.split("|").map((v) => v.trim()).slice(1, -1), m = /^(.+) ([a-g])$/.exec(c[0] ?? "");
+  if (!m || c.length < 3) continue;
+  const g = names.find((v) => v === m[1] || v.startsWith(`${m[1]} `)), now = trails.find((r) => r.drug === g && r.step === m[2])?.date, says = c[c.length - 2];
+  if (!g || now !== says) wrong.push(`last check: ${c[0]} is ${now} in the table and ${says} in the report`);
+  final.push([g, m[2], c.length > 3 ? c[1] : says, says, c[c.length - 1]]);
 }
 
 // ── The searches for older papers, the papers that could still move a date, and the list made by people ──
@@ -167,7 +179,7 @@ const left = list.filter((x) => x.counts !== "yes").map((x) => [x.entry, x["FDA'
 for (const t of look) console.log("look:", t);
 if (wrong.length) { for (const t of wrong) console.error("WRONG:", t); process.exit(1); }
 const json = (v) => JSON.stringify(v);
-fs.writeFileSync(new URL("./rows.json", import.meta.url), `{"from":${json(from)},"drugs":[\n${drugs.map((d) => json({ ...d, s: undefined }).slice(0, -1) + `,"s":[\n${d.s.map(json).join(",\n")}]}`).join(",\n")}\n],"check":[\n${check.map(json).join(",\n")}\n],"decided":[\n${decided.map(json).join(",\n")}\n],"left":[\n${left.map(json).join(",\n")}\n],"moved":[\n${moved.map(json).join(",\n")}\n],"search":${json(search)},"library":[\n${library.map(json).join(",\n")}\n],"oxford":[\n${oxford.map(json).join(",\n")}\n]}\n`);
+fs.writeFileSync(new URL("./rows.json", import.meta.url), `{"from":${json(from)},"drugs":[\n${drugs.map((d) => json({ ...d, s: undefined }).slice(0, -1) + `,"s":[\n${d.s.map(json).join(",\n")}]}`).join(",\n")}\n],"check":[\n${check.map(json).join(",\n")}\n],"decided":[\n${decided.map(json).join(",\n")}\n],"left":[\n${left.map(json).join(",\n")}\n],"moved":[\n${moved.map(json).join(",\n")}\n],"final":[\n${final.map(json).join(",\n")}\n],"search":${json(search)},"library":[\n${library.map(json).join(",\n")}\n],"oxford":[\n${oxford.map(json).join(",\n")}\n]}\n`);
 const found = drugs.flatMap((d) => d.s).filter((s) => s[1]);
 console.log(`${drugs.length} drugs, ${found.length} dated steps, ${drugs.flatMap((d) => d.s).length - found.length} not found, ${check.length} differences in the blind check, ${decided.length} rows decided later, ${left.length} entries left out, ${search.a[0] + search.c[0]} works in the second search, ${moved.length} dates moved by the searches, ${library.filter((p) => !["yes", "no"].includes(p[7])).length} of ${library.length} papers still unread, from ${from || "an unknown commit"}`);
 console.log("quoted words seen by a program, in a scan, by a model:", ["p", "s", "m"].map((w) => found.filter((s) => s[9] === w).length).join(", "));

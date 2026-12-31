@@ -64,7 +64,9 @@ The import also writes `/epistemic-receipts-tool/drugs.csv`, the same table for 
 
 ## The row check
 
-The page takes its rows from `merged/rows.json`, so a new import changes it too. An answer belongs to one version of a row: if the date, the wording, the quoted words or the link of a row change, the page asks for it again.
+The check is finished (27 to 31 December 2026). Its pages show version 1.0 of the table, and the four corrected rows of version 1.1. `npm run build` leaves them alone; `npm run build -- --check` builds them again from the table of today.
+
+When it is built, the page takes its rows from `merged/rows.json`. An answer belongs to one version of a row: if the date, the wording, the quoted words or the link of a row change, the page asks for it again.
 
 - **Answers** are kept in the browser (`localStorage`, `er-row-check`) and leave it only as a file, `row-check-DATE.csv`. Each line has the row as it was shown, the answer (yes, no, not sure, could not open), what is wrong, the time, how many seconds it took and whether the document was opened from the page (`picture`: it was not, but the pieces of its page were shown). The file can be loaded again, also in another browser.
 - **Opening a document.** `rows.ts` adds the quoted words behind the link where a browser can jump to them, and a search for them where the Internet Archive has the scan. `jump.ts` holds the words for pages on which the quotation as a whole can't be found. The first words are copied too.
