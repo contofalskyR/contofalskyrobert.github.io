@@ -1,0 +1,52 @@
+{
+ "pemoline-a": {
+  "date": "1959-11-13",
+  "flags": "",
+  "what": "First published study in patients",
+  "words": "Experiences with 5-phenyl-2-imino-4-oxazolidinone in mental patients",
+  "title": "[Experiences with 5-phenyl-2-imino-4-oxazolidinone in mental patients]",
+  "kind": "journal article (PubMed record)",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/13824537/",
+  "note": "E. A. Franke, Medizinische Klinik 54:2080, in German. Only the title was read; the long name is that of pemoline (brand Tradon). Next: 20 March 1960 (PMID 14435771) and 21 October 1960 (PMID 13757097). An older paper is probably on people too: G. A. Lienert and W. Janke, Arzneimittel-Forschung, July 1957 (PMID 13459794). Its title does not say so, and its text could not be read; a Munich thesis of 1963 that cites it says that they tested healthy volunteers (https://archive.org/details/IA41555224_0059). A paper of 29 May 1959 on women in a gynecologist's practice may be older as well, but its record names only the class of the substance (H. Bunka, Medizinische Klinik 54:1055, PMID 13673939); it was found on 28 December 2026, after the search was closed. Both are in data/library.csv. A paper on the same substance of August 1956 (PMID 13373635) is probably about animals: the same thesis tells what it found and mentions no people. Old date: 1957-07, the paper of Lienert and Janke; changed on 28 December 2026, because nothing that we read of the paper itself shows that people got the drug. Second search on 26 December 2026: Crossref and the reference lists of later papers (docs/paper/second-search.md). Third search the same day: inside old journals at the Internet Archive (docs/paper/third-search.csv).",
+  "why": "It said July 1957 before. The title of that paper never says that people took the drug, so the next paper counts. The long name in the title is that of pemoline."
+ },
+ "zomepirac-e": {
+  "date": "1983-03",
+  "flags": "",
+  "what": "Company takes the drug off the market",
+  "words": "The manufacturer voluntarily removed Zomax tablets from the market in March 1983",
+  "title": "List of Drug Products That Have Been Withdrawn or Removed From the Market for Reasons of Safety or Effectiveness",
+  "kind": "Federal Register notice (proposed rule)",
+  "url": "https://www.govinfo.gov/content/pkg/FR-1998-10-08/html/98-26923.htm",
+  "note": "FDA's own later record stands in; it gives only the month. The day is in House Report 98-584 of 2 December 1983: \"McNeil announced on March 4, 1983, that it was temporarily removing the drug from the market\" (page 3, https://www.govinfo.gov/content/pkg/SERIALSET-13546_00_00-027-0584-0000/pdf/SERIALSET-13546_00_00-027-0584-0000.pdf#page=9). A report of Congress can stand in for a document only in step d. The company's press release of that day was not found; the report cites it. The chairman gave the same day at the hearing of April 1983 (https://babel.hathitrust.org/cgi/pt?id=pur1.32754076882962&seq=10). FDA's notice of 15 July 1983 also says \"in March 1983\" (https://www.govinfo.gov/content/pkg/FR-1983-07-15/pdf/FR-1983-07-15.pdf#page=83). Sales never started again. Old date: 1983-03-04, from the report; changed on 28 December 2026.",
+  "why": "It said 4 March 1983 before. Only a report of Congress gives the day, and the rules don’t accept one for this step. FDA’s own list gives the month.",
+  "line": [
+   "Zomax"
+  ]
+ },
+ "ticrynafen-e": {
+  "date": "1980-01-16",
+  "flags": "",
+  "what": "The company takes the drug off the market",
+  "words": "Selacryn tablets were voluntarily withdrawn from the market by their manufacturer on January 16, 1980",
+  "title": "List of Drug Products That Have Been Withdrawn or Removed From the Market for Reasons of Safety or Effectiveness",
+  "kind": "Federal Register notice (proposed rule)",
+  "url": "https://www.govinfo.gov/content/pkg/FR-1998-10-08/html/98-26923.htm",
+  "note": "FDA's own later record stands in; FDA's press release of that day was not found. A chronology by the Health Research Group, printed in a House hearing, gives the same day for the press release and for the company's letter to all doctors, and 15 January for the decision (page 267, https://babel.hathitrust.org/cgi/pt?id=mdp.39015005456895&seq=275). FDA's Drug Bulletin of February 1980 confirms it without the day: the company \"recalled all stocks\" in mid-January (https://babel.hathitrust.org/cgi/pt?id=inu.30000008645818&seq=39). Until 28 December 2026 this row rested on the chronology; the date is the same.",
+  "why": "The date is the same as before. The document is new, because the old one was a timeline made by an outside group.",
+  "line": [
+   "Selacryn"
+  ]
+ },
+ "methapyrilene-b": {
+  "date": "1964-10-17",
+  "flags": "latest",
+  "what": "FDA says that a product with the drug had been cleared for sale",
+  "words": "these drugs had been cleared for marketing under the safety provisions of the new drug section […] methapyrilene hydrochloride nasal solution",
+  "title": "Neomycin Sulfate, Triacetyloleandomycin, Oxytetracycline, Polymyxin B Sulfate, Tyrothricin; Proposed Certification Procedure and Tests and Methods of Assay",
+  "kind": "Federal Register notice (proposed rule)",
+  "url": "https://www.govinfo.gov/content/pkg/FR-1964-10-17/pdf/FR-1964-10-17.pdf#page=32",
+  "note": "No record gives the day of the first approval. FDA proposes here how to certify some antibiotics. It says of the products in the notice that they had been cleared as new drugs before the law of October 1962 (page 14380, page 32 of the PDF), and one of them is a nose solution with the drug (section 148p.7, page 14392, page 44 of the PDF). FDA names the product there but not its application, so the day of the notice counts. The first notice found that names an application is of 13 January 1971: NDA 6-279, Thenylene, Abbott (https://www.govinfo.gov/content/pkg/FR-1971-01-13/pdf/FR-1971-01-13.pdf#page=47). The first applications are much older (Thenylene; Histadyl, Lilly, NDA 6-340; methapyrilene tablets, NDA 6-796), probably of 1947 to 1949; doctors were using Thenylene in January 1948. Looked in Drugs@FDA, the Federal Register, and hearings and books of 1948 to 1963 on HathiTrust. The quoted words were changed on 28 December 2026: the old ones named only the product.",
+  "why": "The date is the same as before. The quoted words are new, because the old ones named the product but not that it had been cleared for sale."
+ }
+}

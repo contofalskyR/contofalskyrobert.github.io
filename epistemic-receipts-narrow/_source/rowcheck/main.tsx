@@ -8,9 +8,11 @@ import { when } from "../merged/dates";
 import { Linked } from "../merged/parts";
 import { PICS, type Pic } from "./pics";
 import type { Wrong } from "./planted";
-import { COUNTS, ENGLISH, LOOK, PLANTS, ROWS, SIGN, address, asking, dayOf, first, mistaken, renewed, tip, type Row } from "./rows";
+import { COUNTS, ENGLISH, LOOK, PLANTS, ROWS, SIGN, address, asking, dayOf, first, mistaken, renewed, tip, why, type Row } from "./rows";
 import { asked, change, count, download, keeps, next, pace, take, useSaved, type Answer, type Saved, type Say } from "./store";
 
+/** See rows.ts: the page that asks only for the changed rows. */
+declare const CHANGED_ONLY: boolean;
 const N = ROWS.length;
 const go = (id: string) => { window.location.hash = id; };
 const useHash = () => useSyncExternalStore((f) => { window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, () => window.location.hash.slice(1));
@@ -61,6 +63,21 @@ function Files({ saved }: { saved: Saved }) {
 }
 function Back({ title, list }: { title: string; list: Row[] }) {
   return list.length ? <section className="again"><h2>{title}</h2><ul>{list.map((r) => <li key={r.id}><a href={`#${r.id}`}>{r.d.brand}, {r.s.name.charAt(0).toLowerCase() === "f" && r.s.name.startsWith("FDA") ? r.s.name : r.s.name.charAt(0).toLowerCase() + r.s.name.slice(1)}</a></li>)}</ul></section> : null;
+}
+/** The first page of the four changed rows, which comes up once there is an answer. */
+function Four({ saved }: { saved: Saved }) {
+  const left = N - count(saved), to = next(saved), said = (a: Say) => ROWS.filter((r) => saved.rows[r.id]?.a === a), fine = said("yes").length === N;
+  useEffect(() => { document.title = "Four rows | Epistemic Receipts for drugs"; window.scrollTo({ top: 0, behavior: "instant" }); }, []);
+  return (
+    <main className="start">
+      <div className="head">
+        <h1>{left ? `${left} of ${N} rows to go` : fine ? `All ${N} rows are right` : `All ${N} rows have an answer`}</h1>
+        <p className="lead">{left ? "These rows changed after your check, so they need a new answer." : "That’s it. Download your answers and drop the file into the chat, so that the paper can count them."}</p>
+        <p className="acts">{to ? <a className="go" href={`#${to.id}`}>Go on with {to.d.brand}</a> : <button type="button" className="go" onClick={() => download(saved)}>Download my answers</button>}</p>
+      </div>
+      <Back title="Not sure" list={said("unsure")} /><Back title="Couldn’t be opened" list={said("cant")} /><Back title="Answered with no" list={said("no")} /><Back title="Answered with yes" list={said("yes")} />
+    </main>
+  );
 }
 function Start({ saved, lost }: { saved: Saved; lost: boolean }) {
   const n = count(saved), left = N - n, to = next(saved), each = pace(saved), hours = each ? (each * left) / 3600 : 0, said = (a: Say) => ROWS.filter((r) => saved.rows[r.id]?.a === a), found = Object.values(saved.planted), doubts = found.filter((x) => x.a === "unsure").length;
@@ -184,7 +201,8 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
   return (
     <main className={`row-page on-${part}`}>
       <article>
-        {done && !look && <p className="done-note"><b>{done}</b> is done.</p>}
+        {CHANGED_ONLY && <div className="told doubted" role="status"><p><b>Changed after your check.</b> {why(row)}</p></div>}
+        {done && !look && !CHANGED_ONLY && <p className="done-note"><b>{done}</b> is done.</p>}
         {found && !seen && <div className={`told ${found.caught ? "caught" : found.a === "unsure" ? "doubted" : "missed"}`} role="status"><p><b>That was a planted mistake, and {found.caught ? "you caught it." : found.a === "unsure" ? "you were right to doubt it." : "it got past you."}</b> {told(row)}</p><p>Below is the same row without the mistake. Is it right now?</p></div>}
         {!look && !before && renewed(row) && <div className="told doubted" role="status"><p><b>This row has a better document now.</b> The old one could only be borrowed. This is FDA’s own copy, with pictures of the place below.</p></div>}
         {look && <div className="told doubted" role="status"><p><b>Second look{saved.again.length > 1 && `, ${saved.again.length} to go`}.</b> {before && <>You said “{SAID[before.a]}{before.says && `: ${before.says}`}”. </>}{LOOK[look[1]]}</p></div>}
@@ -208,7 +226,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
       <aside>
         <CheckCurve d={row.d} saved={saved} here={row.id} />
         <ol className="steps">{mine.map((x) => <li key={x.id}><a href={`#${x.id}`} aria-current={x.id === row.id ? "step" : undefined}><State a={saved.rows[x.id]?.a} />{x.s.name}</a></li>)}</ol>
-        <p className="to-all"><a href="#">All {DRUGS.length} drugs</a></p>
+        {!CHANGED_ONLY && <p className="to-all"><a href="#">All {DRUGS.length} drugs</a></p>}
       </aside>
       <div className="answer" ref={bar}>
         <div className="answer-in">
@@ -225,7 +243,7 @@ function RowPage({ row, saved, done }: { row: Row; saved: Saved; done: string })
               <div className="says-row">
                 {([["yes", "Yes", "Y"], ["no", "No", "N"], ["unsure", "Not sure", "S"], ["cant", "Can’t open it", "C"]] as [Say, string, string][]).map(([a, t, k]) => <button key={a} type="button" className={`say ${a}`} aria-pressed={was === a} onClick={() => say(a)}>{t} <kbd>{k}</kbd></button>)}
               </div>
-              <p className="turns">{at ? <button type="button" onClick={() => ask(at - 1)}>Back to the date</button> : prev ? <a href={`#${prev.id}`}>Back</a> : <span />}{after ? <a href={`#${after.id}`}>Skip</a> : <a href="#">All drugs</a>}</p>
+              <p className="turns">{at ? <button type="button" onClick={() => ask(at - 1)}>Back to the date</button> : prev ? <a href={`#${prev.id}`}>Back</a> : <span />}{after ? <a href={`#${after.id}`}>Skip</a> : <a href="#">{CHANGED_ONLY ? "All four rows" : "All drugs"}</a>}</p>
             </>
           )}
         </div>
@@ -252,7 +270,7 @@ function Look() {
   return <div className="look" role="group" aria-label="Look">{[["dark", "Dark"], ["paper", "Paper"]].map(([v, t]) => <button key={v} type="button" aria-pressed={look === v} onClick={() => choose(v)}>{t}</button>)}</div>;
 }
 function App() {
-  const saved = useSaved(), id = useHash(), row = ROWS.find((r) => r.id === id) ?? null, was = useRef<Row | null>(null), n = count(saved);
+  const saved = useSaved(), id = useHash(), n = count(saved), row = ROWS.find((r) => r.id === id) ?? (CHANGED_ONLY && !n ? ROWS[0] : null), was = useRef<Row | null>(null);
   // The drug that the last answer finished, named once at the top of the next row.
   const last = was.current, done = row && last && last.d !== row.d && ROWS.every((r) => r.d !== last.d || saved.rows[r.id]) ? last.d.brand : "";
   useEffect(() => { was.current = row; }, [row]);
@@ -266,7 +284,7 @@ function App() {
         <Look />
         <p className="gauge" aria-hidden="true">{(["yes", "no", "unsure", "cant"] as Say[]).map((a) => <i key={a} className={a} style={{ width: `${(count(saved, a) / N) * 100}%` }} />)}</p>
       </header>
-      {row ? <RowPage key={`${row.id}${saved.planted[row.id] ? "+" : ""}`} row={row} saved={saved} done={done} /> : <Start saved={saved} lost={link && !n} />}
+      {row ? <RowPage key={`${row.id}${saved.planted[row.id] ? "+" : ""}`} row={row} saved={saved} done={done} /> : CHANGED_ONLY ? <Four saved={saved} /> : <Start saved={saved} lost={link && !n} />}
     </>
   );
 }

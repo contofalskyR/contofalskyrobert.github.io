@@ -10,7 +10,9 @@ export type Found = Answer & { caught: boolean };
 /** `again`: rows for a second look, each with the letter of its reason. They come up before the rest. */
 export type Saved = { rows: Record<string, Answer>; planted: Record<string, Found>; again: [string, string][]; mix: boolean; filed: number };
 
-const KEY = "er-row-check", NEW: Saved = { rows: {}, planted: {}, again: [], mix: true, filed: 0 };
+declare const CHANGED_ONLY: boolean;
+/** The page with the changed rows keeps its answers apart, so the check of all 300 rows stays as it was. */
+const KEY = CHANGED_ONLY ? "er-row-check-four" : "er-row-check", NEW: Saved = { rows: {}, planted: {}, again: [], mix: true, filed: 0 };
 /** An answer to a row that has changed since is dropped, and so is a second look at a row that is gone. */
 const sound = (s: Saved): Saved => ({ ...s, again: s.again.filter(([id]) => ROWS.some((r) => r.id === id)), rows: Object.fromEntries(Object.entries(s.rows).filter(([id, x]) => ROWS.find((r) => r.id === id)?.print === x.print)) });
 /** False if this browser keeps nothing, for example in a private window. */
@@ -91,6 +93,6 @@ export function take(text: string): number {
 export function download(s: Saved) {
   const now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((x) => String(x).padStart(2, "0")).join("-");
   const url = URL.createObjectURL(new Blob([csv(s)], { type: "text/csv" })), a = document.createElement("a");
-  a.href = url; a.download = `row-check-${day}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.href = url; a.download = `row-check-${CHANGED_ONLY ? "four-" : ""}${day}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   change((v) => ({ ...v, filed: count(v) }));
 }

@@ -5,6 +5,14 @@ import raw from "../merged/rows.json";
 import { LINE, SCAN } from "./jump";
 import { PICS } from "./pics";
 import { PLANTED, type Plant } from "./planted";
+import changed from "./changed.json";
+
+/** True for the page at /epistemic-receipts-check/four/, which asks only for the rows that changed after the check of all 300. */
+declare const CHANGED_ONLY: boolean;
+/** Those rows as the next version of the table has them. `why` says what changed; `line` has words that stand on one line of the page. */
+const CHANGED = changed as Record<string, { date: string; flags: string; what: string; words: string; title: string; kind: string; url: string; note: string; why: string; line?: string[] }>;
+export const why = (r: Row) => (CHANGED_ONLY ? CHANGED[r.id].why : "");
+const lineOf = (r: Row) => (CHANGED_ONLY ? CHANGED[r.id].line : LINE[r.d.g]?.[r.key]);
 
 export type Row = {
   id: string; n: number; d: Drug; s: Step; key: StepKey; date: string; flags: string[];
@@ -36,8 +44,12 @@ for (const x of raw.drugs) {
   }
 }
 /** Drug by drug, and within a drug in the order in which things happened. */
-export const ROWS: Row[] = DRUGS.flatMap((d) => d.steps.map((s) => all.get(s.id)!)).map((r, i) => ({ ...r, n: i + 1 }));
-export const FROM = raw.from;
+const WHOLE: Row[] = DRUGS.flatMap((d) => d.steps.map((s) => all.get(s.id)!)).map((r, i) => ({ ...r, n: i + 1 }));
+export const ROWS: Row[] = !CHANGED_ONLY ? WHOLE : Object.entries(CHANGED).map(([id, c], i) => {
+  if (!all.has(id)) throw new Error(`${id}: a changed row without a row`);
+  return { ...all.get(id)!, n: i + 1, date: c.date, flags: c.flags.split(" ").filter(Boolean), what: c.what, words: c.words, title: curl(c.title), kind: curl(c.kind), url: c.url, note: clean(curl(c.note)), where: "", still: false, print: sign([c.date, c.what, c.words, c.url].join("|")), plant: undefined };
+});
+export const FROM = CHANGED_ONLY ? "1.1" : raw.from;
 
 /** The row as it looks with its mistake. */
 export function mistaken(r: Row): Row {
@@ -46,12 +58,12 @@ export function mistaken(r: Row): Row {
 }
 /** Has the row a better document than at the first look? */
 export const renewed = (r: Row) => r.id in CLOSER;
-export const PLANTS = ROWS.filter((r) => r.plant).length;
+export const PLANTS = WHOLE.filter((r) => r.plant).length;
 if (PLANTS !== Object.values(PLANTED).reduce((n, v) => n + Object.keys(v).length, 0)) throw new Error("a planted mistake has no row");
-for (const r of ROWS) if (r.plant) mistaken(r);
+for (const r of WHOLE) if (r.plant) mistaken(r);
 for (const id of Object.keys(CLOSER)) if (!all.has(id)) throw new Error(`${id}: a better document without a row`);
 for (const id of Object.keys(PAGE)) if (!all.get(id)?.url.endsWith(PAGE[id])) throw new Error(`${id}: the link does not name the page`);
-for (const id of Object.keys(PICS)) if (!ROWS.some((r) => r.id === id)) throw new Error(`${id}: pictures without a row`);
+for (const id of Object.keys(PICS)) if (!WHOLE.some((r) => r.id === id)) throw new Error(`${id}: pictures without a row`);
 
 // ── Opening the document at the right place ──
 const isPdf = (u: string) => /\.pdf($|[#/?])/i.test(u);
@@ -77,17 +89,17 @@ const pageOf = (r: Row) => (/#page=(\d+)/.exec(r.url) ?? (isPdf(r.url) ? /page (
 const RARE: Record<string, string> = { "azaribine-d": "thromboembolic", "azaribine-e": "Parke", "flosequinan-d": "incidence", "sulfadimethoxine-b": "Madribon", "suprofen-d": "flank", "tetrachlorosalicylanilide-b": "Coleo", "ticrynafen-b": "Ticrynafen", "ticrynafen-e": "suspend", "tribromsalan-b": "Spice", "zomepirac-b": "1980" };
 /** The link of the row. Where the browser can jump to words on the page, they are added behind it; the document stays the same. */
 export function address(r: Row): string {
-  const kind = kindOf(r), u = r.url, seen = PICS[r.id]?.words[0].at, rare = RARE[r.id];
+  const kind = kindOf(r), u = r.url, seen = PICS[r.id]?.words[0].at, rare = CHANGED_ONLY ? undefined : RARE[r.id];
   if (seen) return seen;
   if (rare) return `${u}&q1=${rare}`;
   if (kind === "found") { const w = SCAN[r.d.g]?.[r.key]; return w ? `${u.replace(/\?.*$/, "")}?q=${encodeURIComponent(`"${w[0]}"`)}` : u; }
   if (isPdf(u) && !u.includes("#") && pageOf(r)) return `${u}#page=${pageOf(r)}`;
   if (kind !== "marked") return u;
-  const line = LINE[r.d.g]?.[r.key], v = line ? line.map(code) : parts(r.words).filter((p) => bare(p).split(/\s+/).length > 1).map(target);
+  const line = lineOf(r), v = line ? line.map(code) : parts(r.words).filter((p) => bare(p).split(/\s+/).length > 1).map(target);
   return v.length ? `${u}${u.includes("#") ? "" : "#"}:~:${v.map((t) => `text=${t}`).join("&")}` : u;
 }
 /** What to paste into the search of the browser: the first words, because a line may break after them. */
-export const first = (r: Row) => bare(parts(r.words)[0]).replace(/^["“(]+/, "").split(/\s+/).slice(0, 5).join(" ");
+export const first = (r: Row) => (CHANGED_ONLY && lineOf(r)?.[0]) || bare(parts(r.words)[0]).replace(/^["“(]+/, "").split(/\s+/).slice(0, 5).join(" ");
 
 const TOUCH = window.matchMedia("(hover: none) and (pointer: coarse)").matches, MAC = /Mac/.test(navigator.platform);
 const SEARCH = TOUCH ? "paste them into “Find on page”" : MAC ? "press ⌘F, then ⌘V" : "press Ctrl+F, then Ctrl+V";
@@ -140,7 +152,7 @@ export const ENGLISH: Record<string, Partial<Record<StepKey, [string, string]>>>
   sparteine: { a: ["French", "in fourteen patients"] },
   urethane: { a: ["German", "My experiments are based on 20 cases"] },
 };
-for (const [g, v] of Object.entries(ENGLISH)) for (const k of Object.keys(v) as StepKey[]) { const r = ROWS.find((x) => x.d.g === g && x.key === k); if (!r || r.plant?.words) throw new Error(`${g} ${k}: no row for the translation, or one with a planted mistake`); }
+for (const [g, v] of Object.entries(ENGLISH)) for (const k of Object.keys(v) as StepKey[]) { const r = WHOLE.find((x) => x.d.g === g && x.key === k); if (!r || r.plant?.words) throw new Error(`${g} ${k}: no row for the translation, or one with a planted mistake`); }
 /** Why a row comes up for a second look. */
 export const LOOK: Record<string, string> = {
   d: "Only the date this time.",
